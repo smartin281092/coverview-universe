@@ -47,6 +47,12 @@ export function AssumptionsDialog({
   const bounded = (value: number | null, min: number, max: number, fallback: number) =>
     value === null ? fallback : Math.min(max, Math.max(min, value));
   const apply = () => {
+    const monthly = bounded(
+      draft.monthly,
+      LIMITS.monthly.min,
+      LIMITS.monthly.max,
+      answers.monthly ?? LIMITS.monthly.min,
+    );
     onApply({
       ...draft,
       retirementAge: bounded(
@@ -58,12 +64,9 @@ export function AssumptionsDialog({
       retirementYears: bounded(draft.retirementYears, 1, 40, answers.retirementYears),
       replacement: Math.min(1, Math.max(0, draft.replacement)),
       inflation: Math.min(0.15, Math.max(0, draft.inflation)),
-      monthly: bounded(
-        draft.monthly,
-        LIMITS.monthly.min,
-        LIMITS.monthly.max,
-        answers.monthly ?? LIMITS.monthly.min,
-      ),
+      monthly,
+      // Un versement déclaré modifié remplace celui du curseur (4 novembre 2026).
+      planned: monthly === answers.monthly ? draft.planned : null,
     });
     onClose();
   };

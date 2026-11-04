@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { History, Info, Scale, TrendingUp } from "lucide-react";
 import { auditCopy as copy } from "../../content/fr/audit";
-import type { Answers } from "./audit-state";
+import { withPlanned, type Answers } from "./audit-state";
 import type { AuditReport } from "./audit-compute";
 import { AssumptionsDialog } from "./AssumptionsDialog";
 import { CompareTab } from "./CompareTab";
@@ -50,6 +50,8 @@ export default function AuditResults({
       <ResultsHero
         report={report}
         answers={answers}
+        busy={busy}
+        onRevise={onRevise}
         onRestart={onRestart}
         onOpenAssumptions={() => setAssumptions(true)}
       />
@@ -77,6 +79,7 @@ export default function AuditResults({
                     answers={answers}
                     walletUrl={walletUrl}
                     onCompare={openCompare}
+                    onSimulate={(monthly) => onRevise(withPlanned(answers, monthly))}
                   />
                 ) : id === "compare" ? (
                   <CompareTab report={report} answers={answers} onRevise={onRevise} />

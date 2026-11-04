@@ -86,6 +86,7 @@ export function buildInputs(answers: Answers): AuditInputs | null {
         })
       : null;
   const initial = answers.capital ?? reconstructed?.capital ?? 0;
+  const monthly = answers.planned ?? answers.monthly;
   const left = yearsToRetirement(answers);
   const years = Math.max(1, left);
   const need = neededCapital({
@@ -102,7 +103,7 @@ export function buildInputs(answers: Answers): AuditInputs | null {
   return {
     answers,
     own,
-    monthly: answers.monthly,
+    monthly,
     initial,
     initialDeclared: answers.capital !== null,
     reconstructed,
@@ -112,9 +113,7 @@ export function buildInputs(answers: Answers): AuditInputs | null {
     contractYearsElapsed: elapsed,
     need,
     solutions,
-    seed: seedFrom(
-      JSON.stringify([answers.monthly, initial, years, answers.income, answers.inflation]),
-    ),
+    seed: seedFrom(JSON.stringify([monthly, initial, years, answers.income, answers.inflation])),
   };
 }
 

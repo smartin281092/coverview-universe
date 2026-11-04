@@ -62,9 +62,10 @@ export function CompareTab({
   const rows = report.outcomes.map((outcome) => ({
     outcome,
     id: outcome.solution.id,
+    // Votre ligne porte le nom de votre compagnie (4 novembre 2026), surlignée sans autre mention.
     name:
       outcome.solution.id === "own"
-        ? `${r.own}${outcome.solution.provider ? ` · ${outcome.solution.provider}` : ""}`
+        ? outcome.solution.provider || outcome.solution.label
         : outcome.solution.label,
     median: outcome.simulation?.percentiles.p50 ?? outcome.deterministic.final,
     color: seriesColor(outcome.solution.id === "own" ? "own" : outcome.solution.strategyId),
@@ -132,10 +133,8 @@ export function CompareTab({
                       aria-hidden="true"
                     />
                     <span>
-                      <span className="audit-table-name">
-                        {name}
-                        {isHyperion && <TopTag tip={false} />}
-                      </span>
+                      {isHyperion && <TopTag tip={false} />}
+                      <span className="audit-table-name">{name}</span>
                       <span className="audit-table-sub">
                         {id === "own" ? solution.label : solution.provider}
                       </span>

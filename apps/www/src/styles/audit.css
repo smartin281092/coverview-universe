@@ -850,86 +850,219 @@
   width: 14px;
   height: 14px;
 }
-/* L’objectif atteint, premier élément du bandeau (4 novembre 2026) : vert dès 50 %, rouge en dessous. */
+/* Les cartes du bandeau (4 novembre 2026) : une colonne de deux cartes, l’objectif au-dessus du
+   titre et le versement en curseur sous les capitaux, toutes à la taille d’une carte « Capital ». */
+.audit-hero-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 820px;
+}
+.audit-hero-cards > .audit-slider {
+  grid-column: 1 / -1;
+}
+.audit-hero-cards + .audit-eyebrow {
+  margin-top: 34px;
+}
+.audit-kpis + .audit-hero-cards {
+  margin-top: 18px;
+}
+/* L’objectif atteint : vert et coche dès 50 %, rouge et alerte qui pulse en dessous. */
 .audit-goal {
-  --tone: var(--audit-low);
-  display: inline-grid;
-  grid-template-columns: 112px auto;
+  --tone: #fca5a5;
+  --tone-soft: rgb(248 113 113 / 22%);
+  display: flex;
   align-items: center;
-  gap: 26px;
-  max-width: 100%;
-  padding: 20px 36px 20px 20px;
-  border-radius: 22px;
-  background: #fff;
-  color: var(--audit-ink);
-  box-shadow:
-    0 30px 70px -28px #050b1dcc,
-    0 0 0 1px #ffffff3d;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  background: #ffffff12;
+  backdrop-filter: blur(12px);
 }
 .audit-goal.is-good {
-  --tone: var(--audit-good);
+  --tone: #86efac;
+  --tone-soft: rgb(74 222 128 / 20%);
 }
-.audit-goal-ring {
-  position: relative;
+.audit-goal-icon {
   display: grid;
   place-items: center;
-  width: 112px;
-  height: 112px;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--tone-soft);
   color: var(--tone);
 }
-.audit-goal-ring > svg:first-child {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.audit-goal-icon svg {
+  width: 24px;
+  height: 24px;
 }
-.audit-goal-ring > svg + svg {
-  width: 34px;
-  height: 34px;
+.audit-goal.is-low .audit-goal-icon {
+  animation: audit-alert-pulse 1.6s ease-out infinite;
 }
-.audit-goal-track,
-.audit-goal-arc {
-  fill: none;
-  stroke-width: 12;
+@keyframes audit-alert-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(248 113 113 / 60%);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgb(248 113 113 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(248 113 113 / 0%);
+  }
 }
-.audit-goal-track {
-  stroke: #eef0f5;
+.audit-goal p {
+  display: grid;
+  gap: 6px;
 }
-.audit-goal-arc {
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: calc(100 - var(--goal) * 100);
-  animation: audit-arc-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+.audit-goal-label {
+  font-size: 12px;
+  color: #ffffffb3;
+}
+.audit-goal-value {
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
 }
 @keyframes audit-arc-in {
   from {
     stroke-dashoffset: 100;
   }
 }
-.audit-goal-label {
-  font-family: var(--cv-font-mono);
-  font-size: 12px;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  color: var(--audit-muted);
+/* Le versement en curseur : chaque déplacement relance les calculs après une courte pause. */
+.audit-slider {
+  padding: 18px 20px 16px;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  background: #ffffff12;
+  backdrop-filter: blur(12px);
 }
-.audit-goal-value {
-  margin-top: 2px !important;
-  font-size: clamp(60px, 8vw, 104px);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.055em;
-  color: var(--tone);
+.audit-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.audit-slider-head label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #ffffffb3;
+}
+.audit-slider-status {
+  font-size: 12px;
+  color: #ffffffb3;
+}
+.audit-slider-value {
+  margin-top: 8px !important;
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
-.audit-goal-hint {
-  margin-top: 10px !important;
-  font-size: 13px;
-  color: var(--audit-muted);
+.audit-slider-value small {
+  margin-left: 4px;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: #ffffff99;
 }
-.audit-goal + .audit-eyebrow {
-  margin-top: 34px;
+.audit-slider-track {
+  position: relative;
+  margin-top: 30px;
+}
+.audit-slider-marker {
+  position: absolute;
+  top: -20px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 14px;
+  color: #ffffffcc;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.audit-slider-marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #ffffffa6;
+}
+.audit-slider input[type="range"] {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.audit-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fff 0 var(--fill), #ffffff2e var(--fill) 100%);
+}
+.audit-slider input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #ffffff2e;
+}
+.audit-slider input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 99px;
+  background: #fff;
+}
+.audit-slider input[type="range"]::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 5px #ffffff33,
+    0 4px 14px #0b132a80;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: box-shadow 0.2s;
+}
+.audit-slider input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 5px #ffffff33,
+    0 4px 14px #0b132a80;
+}
+.audit-slider input[type="range"]:hover::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 8px #ffffff33,
+    0 4px 14px #0b132a80;
+}
+.audit-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #ffffff8c;
+  font-variant-numeric: tabular-nums;
+}
+.audit-slider-hint {
+  margin-top: 8px !important;
+  font-size: 12px;
+  color: #ffffff8c;
 }
 /* La durée du titre : fond blanc translucide des encadrés, angles droits, trait blanc plein dessous. */
 .audit-headline-mark {
@@ -958,7 +1091,7 @@
 }
 .audit-kpis {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   margin: 30px 0 0;
   padding: 0;
@@ -1160,9 +1293,27 @@
   background: linear-gradient(180deg, #f8f9ff 0, #fff 160px);
   box-shadow: 0 22px 50px -32px #4f46e559;
 }
-.audit-card-hyperion .audit-card-icon {
+.audit-card-icon.is-hyperion {
   background: var(--audit-navy);
-  color: #fcd34d;
+  color: #fff;
+}
+/* Le logo de votre compagnie en tête de la carte de votre stratégie (4 novembre 2026). */
+.audit-card-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--audit-line);
+  border-radius: 10px;
+  background: #fff;
+}
+.audit-card-logo img {
+  display: block;
+  width: auto;
+  height: 24px;
+  max-width: 72px;
+  object-fit: contain;
 }
 .audit-outlook {
   display: flex;
@@ -1399,6 +1550,48 @@
   margin-top: 4px !important;
   font-size: 13px;
 }
+/* Objectif atteint avec les versements actuels : la marge jusqu’au plafond 3a, en vert. */
+.audit-effort.is-reached {
+  border-color: #bfe8c8;
+  background: linear-gradient(135deg, #ecfbef, #f3fbf4);
+}
+.audit-effort.is-reached .audit-effort-icon {
+  background: var(--audit-good-ink);
+}
+.audit-effort.is-reached .audit-effort-label {
+  font-weight: 500;
+  color: var(--audit-good-ink);
+}
+.audit-effort-hint {
+  margin-top: 2px !important;
+  font-size: 12px;
+  color: var(--audit-muted);
+}
+.audit-simulate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--audit-navy);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.audit-simulate:hover {
+  background: #1e2f55;
+  transform: translateY(-1px);
+}
+.audit-simulate svg {
+  width: 14px;
+  height: 14px;
+}
 .audit-effort-delta.is-good {
   color: var(--audit-good-ink);
 }
@@ -1617,11 +1810,12 @@
   font-weight: 400;
 }
 .audit-table-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
+  display: block;
   font-weight: 500;
+}
+/* Le tag « Top 1 % » au-dessus du nom (4 novembre 2026). */
+.audit-table th .audit-top-tag {
+  margin-bottom: 3px;
 }
 .audit-table-sub {
   display: flex;
@@ -1917,24 +2111,12 @@
   .audit-facts-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .audit-goal {
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 16px;
-    padding: 16px 20px 16px 16px;
+  .audit-hero-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
-  .audit-goal-ring {
-    width: 76px;
-    height: 76px;
-  }
-  .audit-goal-ring > svg + svg {
-    width: 24px;
-    height: 24px;
-  }
-  .audit-goal-label {
-    font-size: 11px;
-  }
-  .audit-goal-hint {
-    font-size: 12px;
+  .audit-kpis + .audit-hero-cards {
+    margin-top: 12px;
   }
   .audit-chance {
     grid-template-columns: minmax(0, 1fr);

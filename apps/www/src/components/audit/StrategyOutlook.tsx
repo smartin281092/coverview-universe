@@ -2,21 +2,23 @@ import type { ReactNode } from "react";
 import {
   ArrowLeftRight,
   ArrowUpRight,
+  CircleCheck,
   HandCoins,
   Hourglass,
+  SlidersHorizontal,
   TrendingUp,
   TriangleAlert,
 } from "lucide-react";
 import { auditCopy as copy } from "../../content/fr/audit";
 import { LaurelIcon } from "../health-insurance/LaurelIcon";
 import type { Outcome } from "./audit-compute";
+import { MONTHLY_SLIDER, PILLAR_MONTHLY_MAX, PILLAR_YEARLY_CAP } from "./audit-state";
 import { chf, interpolate, pct, toneOf } from "./format";
 import { InfoTip } from "./InfoTip";
 import { MAX_YEARS_NEEDED } from "./projection";
 
 const r = copy.results.synthesis;
-/** Plafond 3a avec un 2e pilier : 7’258 CHF par an. */
-const MONTHLY_CAP = 7258 / 12;
+const MONTHLY_CAP = PILLAR_YEARLY_CAP / 12;
 
 function yearsLabel(years: number | null) {
   if (years === null) return copy.results.compare.never;
@@ -115,42 +117,97 @@ function CapitalBars({ median, need }: { median: number; need: number }) {
   );
 }
 
-/** L’effort mensuel qui atteint la cible au taux annualisé de la stratégie. */
-function Effort({ effort, monthly }: { effort: number | null; monthly: number }) {
+function SimulateButton({
+  amount,
+  onSimulate,
+}: {
+  amount: number;
+  onSimulate: (monthly: number) => void;
+}) {
   return (
-    <div className="audit-effort">
+    <button
+      type="button"
+      className="audit-simulate"
+      aria-label={interpolate(r.simulateLabel, { amount: chf(amount) })}
+      onClick={() => onSimulate(amount)}
+    >
+      <SlidersHorizontal aria-hidden="true" />
+      {r.simulate}
+    </button>
+  );
+}
+
+/**
+ * L’effort mensuel qui atteint la cible au taux annualisé de la stratégie. Objectif déjà atteint
+ * avec les versements actuels (4 novembre 2026) : la marge jusqu’au plafond 3a, que « Simuler »
+ * reporte sur le curseur du versement.
+ */
+function Effort({
+  effort,
+  monthly,
+  onSimulate,
+}: {
+  effort: number | null;
+  monthly: number;
+  onSimulate: (monthly: number) => void;
+}) {
+  const reached = effort !== null && effort <= monthly;
+  return (
+    <div className={`audit-effort ${reached ? "is-reached" : ""}`}>
       <span className="audit-effort-icon" aria-hidden="true">
-        <HandCoins />
+        {reached ? <CircleCheck /> : <HandCoins />}
       </span>
       <div>
-        <p className="audit-effort-label">
-          {r.effort}
-          <InfoTip text={copy.results.tips.effort} label={copy.info} />
-        </p>
-        {effort === null ? (
-          <p className="audit-effort-value is-text">{r.effortNone}</p>
-        ) : effort === 0 ? (
-          <p className="audit-effort-value is-text">{r.effortZero}</p>
+        {reached ? (
+          <>
+            <p className="audit-effort-label">{r.effortReached}</p>
+            {monthly < PILLAR_MONTHLY_MAX ? (
+              <>
+                <p className="audit-effort-value is-text">
+                  {interpolate(r.room, { amount: chf(PILLAR_MONTHLY_MAX - monthly) })}
+                </p>
+                <p className="audit-effort-hint">
+                  {interpolate(r.roomHint, { max: PILLAR_MONTHLY_MAX })}
+                </p>
+                <SimulateButton amount={PILLAR_MONTHLY_MAX} onSimulate={onSimulate} />
+              </>
+            ) : (
+              <p className="audit-effort-value is-text">
+                {interpolate(r.atMax, { max: PILLAR_MONTHLY_MAX })}
+              </p>
+            )}
+          </>
         ) : (
           <>
-            <p className="audit-effort-value">
-              {chf(effort)} <small>{r.effortUnit}</small>
+            <p className="audit-effort-label">
+              {r.effort}
+              <InfoTip text={copy.results.tips.effort} label={copy.info} />
             </p>
-            <p className={`audit-effort-delta ${effort > monthly ? "is-low" : "is-good"}`}>
-              {effort > monthly
-                ? interpolate(r.effortMore, {
+            {effort === null ? (
+              <p className="audit-effort-value is-text">{r.effortNone}</p>
+            ) : (
+              <>
+                <p className="audit-effort-value">
+                  {chf(effort)} <small>{r.effortUnit}</small>
+                </p>
+                <p className="audit-effort-delta is-low">
+                  {interpolate(r.effortMore, {
                     amount: chf(effort - monthly),
                     current: chf(monthly),
-                  })
-                : interpolate(r.effortLess, { current: chf(monthly) })}
-            </p>
+                  })}
+                </p>
+                {effort > MONTHLY_CAP && (
+                  <p className="audit-effort-cap">
+                    <TriangleAlert aria-hidden="true" />
+                    {r.effortCap}
+                  </p>
+                )}
+                {effort <= MONTHLY_SLIDER.max && (
+                  <SimulateButton amount={effort} onSimulate={onSimulate} />
+                )}
+              </>
+            )}
           </>
-        )}
-        {effort !== null && effort > MONTHLY_CAP && (
-          <p className="audit-effort-cap">
-            <TriangleAlert aria-hidden="true" />
-            {r.effortCap}
-          </p>
         )}
       </div>
     </div>
@@ -165,23 +222,26 @@ function Effort({ effort, monthly }: { effort: number | null; monthly: number })
 export function StrategyOutlook({
   outcome,
   title,
-  icon,
+  badge,
   monthly,
   need,
   tag,
   gain,
   accent = false,
+  onSimulate,
   children,
 }: {
   outcome: Outcome;
   title: string;
-  icon: ReactNode;
+  /** Le logo de la compagnie, celui d’Hyperion, ou une icône à défaut. */
+  badge: ReactNode;
   monthly: number;
   need: number;
   tag?: ReactNode;
   /** Capital médian de plus que votre stratégie, affiché s’il est positif. */
   gain?: number;
   accent?: boolean;
+  onSimulate: (monthly: number) => void;
   children?: ReactNode;
 }) {
   const { simulation } = outcome;
@@ -191,9 +251,7 @@ export function StrategyOutlook({
     <article className={`audit-card audit-outlook ${accent ? "audit-card-hyperion" : ""}`}>
       <div className="audit-outlook-head">
         <h3>
-          <span className="audit-card-icon" aria-hidden="true">
-            {icon}
-          </span>
+          {badge}
           {title}
         </h3>
         {tag}
@@ -235,7 +293,7 @@ export function StrategyOutlook({
           {outcome.yearsNeeded === 0 ? r.effortZero : yearsLabel(outcome.yearsNeeded)}
         </Fact>
       </dl>
-      <Effort effort={outcome.effort} monthly={monthly} />
+      <Effort effort={outcome.effort} monthly={monthly} onSimulate={onSimulate} />
       {children}
     </article>
   );

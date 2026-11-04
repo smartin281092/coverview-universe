@@ -8,8 +8,10 @@ import {
   ownSolution,
   resolveStrategyId,
   yearsToRetirement,
+  withPlanned,
   type Answers,
 } from "./audit-state";
+import { buildInputs } from "./audit-compute";
 import { INSURANCE_REDUCTION } from "./strategies";
 
 const filled = (): Answers => ({
@@ -46,6 +48,24 @@ describe("état de l’audit dans l’URL", () => {
     expect(bad.provider).toBeNull();
     expect(bad.strategy).toBeNull();
     expect(bad.compare).toEqual(["prosperity"]);
+  });
+});
+
+describe("versement du curseur (4 novembre 2026)", () => {
+  it("fait l’aller-retour dans l’URL et s’efface quand il rejoint le versement déclaré", () => {
+    const planned = withPlanned(filled(), 604);
+    expect(encodeAnswers(planned).get("mp")).toBe("604");
+    expect(decodeAnswers(encodeAnswers(planned)).planned).toBe(604);
+    expect(withPlanned(planned, 300).planned).toBeNull();
+    expect(encodeAnswers(withPlanned(planned, 300)).has("mp")).toBe(false);
+  });
+  it("projette avec le versement simulé sans réécrire le capital estimé", () => {
+    const declared = buildInputs(filled());
+    const simulated = buildInputs(withPlanned(filled(), 604));
+    expect(declared?.monthly).toBe(300);
+    expect(simulated?.monthly).toBe(604);
+    expect(simulated?.initial).toBe(declared?.initial);
+    expect(simulated?.reconstructed?.invested).toBe(declared?.reconstructed?.invested);
   });
 });
 

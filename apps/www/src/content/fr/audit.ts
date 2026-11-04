@@ -157,8 +157,10 @@ export const auditCopy = {
       needed: "Capital nécessaire",
       neededHint: "avec {{inflation}} d’inflation par an",
       reached: "Objectif atteint à",
-      // Sous le pourcentage, en tête du bandeau (4 novembre 2026).
-      reachedHint: "{{expected}} CHF prévus sur {{needed}} CHF nécessaires à {{age}} ans",
+      // Le curseur du versement (4 novembre 2026) : chaque déplacement relance tous les calculs.
+      sliderHint: "Déplacez le curseur : tous les chiffres se recalculent.",
+      sliderMarker: "Max. 3a · {{amount}} CHF",
+      updating: "Mise à jour des scénarios…",
       chf: "CHF",
     },
     strategyLine: "{{provider}} · {{strategy}}",
@@ -195,7 +197,13 @@ export const auditCopy = {
       effort: "Effort nécessaire pour atteindre votre objectif",
       effortUnit: "CHF / mois",
       effortMore: "soit {{amount}} CHF de plus que vos {{current}} CHF actuels",
-      effortLess: "votre versement actuel de {{current}} CHF suffit",
+      // Objectif déjà atteint (4 novembre 2026) : la marge jusqu’au plafond 3a plutôt que le minimum.
+      effortReached: "Objectif atteint avec vos versements actuels",
+      room: "Vous pouvez encore cotiser {{amount}} CHF de plus par mois",
+      roomHint: "jusqu’au plafond 3a de {{max}} CHF par mois avec un 2e pilier",
+      atMax: "Vous versez déjà le maximum 3a avec un 2e pilier ({{max}} CHF par mois)",
+      simulate: "Simuler",
+      simulateLabel: "Simuler avec {{amount}} CHF par mois",
       effortZero: "Votre capital actuel suffit, sans nouveau versement",
       effortNone: "Hors de portée par des versements",
       effortCap: "Au-delà du plafond 3a de 7’258 CHF par an avec un 2e pilier (604 CHF par mois).",
@@ -229,7 +237,7 @@ export const auditCopy = {
       remove: "Retirer",
       max: "Six solutions au plus à la fois.",
       own: "Votre stratégie",
-      top: "Top 1 % · stratégie CoverView",
+      top: "Top 1 %",
       columns: {
         solution: "Solution",
         kind: "Type",

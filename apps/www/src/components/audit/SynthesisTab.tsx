@@ -11,14 +11,23 @@ import {
   Wallet,
 } from "lucide-react";
 import { auditCopy as copy } from "../../content/fr/audit";
+import { HyperionMark } from "../hyperion/HyperionMark";
 import { OFFER_URL, leaveOffer } from "../hyperion/offer-handoff";
 import type { AuditReport } from "./audit-compute";
 import type { Answers } from "./audit-state";
 import { chf, interpolate, pct } from "./format";
+import { providerLogos } from "./provider-logos";
 import { Fact, StrategyOutlook, TopTag } from "./StrategyOutlook";
 import { HYPERION_ID, LAST_YEAR } from "./strategies";
 
 const r = copy.results.synthesis;
+
+/** Le logo d’Hyperion, blanc sur la pastille marine des cartes. */
+const hyperionBadge = (
+  <span className="audit-card-icon is-hyperion" aria-hidden="true">
+    <HyperionMark size={18} />
+  </span>
+);
 
 /**
  * La synthèse (4 novembre 2026) : votre stratégie à gauche et Hyperion à droite, chacune avec sa
@@ -30,11 +39,13 @@ export function SynthesisTab({
   answers,
   walletUrl,
   onCompare,
+  onSimulate,
 }: {
   report: AuditReport;
   answers: Answers;
   walletUrl: string;
   onCompare: () => void;
+  onSimulate: (monthly: number) => void;
 }) {
   const { inputs } = report;
   const own = report.outcomes[0];
@@ -50,6 +61,25 @@ export function SynthesisTab({
     ? copy.steps.profile.options[own.solution.profile].label.toLowerCase()
     : null;
   const age = answers.retirementAge;
+  // La carte de votre stratégie porte le logo de votre compagnie (4 novembre 2026), celui
+  // d’Hyperion si c’est la vôtre, une icône à défaut de logo.
+  const logo = answers.provider ? providerLogos[answers.provider] : undefined;
+  const ownBadge =
+    own.solution.strategyId === HYPERION_ID ? (
+      hyperionBadge
+    ) : logo ? (
+      <span
+        className="audit-card-logo"
+        style={logo.background ? { background: logo.background } : undefined}
+        aria-hidden="true"
+      >
+        <img src={logo.src} alt="" width="48" height="24" />
+      </span>
+    ) : (
+      <span className="audit-card-icon" aria-hidden="true">
+        <Landmark />
+      </span>
+    );
   const requestOffer = () =>
     leaveOffer({
       investment: inputs.monthly,
@@ -112,9 +142,10 @@ export function SynthesisTab({
       <StrategyOutlook
         outcome={own}
         title={interpolate(r.retirement, { age })}
-        icon={<Landmark />}
+        badge={ownBadge}
         monthly={inputs.monthly}
         need={inputs.need.atRetirement}
+        onSimulate={onSimulate}
       >
         {!hyperion && (
           <>
@@ -132,12 +163,13 @@ export function SynthesisTab({
         <StrategyOutlook
           outcome={hyperion}
           title={interpolate(r.retirementHyperion, { age })}
-          icon={<Sparkles />}
+          badge={hyperionBadge}
           monthly={inputs.monthly}
           need={inputs.need.atRetirement}
           tag={<TopTag />}
           gain={medianOf(hyperion) - medianOf(own)}
           accent
+          onSimulate={onSimulate}
         >
           <p className="audit-card-text">{r.hyperionText}</p>
           <div className="audit-actions">

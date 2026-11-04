@@ -131,7 +131,9 @@ export default function PillarAudit({ walletUrl }: { walletUrl: string }) {
     return clear;
   }, [compute]);
 
-  const complete = (next: Answers) => {
+  const complete = (answered: Answers) => {
+    // Un questionnaire refait repart du versement déclaré, sans celui du curseur.
+    const next = { ...answered, planned: null };
     setAnswers(next);
     writeUrl(next, false);
     compute(next, { silent: false });

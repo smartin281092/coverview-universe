@@ -24,6 +24,12 @@ export type Answers = {
   /** Stratégie choisie explicitement dans les résultats ; sinon celle du prestataire ou du profil. */
   strategy: string | null;
   monthly: number | null;
+  /**
+   * Versement mensuel simulé à partir d’aujourd’hui (curseur des résultats, 4 novembre 2026) ;
+   * null = le versement déclaré. Le capital estimé depuis l’année de début reste calculé avec
+   * le versement déclaré : le curseur ne réécrit pas le passé.
+   */
+  planned: number | null;
   startYear: number | null;
   /** Capital actuel déclaré (3e pilier) ou épargne de départ (sans 3e pilier) ; null = à estimer / aucune. */
   capital: number | null;
@@ -50,6 +56,7 @@ export const emptyAnswers = (): Answers => ({
   profile: null,
   strategy: null,
   monthly: null,
+  planned: null,
   startYear: null,
   capital: null,
   income: null,
@@ -57,6 +64,12 @@ export const emptyAnswers = (): Answers => ({
   ...DEFAULT_ASSUMPTIONS,
   compare: [],
 });
+
+/** Plafond 3a avec un 2e pilier : 7’258 CHF par an, soit 604 CHF par mois en francs entiers. */
+export const PILLAR_YEARLY_CAP = 7258;
+export const PILLAR_MONTHLY_MAX = Math.floor(PILLAR_YEARLY_CAP / 12);
+/** Le curseur du versement mensuel dans le bandeau des résultats (4 novembre 2026). */
+export const MONTHLY_SLIDER = { min: 10, max: 3300 } as const;
 
 export const LIMITS = {
   monthly: { min: 1, max: 20000 },
@@ -81,6 +94,7 @@ export function encodeAnswers(answers: Answers): URLSearchParams {
   if (answers.profile) params.set("pf", answers.profile);
   if (answers.strategy) params.set("s", answers.strategy);
   if (answers.monthly !== null) params.set("m", String(answers.monthly));
+  if (answers.planned !== null) params.set("mp", String(answers.planned));
   if (answers.startYear !== null) params.set("y", String(answers.startYear));
   if (answers.capital !== null) params.set("k", String(answers.capital));
   if (answers.income !== null) params.set("i", String(answers.income));
@@ -110,6 +124,7 @@ export function decodeAnswers(params: URLSearchParams): Answers {
   const strategy = params.get("s");
   if (strategy && strategyById(strategy)) answers.strategy = strategy;
   answers.monthly = number(params.get("m"), LIMITS.monthly.min, LIMITS.monthly.max);
+  answers.planned = number(params.get("mp"), LIMITS.monthly.min, LIMITS.monthly.max);
   answers.startYear = number(params.get("y"), LIMITS.startYear.min, LIMITS.startYear.max, true);
   answers.capital = number(params.get("k"), LIMITS.capital.min, LIMITS.capital.max);
   answers.income = number(params.get("i"), LIMITS.income.min, LIMITS.income.max);
@@ -129,6 +144,12 @@ export function decodeAnswers(params: URLSearchParams): Answers {
     .slice(0, 6);
   return answers;
 }
+
+/** Le versement simulé par le curseur ou « Simuler » ; le déclaré redevient la référence s’ils coïncident. */
+export const withPlanned = (answers: Answers, monthly: number): Answers => ({
+  ...answers,
+  planned: monthly === answers.monthly ? null : monthly,
+});
 
 /** Les réponses suffisent-elles à calculer l’audit ? */
 export function isComplete(answers: Answers): boolean {
