@@ -11,6 +11,9 @@
   --audit-good: #0ca30c;
   --audit-mid: #eda100;
   --audit-low: #d03b3b;
+  /* Les mêmes tons pour les petits textes, au contraste AA (4 novembre 2026). */
+  --audit-good-ink: #0a7d0a;
+  --audit-low-ink: #b42318;
   color: var(--audit-ink);
   font-family: var(--cv-font-sans);
   font-size: 15px;
@@ -760,7 +763,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 36px;
+  margin-bottom: 26px;
 }
 .audit-hero-back {
   display: inline-flex;
@@ -821,11 +824,143 @@
   max-width: 72px;
   object-fit: contain;
 }
+/* Le bouton Modifier, sous le prestataire et la stratégie (4 novembre 2026). */
+.audit-hero-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  margin-top: 14px;
+  padding: 0 14px;
+  border: 1px solid #ffffff3d;
+  border-radius: 9px;
+  background: #ffffff14;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.audit-hero-change:hover {
+  background: #ffffff26;
+  border-color: #ffffff66;
+}
+.audit-hero-change svg {
+  width: 14px;
+  height: 14px;
+}
+/* L’objectif atteint, premier élément du bandeau (4 novembre 2026) : vert dès 50 %, rouge en dessous. */
+.audit-goal {
+  --tone: var(--audit-low);
+  display: inline-grid;
+  grid-template-columns: 112px auto;
+  align-items: center;
+  gap: 26px;
+  max-width: 100%;
+  padding: 20px 36px 20px 20px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--audit-ink);
+  box-shadow:
+    0 30px 70px -28px #050b1dcc,
+    0 0 0 1px #ffffff3d;
+}
+.audit-goal.is-good {
+  --tone: var(--audit-good);
+}
+.audit-goal-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  color: var(--tone);
+}
+.audit-goal-ring > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.audit-goal-ring > svg + svg {
+  width: 34px;
+  height: 34px;
+}
+.audit-goal-track,
+.audit-goal-arc {
+  fill: none;
+  stroke-width: 12;
+}
+.audit-goal-track {
+  stroke: #eef0f5;
+}
+.audit-goal-arc {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--goal) * 100);
+  animation: audit-arc-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes audit-arc-in {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+.audit-goal-label {
+  font-family: var(--cv-font-mono);
+  font-size: 12px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--audit-muted);
+}
+.audit-goal-value {
+  margin-top: 2px !important;
+  font-size: clamp(60px, 8vw, 104px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.audit-goal-hint {
+  margin-top: 10px !important;
+  font-size: 13px;
+  color: var(--audit-muted);
+}
+.audit-goal + .audit-eyebrow {
+  margin-top: 34px;
+}
+/* La durée du titre : fond blanc translucide des encadrés, angles droits, trait blanc plein dessous. */
+.audit-headline-mark {
+  display: inline-block;
+  padding: 0 0.16em 0.02em;
+  border-bottom: max(4px, 0.1em) solid #fff;
+  background: #ffffff21;
+  color: inherit;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.audit-kpi-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #ffffff1f;
+  color: #fff;
+}
+.audit-kpi-icon svg {
+  width: 14px;
+  height: 14px;
+}
 .audit-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
-  margin: 34px 0 0;
+  margin: 30px 0 0;
   padding: 0;
 }
 .audit-kpis > div {
@@ -860,9 +995,6 @@
 .audit-kpis dd.is-good {
   color: #86efac;
 }
-.audit-kpis dd.is-mid {
-  color: #fde68a;
-}
 .audit-kpis dd.is-low {
   color: #fca5a5;
 }
@@ -885,12 +1017,6 @@
   border-radius: 99px;
   background: var(--audit-blue);
   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.audit-meter-light {
-  background: #ffffff26;
-}
-.audit-meter-light > span {
-  background: linear-gradient(90deg, #60a5fa, #a5b4fc);
 }
 .audit-hero-share {
   display: flex;
@@ -1011,34 +1137,289 @@
   color: var(--audit-muted);
   line-height: 1.6;
 }
-.audit-card-accent {
+.audit-card-wide {
   grid-column: 1 / -1;
-  background:
-    radial-gradient(ellipse at 100% 0%, #e0e7ff 0%, transparent 55%),
-    linear-gradient(180deg, #f8f9ff, #fff);
-  border-color: #dfe3f7;
 }
-.audit-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: #111e38;
-  color: #fff;
-  font-size: 11px;
-  letter-spacing: 0.3px;
+.audit-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #eef3ff;
+  color: var(--audit-blue);
 }
-.audit-badge svg {
-  width: 13px;
-  height: 13px;
+.audit-card-icon svg {
+  width: 16px;
+  height: 16px;
+}
+/* Hyperion, à droite de votre stratégie dans la synthèse (4 novembre 2026). */
+.audit-card-hyperion {
+  border-color: #c7d2fe;
+  background: linear-gradient(180deg, #f8f9ff 0, #fff 160px);
+  box-shadow: 0 22px 50px -32px #4f46e559;
+}
+.audit-card-hyperion .audit-card-icon {
+  background: var(--audit-navy);
   color: #fcd34d;
 }
-.audit-badge-inline {
-  margin: 0 0 0 8px;
-  padding: 2px 8px;
+.audit-outlook {
+  display: flex;
+  flex-direction: column;
+}
+.audit-outlook-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+.audit-outlook > .audit-card-text {
+  margin-top: 18px !important;
+}
+.audit-outlook .audit-actions {
+  margin-top: 20px;
+}
+.audit-more-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 8px !important;
+}
+/* Le tag de la stratégie CoverView : la couronne de laurier du comparateur maladie. */
+.audit-top-tag {
+  --tag: 254 74 119;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 5px;
+  border: 1px solid rgb(var(--tag) / 27%);
+  border-radius: 999px;
+  background: rgb(var(--tag) / 6%);
+  color: rgb(var(--tag));
   font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.audit-top-tag svg {
+  flex: none;
+}
+.audit-top-tag .audit-tip-button {
+  width: 14px;
+  height: 14px;
+}
+.audit-top-tag .audit-tip-bubble {
+  white-space: normal;
+}
+/* Chance d’atteindre la cible : demi-jauge, repère à 50 %, vert dès 50 %, rouge en dessous. */
+.audit-chance {
+  --tone: var(--audit-low);
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--audit-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.audit-chance.is-good {
+  --tone: var(--audit-good);
+}
+.audit-chance-gauge {
+  position: relative;
+  width: 168px;
+}
+.audit-chance-gauge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.audit-chance-track,
+.audit-chance-arc {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.audit-chance-track {
+  stroke: #e9ebf2;
+}
+.audit-chance-arc {
+  stroke: var(--tone);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--chance) * 100);
+  animation: audit-arc-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.audit-chance-tick {
+  stroke: var(--audit-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.audit-chance-gauge strong {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.audit-chance p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.audit-chance small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--audit-muted);
+}
+/* Capital médian face au capital nécessaire, à la même échelle. */
+.audit-bars {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.audit-bar {
+  --tone: var(--audit-low);
+  --tone-ink: var(--audit-low-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  font-size: 13px;
+  color: var(--audit-muted);
+}
+.audit-bar.is-good {
+  --tone: var(--audit-good);
+  --tone-ink: var(--audit-good-ink);
+}
+.audit-bar.is-need {
+  --tone: var(--audit-navy);
+  --tone-ink: var(--audit-ink);
+}
+.audit-bar strong {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--tone-ink);
+  font-variant-numeric: tabular-nums;
+}
+.audit-bar-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--audit-soft);
+  overflow: hidden;
+}
+.audit-bar-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--tone);
+  transform-origin: left;
+  animation: audit-bar-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes audit-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.audit-gain {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px !important;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--audit-good-ink);
+}
+.audit-gain svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* L’effort mensuel nécessaire pour atteindre la cible. */
+.audit-effort {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid #dfe5fb;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #eef3ff, #f6f3ff);
+}
+.audit-effort-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--audit-blue);
+  color: #fff;
+}
+.audit-effort-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.audit-effort-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #3f4150;
+}
+.audit-effort-value {
+  margin-top: 4px !important;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.audit-effort-value small {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--audit-muted);
+}
+.audit-effort-value.is-text {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.audit-effort-delta {
+  margin-top: 4px !important;
+  font-size: 13px;
+}
+.audit-effort-delta.is-good {
+  color: var(--audit-good-ink);
+}
+.audit-effort-delta.is-low {
+  color: var(--audit-low-ink);
+}
+.audit-effort-cap {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px !important;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b4400;
+}
+.audit-effort-cap svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--audit-mid);
 }
 .audit-facts {
   display: grid;
@@ -1071,19 +1452,40 @@
   color: var(--audit-muted);
   letter-spacing: 0;
 }
-.audit-facts-row {
+.audit-facts dt:has(.audit-fact-icon) + dd {
+  padding-left: 30px;
+}
+.audit-fact-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+.audit-fact-icon svg {
+  width: 13px;
+  height: 13px;
+}
+.audit-fact-icon.is-blue {
+  background: #eef3ff;
+  color: #2563eb;
+}
+.audit-fact-icon.is-violet {
+  background: #f3efff;
+  color: #7c3aed;
+}
+.audit-fact-icon.is-teal {
+  background: #e6f7f5;
+  color: #0d9488;
+}
+.audit-fact-icon.is-orange {
+  background: #fff1e6;
+  color: #ea580c;
+}
+.audit-facts-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-.audit-facts-row > div {
-  border-top: 0;
-  padding-top: 0;
-}
-.audit-facts-row dd {
-  font-size: 22px;
-}
-.audit-fact-wide .audit-meter {
-  margin-top: 8px;
+  gap: 14px 28px;
 }
 .audit-notice {
   grid-column: 1 / -1;
@@ -1215,7 +1617,10 @@
   font-weight: 400;
 }
 .audit-table-name {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
   font-weight: 500;
 }
 .audit-table-sub {
@@ -1285,6 +1690,10 @@
 }
 .audit-reach .audit-meter {
   margin-top: 0;
+}
+/* Un tableau sous le texte ou la jauge d’une carte (4 novembre 2026). */
+.audit-card > .audit-table-wrap {
+  margin-top: 18px;
 }
 .audit-range-bar {
   display: inline-block;
@@ -1456,7 +1865,7 @@
   }
 }
 @media (max-width: 900px) {
-  .audit-kpis {
+  .audit-facts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .audit-grid {
@@ -1505,8 +1914,34 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .audit-facts-row {
+  .audit-facts-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .audit-goal {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 20px 16px 16px;
+  }
+  .audit-goal-ring {
+    width: 76px;
+    height: 76px;
+  }
+  .audit-goal-ring > svg + svg {
+    width: 24px;
+    height: 24px;
+  }
+  .audit-goal-label {
+    font-size: 11px;
+  }
+  .audit-goal-hint {
+    font-size: 12px;
+  }
+  .audit-chance {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 10px;
+    padding: 14px;
+    text-align: center;
   }
   .audit-chart {
     height: 260px;

@@ -11,7 +11,7 @@ import {
   YAxis,
   type TooltipContentProps,
 } from "recharts";
-import { Award, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { auditCopy as copy } from "../../content/fr/audit";
 import type { AuditReport } from "./audit-compute";
 import { MAX_COMPARISONS } from "./audit-compute";
@@ -21,6 +21,7 @@ import { chf, interpolate, pct } from "./format";
 import { InfoTip } from "./InfoTip";
 import { MAX_YEARS_NEEDED } from "./projection";
 import { releaseSeriesColor, seriesColor } from "./series-colors";
+import { TopTag } from "./StrategyOutlook";
 import { ACCOUNT_ID, HYPERION_ID, strategies } from "./strategies";
 
 const yearsText = (years: number | null) =>
@@ -131,15 +132,12 @@ export function CompareTab({
                       aria-hidden="true"
                     />
                     <span>
-                      <span className="audit-table-name">{name}</span>
+                      <span className="audit-table-name">
+                        {name}
+                        {isHyperion && <TopTag tip={false} />}
+                      </span>
                       <span className="audit-table-sub">
                         {id === "own" ? solution.label : solution.provider}
-                        {isHyperion && (
-                          <span className="audit-badge audit-badge-inline">
-                            <Award aria-hidden="true" />
-                            {r.top}
-                          </span>
-                        )}
                       </span>
                     </span>
                   </th>

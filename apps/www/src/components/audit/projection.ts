@@ -171,6 +171,28 @@ export function yearsNeeded(input: {
   return null;
 }
 
+/**
+ * Versement mensuel nécessaire (4 novembre 2026) : le plus petit versement qui, avec la même
+ * projection au taux annualisé, atteint le capital cible à la retraite. 0 si le capital actuel y
+ * suffit, `null` au-delà de 1 000 000 CHF par mois. Arrondi au franc supérieur.
+ */
+export function requiredMonthly(input: Omit<ProjectionInput, "monthly"> & { target: number }) {
+  const final = (monthly: number) => projectConstant({ ...input, monthly }).final;
+  if (input.target <= 0 || final(0) >= input.target) return 0;
+  let low = 0;
+  let high = 100;
+  while (final(high) < input.target) {
+    high *= 2;
+    if (high > 1_000_000) return null;
+  }
+  for (let step = 0; step < 60 && high - low > 0.01; step += 1) {
+    const middle = (low + high) / 2;
+    if (final(middle) >= input.target) high = middle;
+    else low = middle;
+  }
+  return Math.ceil(high);
+}
+
 /** Percentile par interpolation linéaire d’un tableau trié croissant. */
 export function percentile(sorted: ArrayLike<number>, fraction: number): number {
   if (!sorted.length) return 0;

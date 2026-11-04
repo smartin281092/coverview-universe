@@ -26,12 +26,16 @@ import {
   neededCapital,
   projectConstant,
   reconstructCapital,
+  requiredMonthly,
   yearsNeeded,
   type ContributionModel,
 } from "./projection";
 import { HYPERION_ID, strategyById } from "./strategies";
 
-const DEFAULT_COMPARISONS = ["viac-global-100", "finpension-global-100"];
+// Solutions comparées par défaut (4 novembre 2026) : une assurance, AXA, toujours là, et une
+// banque, VIAC ou Finpension ; deux d’entre elles, sans celle de la personne. Hyperion s’y ajoute.
+const DEFAULT_COMPARISONS = ["axa-global", "viac-global-100", "finpension-global-100"];
+const DEFAULT_COUNT = 2;
 export const MAX_COMPARISONS = 6;
 
 export type AuditInputs = {
@@ -57,7 +61,9 @@ const modelOf = (solution: Solution): ContributionModel => ({
 });
 
 function comparedIds(answers: Answers, ownStrategyId: string): string[] {
-  const chosen = answers.compare.length ? answers.compare : DEFAULT_COMPARISONS;
+  const chosen = answers.compare.length
+    ? answers.compare
+    : DEFAULT_COMPARISONS.filter((id) => id !== ownStrategyId).slice(0, DEFAULT_COUNT);
   const ids = [HYPERION_ID, ...chosen].filter(
     (id, index, all) => id !== ownStrategyId && all.indexOf(id) === index && strategyById(id),
   );
@@ -117,6 +123,8 @@ export type Outcome = {
   cagr: number;
   deterministic: { final: number; path: number[] };
   yearsNeeded: number | null;
+  /** Versement mensuel nécessaire pour atteindre la cible au taux annualisé (null : hors de portée). */
+  effort: number | null;
   simulation: SimulationResult | null;
 };
 export type AuditReport = { inputs: AuditInputs; outcomes: Outcome[] };
@@ -146,6 +154,14 @@ export function deterministicOutcome(inputs: AuditInputs, solution: Solution): O
       inflation: inputs.answers.inflation,
       model,
       contractYearsElapsed: elapsed,
+    }),
+    effort: requiredMonthly({
+      initial: inputs.initial,
+      years: inputs.yearsToRetirement,
+      annualReturn: rate,
+      model,
+      contractYearsElapsed: elapsed,
+      target: inputs.need.atRetirement,
     }),
     simulation: null,
   };

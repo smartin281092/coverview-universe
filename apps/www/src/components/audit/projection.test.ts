@@ -7,6 +7,7 @@ import {
   percentile,
   projectConstant,
   reconstructCapital,
+  requiredMonthly,
   riskPremium,
   scenarioRanges,
   yearsNeeded,
@@ -220,5 +221,30 @@ describe("percentiles et fourchettes", () => {
 describe("indice cumulé", () => {
   it("part de 100 et compose", () => {
     expect(cumulativeIndex([0.1, -0.5])).toEqual([100, 110.00000000000001, 55.00000000000001]);
+  });
+});
+
+describe("versement nécessaire", () => {
+  const base = { initial: 10_000, years: 20, annualReturn: 0.05, model: bank };
+  it("atteint la cible au franc près, avec la même projection", () => {
+    const monthly = requiredMonthly({ ...base, target: 200_000 });
+    expect(monthly).not.toBeNull();
+    expect(projectConstant({ ...base, monthly: monthly! }).final).toBeGreaterThanOrEqual(200_000);
+    expect(projectConstant({ ...base, monthly: monthly! - 1 }).final).toBeLessThan(200_000);
+  });
+  it("vaut 0 quand le capital actuel suffit", () => {
+    expect(requiredMonthly({ ...base, target: 5_000 })).toBe(0);
+  });
+  it("tient compte de la prime de risque et des retenues d’une assurance", () => {
+    const insurance: ContributionModel = { kind: "insurance", reduction: [0.5, 0.5] };
+    const bankMonthly = requiredMonthly({ ...base, target: 200_000 })!;
+    const insuranceMonthly = requiredMonthly({ ...base, model: insurance, target: 200_000 })!;
+    expect(insuranceMonthly).toBeGreaterThan(bankMonthly);
+    expect(
+      projectConstant({ ...base, model: insurance, monthly: insuranceMonthly }).final,
+    ).toBeGreaterThanOrEqual(200_000);
+  });
+  it("renonce au-delà d’un million par mois", () => {
+    expect(requiredMonthly({ ...base, years: 1, annualReturn: -0.9, target: 1e12 })).toBeNull();
   });
 });

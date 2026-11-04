@@ -29,3 +29,9 @@ export const digitsOf = (text: string) => {
   const cleaned = text.replace(/[^\d]/gu, "");
   return cleaned ? Number(cleaned) : null;
 };
+/**
+ * Couleur d’une part (4 novembre 2026) : vert dès 50 %, rouge en dessous, comparée telle qu’elle
+ * s’affiche (arrondie) pour qu’un « 50 % » ne soit jamais rouge.
+ */
+export const toneOf = (share: number, decimals: 0 | 1 = 0) =>
+  Math.round(share * 100 * 10 ** decimals) >= 50 * 10 ** decimals ? "is-good" : "is-low";

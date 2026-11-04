@@ -1,19 +1,30 @@
-import { ArrowRight, Award } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarClock,
+  Coins,
+  Flag,
+  Landmark,
+  PiggyBank,
+  Scale,
+  Sparkles,
+  User,
+  Wallet,
+} from "lucide-react";
 import { auditCopy as copy } from "../../content/fr/audit";
+import { OFFER_URL, leaveOffer } from "../hyperion/offer-handoff";
 import type { AuditReport } from "./audit-compute";
 import type { Answers } from "./audit-state";
 import { chf, interpolate, pct } from "./format";
-import { InfoTip } from "./InfoTip";
-import { MAX_YEARS_NEEDED } from "./projection";
+import { Fact, StrategyOutlook, TopTag } from "./StrategyOutlook";
 import { HYPERION_ID, LAST_YEAR } from "./strategies";
 
-const yearsText = (years: number | null) =>
-  years === null
-    ? copy.results.compare.never
-    : years >= MAX_YEARS_NEEDED
-      ? interpolate(copy.results.compare.beyond, { max: MAX_YEARS_NEEDED })
-      : String(years);
+const r = copy.results.synthesis;
 
+/**
+ * La synthèse (4 novembre 2026) : votre stratégie à gauche et Hyperion à droite, chacune avec sa
+ * chance d’atteindre la cible et l’effort nécessaire, puis ce qu’il vous faut et, tout en bas,
+ * votre situation.
+ */
 export function SynthesisTab({
   report,
   answers,
@@ -25,7 +36,6 @@ export function SynthesisTab({
   walletUrl: string;
   onCompare: () => void;
 }) {
-  const r = copy.results.synthesis;
   const { inputs } = report;
   const own = report.outcomes[0];
   if (!own) return null;
@@ -33,196 +43,161 @@ export function SynthesisTab({
     own.solution.strategyId === HYPERION_ID
       ? null
       : report.outcomes.find((outcome) => outcome.solution.strategyId === HYPERION_ID);
-  const median = own.simulation?.percentiles.p50 ?? own.deterministic.final;
-  const probability = own.simulation?.probabilityAtOrAbove ?? null;
+  const medianOf = (outcome: NonNullable<typeof hyperion>) =>
+    outcome.simulation?.percentiles.p50 ?? outcome.deterministic.final;
   const since = answers.startYear ? LAST_YEAR - answers.startYear + 1 : 0;
   const profileLabel = own.solution.profile
     ? copy.steps.profile.options[own.solution.profile].label.toLowerCase()
     : null;
+  const age = answers.retirementAge;
+  const requestOffer = () =>
+    leaveOffer({
+      investment: inputs.monthly,
+      birthYear: answers.birthYear ?? LAST_YEAR - inputs.age,
+      initialCapital: inputs.initial,
+    });
+  const links = (
+    <p className="audit-more-links">
+      <a className="audit-link" href={walletUrl}>
+        <Wallet aria-hidden="true" />
+        {r.walletCta}
+      </a>
+      <a className="audit-link" href="/contact">
+        {r.contactCta}
+      </a>
+    </p>
+  );
+  const needCard = (
+    <article className={`audit-card ${hyperion ? "audit-card-wide" : ""}`}>
+      <h3>
+        <span className="audit-card-icon" aria-hidden="true">
+          <Flag />
+        </span>
+        {r.need}
+      </h3>
+      <dl className={`audit-facts ${hyperion ? "audit-facts-grid" : ""}`}>
+        <Fact icon={<Scale />} tint="orange" label={r.gap} tip={copy.results.tips.replacement}>
+          {chf(inputs.need.gapMonthly)} CHF
+          <small>{interpolate(r.gapHint, { share: pct(1 - answers.replacement, 1) })}</small>
+        </Fact>
+        <Fact icon={<PiggyBank />} tint="teal" label={r.needToday}>
+          {chf(inputs.need.today)} CHF
+          <small>
+            {interpolate(r.needHint, {
+              years: answers.retirementYears,
+              age,
+              end: age + answers.retirementYears,
+            })}
+          </small>
+        </Fact>
+        <Fact
+          icon={<Flag />}
+          tint="blue"
+          label={interpolate(r.needAtRetirement, { age })}
+          tip={copy.results.tips.inflation}
+        >
+          {chf(inputs.need.atRetirement)} CHF
+          <small>
+            {interpolate(r.needAtRetirementHint, {
+              inflation: pct(answers.inflation, 1),
+              left: inputs.yearsToRetirement,
+            })}
+          </small>
+        </Fact>
+      </dl>
+    </article>
+  );
   return (
     <div className="audit-grid">
-      <article className="audit-card">
-        <h3>{r.situation}</h3>
-        <dl className="audit-facts">
-          {own.solution.provider && (
-            <div>
-              <dt>{r.provider}</dt>
-              <dd>{own.solution.provider}</dd>
+      <StrategyOutlook
+        outcome={own}
+        title={interpolate(r.retirement, { age })}
+        icon={<Landmark />}
+        monthly={inputs.monthly}
+        need={inputs.need.atRetirement}
+      >
+        {!hyperion && (
+          <>
+            <div className="audit-actions">
+              <button type="button" className="audit-button" onClick={onCompare}>
+                {r.compareCta}
+                <ArrowRight aria-hidden="true" />
+              </button>
             </div>
-          )}
-          <div>
-            <dt>{r.strategy}</dt>
-            <dd>
-              {own.solution.profile
-                ? interpolate(r.proxy, {
-                    profile: profileLabel ?? "",
-                    strategy: own.solution.label,
-                  })
-                : own.solution.label}
-            </dd>
-          </div>
-          {answers.has && answers.startYear && (
-            <div>
-              <dt>{r.since}</dt>
-              <dd>
-                {answers.startYear} · {interpolate(r.years, { count: since })}
-              </dd>
-            </div>
-          )}
-          <div>
-            <dt>{r.capitalToday}</dt>
-            <dd>
-              {chf(inputs.initial)} CHF
-              <small>
-                {inputs.initialDeclared
-                  ? r.capitalDeclared
-                  : inputs.reconstructed
-                    ? interpolate(r.capitalEstimated, { year: answers.startYear ?? LAST_YEAR })
-                    : ""}
-              </small>
-            </dd>
-          </div>
-          {inputs.reconstructed && (
-            <div>
-              <dt>{r.invested}</dt>
-              <dd>{chf(inputs.reconstructed.invested)} CHF</dd>
-            </div>
-          )}
-          <div>
-            <dt>{copy.steps.birth.title}</dt>
-            <dd>{interpolate(r.ageLine, { age: inputs.age, left: inputs.yearsToRetirement })}</dd>
-          </div>
-        </dl>
-      </article>
-      <article className="audit-card">
-        <h3>{interpolate(r.retirement, { age: answers.retirementAge })}</h3>
-        <dl className="audit-facts">
-          <div>
-            <dt>
-              {r.deterministic}
-              <InfoTip text={copy.results.tips.cagr} label={copy.info} />
-            </dt>
-            <dd>
-              {chf(own.deterministic.final)} CHF <small>{pct(own.cagr, 2)}</small>
-            </dd>
-          </div>
-          <div>
-            <dt>
-              {r.median}
-              <InfoTip text={copy.results.tips.median} label={copy.info} />
-            </dt>
-            <dd>{chf(median)} CHF</dd>
-          </div>
-          {own.simulation && (
-            <div>
-              <dt>
-                {r.range}
-                <InfoTip text={copy.results.tips.percentile} label={copy.info} />
-              </dt>
-              <dd>
-                {chf(own.simulation.percentiles.p10)} {r.and} {chf(own.simulation.percentiles.p90)}{" "}
-                CHF
-              </dd>
-            </div>
-          )}
-          {probability !== null && (
-            <div className="audit-fact-wide">
-              <dt>{r.probability}</dt>
-              <dd>{pct(probability, 1)}</dd>
-              <div className="audit-meter" aria-hidden="true">
-                <span style={{ width: `${probability * 100}%` }} />
-              </div>
-            </div>
-          )}
-        </dl>
-      </article>
-      <article className="audit-card">
-        <h3>{r.need}</h3>
-        <dl className="audit-facts">
-          <div>
-            <dt>
-              {r.gap}
-              <InfoTip text={copy.results.tips.replacement} label={copy.info} />
-            </dt>
-            <dd>
-              {chf(inputs.need.gapMonthly)} CHF
-              <small>{interpolate(r.gapHint, { share: pct(1 - answers.replacement, 1) })}</small>
-            </dd>
-          </div>
-          <div>
-            <dt>{r.needToday}</dt>
-            <dd>
-              {chf(inputs.need.today)} CHF
-              <small>
-                {interpolate(r.needHint, {
-                  years: answers.retirementYears,
-                  age: answers.retirementAge,
-                  end: answers.retirementAge + answers.retirementYears,
-                })}
-              </small>
-            </dd>
-          </div>
-          <div>
-            <dt>
-              {interpolate(r.needAtRetirement, { age: answers.retirementAge })}
-              <InfoTip text={copy.results.tips.inflation} label={copy.info} />
-            </dt>
-            <dd>
-              {chf(inputs.need.atRetirement)} CHF
-              <small>
-                {interpolate(r.needAtRetirementHint, {
-                  inflation: pct(answers.inflation, 1),
-                  left: inputs.yearsToRetirement,
-                })}
-              </small>
-            </dd>
-          </div>
-        </dl>
-      </article>
-      {hyperion && (
-        <article className="audit-card audit-card-accent">
-          <p className="audit-badge">
-            <Award aria-hidden="true" />
-            {copy.results.compare.top}
-            <InfoTip text={copy.results.tips.topOne} label={copy.info} />
-          </p>
-          <h3>{r.hyperion}</h3>
+            {links}
+          </>
+        )}
+      </StrategyOutlook>
+      {hyperion ? (
+        <StrategyOutlook
+          outcome={hyperion}
+          title={interpolate(r.retirementHyperion, { age })}
+          icon={<Sparkles />}
+          monthly={inputs.monthly}
+          need={inputs.need.atRetirement}
+          tag={<TopTag />}
+          gain={medianOf(hyperion) - medianOf(own)}
+          accent
+        >
           <p className="audit-card-text">{r.hyperionText}</p>
-          <dl className="audit-facts audit-facts-row">
-            <div>
-              <dt>{r.hyperionMedian}</dt>
-              <dd>
-                {chf(hyperion.simulation?.percentiles.p50 ?? hyperion.deterministic.final)} CHF
-              </dd>
-            </div>
-            <div>
-              <dt>{r.hyperionProbability}</dt>
-              <dd>
-                {hyperion.simulation?.probabilityAtOrAbove !== null &&
-                hyperion.simulation?.probabilityAtOrAbove !== undefined
-                  ? pct(hyperion.simulation.probabilityAtOrAbove, 1)
-                  : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt>{r.hyperionYears}</dt>
-              <dd>{yearsText(hyperion.yearsNeeded)}</dd>
-            </div>
-          </dl>
           <div className="audit-actions">
-            <button type="button" className="audit-button" onClick={onCompare}>
-              {r.compareCta}
+            <a className="audit-button" href={OFFER_URL} onClick={requestOffer}>
+              {r.hyperionCta}
               <ArrowRight aria-hidden="true" />
+            </a>
+            <button type="button" className="audit-button audit-button-light" onClick={onCompare}>
+              {r.compareCta}
             </button>
-            <a className="audit-button audit-button-light" href={walletUrl}>
-              {r.walletCta}
-            </a>
-            <a className="audit-link" href="/contact">
-              {r.contactCta}
-            </a>
           </div>
-        </article>
+          {links}
+        </StrategyOutlook>
+      ) : (
+        needCard
       )}
+      {hyperion && needCard}
+      <article className="audit-card audit-card-wide">
+        <h3>
+          <span className="audit-card-icon" aria-hidden="true">
+            <User />
+          </span>
+          {r.situation}
+        </h3>
+        <dl className="audit-facts audit-facts-grid">
+          {own.solution.provider && (
+            <Fact icon={<Landmark />} tint="blue" label={r.provider}>
+              {own.solution.provider}
+            </Fact>
+          )}
+          <Fact icon={<Sparkles />} tint="violet" label={r.strategy}>
+            {own.solution.profile
+              ? interpolate(r.proxy, { profile: profileLabel ?? "", strategy: own.solution.label })
+              : own.solution.label}
+          </Fact>
+          {answers.has && answers.startYear && (
+            <Fact icon={<CalendarClock />} tint="teal" label={r.since}>
+              {answers.startYear} · {interpolate(r.years, { count: since })}
+            </Fact>
+          )}
+          <Fact icon={<PiggyBank />} tint="orange" label={r.capitalToday}>
+            {chf(inputs.initial)} CHF
+            <small>
+              {inputs.initialDeclared
+                ? r.capitalDeclared
+                : inputs.reconstructed
+                  ? interpolate(r.capitalEstimated, { year: answers.startYear ?? LAST_YEAR })
+                  : ""}
+            </small>
+          </Fact>
+          {inputs.reconstructed && (
+            <Fact icon={<Coins />} tint="teal" label={r.invested}>
+              {chf(inputs.reconstructed.invested)} CHF
+            </Fact>
+          )}
+          <Fact icon={<User />} tint="blue" label={r.age}>
+            {interpolate(r.ageLine, { age: inputs.age, left: inputs.yearsToRetirement })}
+          </Fact>
+        </dl>
+      </article>
       <p className="audit-notice">{r.notice}</p>
     </div>
   );

@@ -4,7 +4,7 @@ import type { HyperionConfig } from "./hyperion-store";
 
 const copy = hyperionUi.buy;
 // Monthly bounds: 100 CHF (risk premium scale) to the 3a cap without a pension fund, 36'288 / 12.
-const bounds = {
+export const bounds = {
   monthly: { min: 100, max: 3024, cap: 605, step: 10 },
   annual: { min: 1200, max: 36288, cap: 7258, step: 100 },
 };

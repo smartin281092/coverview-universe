@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { hyperionUi } from "../../content/fr/hyperion-ui";
 import { HealthGradient } from "../health-insurance/HealthGradient";
-import { HyperionFields } from "./HyperionFields";
+import { HyperionFields, bounds } from "./HyperionFields";
 import { ArrowIcon } from "./HyperionIcons";
 import {
   annualisedReturn,
@@ -11,6 +11,7 @@ import {
   yearsUntilRetirement,
 } from "./hyperion-model";
 import { ORDER_EVENT, updateConfig, useHyperionConfig } from "./hyperion-store";
+import { OFFER_HASH, takeOffer } from "./offer-handoff";
 
 const copy = hyperionUi.buy;
 // The order dialog and its texts load at the first opening, then stay mounted with their state.
@@ -41,6 +42,24 @@ export default function HyperionBuy({
     document.addEventListener(ORDER_EVENT, handler);
     return () => document.removeEventListener(ORDER_EVENT, handler);
   }, []);
+  // Arriving from the audit's "Demander une offre Hyperion": its figures, within the fields'
+  // bounds, then the order dialog; the hash is removed so that a reload does not reopen it.
+  useEffect(() => {
+    if (window.location.hash !== OFFER_HASH) return;
+    const offer = takeOffer();
+    if (offer) {
+      const clamp = (value: number, min: number, max: number) =>
+        Math.min(max, Math.max(min, Math.round(value)));
+      updateConfig({
+        frequency: "monthly",
+        investment: clamp(offer.investment, bounds.monthly.min, bounds.monthly.max),
+        birthYear: clamp(offer.birthYear, currentYear - 80, currentYear - 16),
+        initialCapital: clamp(offer.initialCapital, 0, 10_000_000),
+      });
+    }
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    setOpen(true);
+  }, [currentYear]);
   const years = yearsUntilRetirement(config.birthYear, currentYear);
   const projection =
     years >= 1
