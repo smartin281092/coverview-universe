@@ -52,4 +52,33 @@ Dérogation déclarée : le CTA n’emprunte pas le shader WebGL des CTA du comp
 
 Applications modifiées : `www` (page, contenu, composants, styles, navigation, oracle), `api` et `contracts` (source `coverview`, CORS, textes par origine, gabarit v3, test), documentation (README www, règles de la commande, plan, ledger, mémoire). Aucune dépendance ajoutée, aucune migration, aucune table, permission, room, job ni variable d’environnement nouvelle ; `AUTH_WWW_ORIGIN` existante doit porter l’origine publique du site (compose de production : `SITE_ORIGIN`). Aucun déploiement ; aucune commande réelle envoyée.
 
-Reste à faire : exécuter `partner-intake.test.ts` avec Docker ; après déploiement, passer une commande de test depuis la page et vérifier le Lead et l’avis interne ; décider d’une illustration photoréaliste (imagegen) maintenant que le logo est disponible.
+Reste à faire : exécuter `partner-intake.test.ts` avec Docker ; après déploiement, passer une commande de test depuis la page et vérifier le Lead et l’avis interne. L’illustration photoréaliste a été choisie et intégrée le 18 novembre 2026, ci-dessous.
+
+## Pack noir et platine — 18 novembre 2026
+
+Mandat explicite : intégrer le dernier visuel validé et proposer une direction plus proche d’Awesomic. Voie rapide PROG-19 : remplacement de présentation dans WWW, sans nouvelle slice ni modification des calculs ou du parcours de commande. Session : Codex, famille GPT-6 ; variante et effort non observables.
+
+| Élément | Statut | Oracle et portée |
+| --- | --- | --- |
+| Pack principal et miniature | Vérifié | `HyperionIllustration.astro` sert la variante noire/platine via `astro:assets` en WebP responsive. Source PNG 1254 × 1254 ; variantes optimisées de 54 à 1254 px, de 1 à 83 Ko. Image principale prioritaire, miniature différée et décorative ; texte alternatif éditorial externalisé. |
+| Types, lint et build | Vérifié | Astro Check : 175 fichiers, 0 erreur, 0 avertissement, 3 hints existants ; ESLint ciblé réussi ; build de production de 47 pages réussi. Avertissement Vite existant sur la taille de certains chunks. |
+| Contrôles WWW | Vérifié | `node scripts/check-www.mjs` : statut `passed`, 46 pages HTML, 0 orpheline. Hyperion : JS chargé 100745 octets gzip / budget 102400, LCP synthétique 144 ms, CLS 0, lien d’évitement valide. Mesure locale sans throttling, aucune affirmation de performance terrain. |
+| Rendu et galerie | Vérifié | Navigateur sur build de production, bureau 1280 × 720 et mobile 390 × 844 : image et miniature chargées, proportions carrées, aucun débordement horizontal ; changement coffret → rendements → coffret fonctionnel. Captures locales `.preview/hyperion-pack/desktop.jpg` et `mobile.jpg`. |
+| Publication et commande | Fait non vérifié | Aucun déploiement ni envoi de commande. Recette visuelle anonyme locale seulement. |
+
+Le lanceur global `pnpm` local échoue avant exécution (cible interne introuvable). Les mêmes commandes Astro et ESLint ont été exécutées avec Node depuis les paquets déjà installés, sans changement d’environnement persistant ni de dépendance. Le serveur de développement a également produit des erreurs React (`Invalid hook call`, `_jsxDEV is not a function`) ; le premier message était déjà signalé dans ce ledger. Recette effectuée sur la prévisualisation du build de production, où le bloc d’achat est présent. Aucune correction React hors périmètre.
+
+### Analyse de design et propositions
+
+Référence consultée le 18 novembre 2026 : [accueil Awesomic](https://www.awesomic.com/), observé dans le navigateur. Grandes scènes arrondies, titre ample, grands espaces, panneaux illustrés où une idée domine à la fois. Analyse de la page Hyperion actuelle : structure de fiche produit avec galerie à gauche et résumé/configurateur à droite, six cartes d’avantages homogènes, fiche technique puis cartes de performances et simulateur. Sur mobile à 390 px, titre à environ 635 px du haut et premier bouton « Commander Hyperion » vers 1868 px : le parcours commence longtemps par le visuel puis les paramètres.
+
+Propositions, non implémentées :
+
+- Direction recommandée : grandes surfaces claires et arrondies, pack noir/platine comme point d’ancrage ; palette graphite et gris perle, couleurs naturelles des accessoires préservées.
+- Hero plus éditorial : promesse ample et courte, pack sans double cadre, action primaire immédiatement visible ; conserver le configurateur complet sur sa surface dédiée ou dans la section simulateur.
+- Mobile : titre, promesse et action avant le pack ; galerie secondaire plus discrète.
+- Avantages : regrouper la présentation dans trois grandes scènes illustrées (gestion active, horizon long terme, accompagnement), à contenu constant et avec détails en dialogue selon FRONT-14.
+- Performances : donner la priorité à un vrai graphique historique, accompagné d’un indicateur principal ; conserver année, frais, sources et limites visibles, avec détail accessible dans le dialogue existant.
+- Preuves : un témoignage principal et quelques avis lisibles, captures conservées dans leur dialogue ; animations plus calmes et respect du mouvement réduit.
+
+Aucun ajout de dépendance, test unitaire, migration, permission, donnée métier, événement, room, job ou variable d’environnement. Aucun changement des montants, des rendements ou des règles de simulation.

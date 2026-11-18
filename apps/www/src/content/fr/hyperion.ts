@@ -53,7 +53,7 @@ export const hyperionCopy = {
       top: "Top 1 % des 3e piliers analysés",
     },
     illustrationAlt:
-      "Coffret Hyperion, 3e pilier, en trois quarts sur fond blanc, avec une liasse de billets, des pièces et un graphique en chandeliers en arrière-plan.",
+      "Coffret noir Hyperion, 3e pilier à gestion active, au marquage platine, accompagné de pièces dorées, de billets et d’un graphique en chandeliers verts et rouges sur fond blanc.",
     performanceAlt:
       "Diagramme en barres des rendements annuels de la stratégie Hyperion de 2016 à 2026.",
     box: { line1: "3e pilier", line2: "Stratégie de placement", spine: "Hyperion · 3e pilier" },
