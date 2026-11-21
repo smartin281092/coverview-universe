@@ -2088,6 +2088,13 @@
   align-items: start;
   margin-top: 24px;
 }
+.sc-compare-main {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e7e7e7;
+  border-radius: 16px;
+  background: #fff;
+}
 .sc-compare-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -2095,6 +2102,10 @@
   align-items: center;
   gap: 14px;
   margin-bottom: 18px;
+}
+.sc-compare-toolbar .sc-profile {
+  min-width: 0;
+  max-width: 100%;
 }
 .sc-switch {
   display: inline-flex;
@@ -2127,7 +2138,7 @@
 }
 .sc-matrix {
   width: 100%;
-  min-width: calc(200px + var(--sc-columns, 2) * 176px);
+  min-width: 0;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -2137,7 +2148,7 @@
 .sc-matrix td {
   padding: 12px 16px;
   border-bottom: 1px solid #ebebeb;
-  background: var(--sc-page);
+  background: #fff;
   text-align: left;
   vertical-align: top;
 }
@@ -2171,7 +2182,7 @@
   box-shadow: 1px 0 0 var(--sc-line);
 }
 .sc-matrix tbody tr:not(.sc-matrix-family):hover > * {
-  background: #fff;
+  background: var(--sc-page);
 }
 .sc-matrix-product {
   position: relative;
@@ -2282,7 +2293,7 @@
 .sc-matrix-none {
   color: #b3b3b3;
 }
-/* One surface beside the matrix, as efficient.app's ranking. */
+/* Same white card treatment as the comparison matrix. */
 .sc-ranking {
   position: sticky;
   top: calc(var(--sc-sticky-top) + 16px);
