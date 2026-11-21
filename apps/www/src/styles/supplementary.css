@@ -836,6 +836,27 @@
   text-align: center;
 }
 
+/* Shared packs: preserve the whole square illustration, with a smaller reserved area in lists. */
+.sc-product-image {
+  display: block;
+  width: 100%;
+  height: 208px;
+  object-fit: contain;
+  margin: 12px auto 0;
+}
+.sc-product-image.is-detail {
+  height: 300px;
+  margin: 12px auto;
+}
+.sc-product-image.is-thumbnail {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  margin: 0;
+  border-radius: 6px;
+  background: #fff;
+}
+
 /* Cards: one surface each, rules inside, hover = slight growth and a soft shadow. */
 .sc-grid {
   display: grid;

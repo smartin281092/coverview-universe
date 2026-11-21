@@ -8,6 +8,7 @@ import { HealthGradient } from "../health-insurance/HealthGradient";
 import { HealthIcon } from "../health-insurance/HealthIcon";
 import { BenefitList } from "./BenefitList";
 import { PriceTag } from "./PriceTag";
+import { ProductImage } from "./ProductImage";
 import { ProfilePills } from "./ProfilePills";
 import { ScDialog } from "./ScDialog";
 import { ScInsurerLogo, ScPartnerBadge } from "./ScIdentity";
@@ -123,6 +124,7 @@ export function ProductPanel({
         </p>
       </div>
       {product.summary && <p className="sc-panel-summary">{product.summary}</p>}
+      <ProductImage product={product} brand={insurer?.name ?? product.insurer} variant="detail" />
       <div className="hi-model-price-area" aria-busy={quoteBusy}>
         <div className="hi-model-price">
           {row ? (

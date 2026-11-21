@@ -2,6 +2,7 @@ import type { SupplementaryProduct } from "@coverview/api-client/supplementary-i
 import { supplementaryCopy as copy } from "../../content/fr/supplementary";
 import { HealthIcon } from "../health-insurance/HealthIcon";
 import { PriceTag } from "./PriceTag";
+import { ProductImage } from "./ProductImage";
 import { ScInsurerLogo, ScPartnerTag } from "./ScIdentity";
 import {
   categoryLabel,
@@ -128,7 +129,12 @@ export function ProductTable({
                       onOpen(product);
                     }}
                   >
-                    <ScInsurerLogo insurer={insurer} />
+                    <ProductImage
+                      product={product}
+                      brand={insurer?.name ?? product.insurer}
+                      variant="thumbnail"
+                      fallback={<ScInsurerLogo insurer={insurer} />}
+                    />
                     <span className="sc-table-name">
                       <span>
                         <span className="hi-sr-only">{insurer?.name} </span>

@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { supplementaryCopy as copy } from "../../content/fr/supplementary";
 import { HealthIcon } from "../health-insurance/HealthIcon";
 import { PriceTag } from "./PriceTag";
+import { ProductImage } from "./ProductImage";
 import { ScDialog } from "./ScDialog";
 import { ScInsurerLogo } from "./ScIdentity";
 import {
@@ -149,7 +150,12 @@ export function ProductPicker({
             return (
               <li key={product.key}>
                 <button type="button" disabled={already} onClick={() => onPick(product.key)}>
-                  <ScInsurerLogo insurer={index.insurers.get(product.insurer)} />
+                  <ProductImage
+                    product={product}
+                    brand={index.insurers.get(product.insurer)?.name ?? product.insurer}
+                    variant="thumbnail"
+                    fallback={<ScInsurerLogo insurer={index.insurers.get(product.insurer)} />}
+                  />
                   <span className="sc-picker-name">
                     <strong>{product.name}</strong>
                     <small>

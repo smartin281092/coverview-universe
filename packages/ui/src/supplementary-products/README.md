@@ -12,7 +12,9 @@ node scripts/supplementary-packaging-gallery.mjs --serve
 
 Puis consulter `http://127.0.0.1:4319`. Recherche par nom, assureur ou clé ; filtres assureur et catégorie ; clic sur une image pour le WebP complet.
 
-Chaque image porte le nom `<product.key>.webp` et mesure 768 × 768 px. Le [manifeste](manifest.json) associe la clé, le nom source complet, le titre affiché, le sous-titre, les accessoires, les dimensions, le poids et le SHA-256. Certains noms très longs sont abrégés sur le coffret ; leur nom complet reste dans le manifeste et la galerie. Les images sont prêtes à importer depuis Astro ou une application, sans nouvelle dépendance. Cette livraison ne crée pas d’interface commerciale LCA.
+Chaque image porte le nom `<product.key>.webp` et mesure 768 × 768 px. Le [manifeste](manifest.json) associe la clé, le nom source complet, le titre affiché, le sous-titre, les accessoires, les dimensions, le poids et le SHA-256. Certains noms très longs sont abrégés sur le coffret ; leur nom complet reste dans le manifeste et la galerie. Les images sont importables depuis Astro ou une application, sans nouvelle dépendance.
+
+Depuis le 21 novembre 2026, `@coverview/ui/supplementary-product-images` fournit `supplementaryProductImage(productKey)`. Le comparateur WWW utilise le composant commun `ProductImage` dans les cards du catalogue, les fiches, les lignes du tableau et le sélecteur de comparaison. Les miniatures de 64 px sont à gauche des noms ; les listes chargent les images à la demande. Sans actif correspondant, aucun pack d’un autre produit n’est attribué. [Vérifications de l’intégration](../../../../roadmap/evidence/supplementary-product-images.md).
 
 ## Direction visuelle et provenance
 

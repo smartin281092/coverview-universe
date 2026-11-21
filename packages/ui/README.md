@@ -4,7 +4,7 @@
 
 Source commune des tokens et primitives de présentation de Wallet, de l’espace équipe et du site Astro. [ADR-0008](../../adr/0008-shadcn-geist-montech.md) gouverne le preset shadcn ; [ADR-0009](../../adr/0009-lausanne.md) remplace sa police principale par Lausanne, en conservant Montech. La composition ouverte d’[ADR-0007](../../adr/0007-xai-design-reference.md) et le partage statique avec Astro d’[ADR-0006](../../adr/0006-marketing-design-system.md) restent applicables.
 
-Les [packs des assurances complémentaires](src/supplementary-products/README.md) proposent un WebP par clé du catalogue consolidé 2027, dans la famille visuelle des assurances de base. Leur galerie locale, manifeste et prompts sont conservés avec les actifs ; ils ne sont pas encore branchés à une interface commerciale LCA.
+Les [packs des assurances complémentaires](src/supplementary-products/README.md) proposent un WebP par clé du catalogue consolidé 2027, dans la famille visuelle des assurances de base. `@coverview/ui/supplementary-product-images` expose `supplementaryProductImage(productKey)`, une URL d’actif ou `undefined`. WWW les affiche dans les cards, fiches, lignes du tableau et sélecteur de comparaison ; galerie locale, manifeste et prompts restent conservés avec les actifs.
 
 ## Périmètre et consommation
 

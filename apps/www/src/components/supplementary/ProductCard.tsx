@@ -3,6 +3,7 @@ import { supplementaryCopy as copy } from "../../content/fr/supplementary";
 import { HealthIcon } from "../health-insurance/HealthIcon";
 import { ScInsurerLogo, ScPartnerTag } from "./ScIdentity";
 import { PriceTag } from "./PriceTag";
+import { ProductImage } from "./ProductImage";
 import {
   benefitTitle,
   categoryLabel,
@@ -62,6 +63,7 @@ export function ProductCard({
         <span className="hi-sr-only">{insurer?.name}</span>
         {insurer?.partner && index.partnerTags && <ScPartnerTag />}
       </div>
+      <ProductImage product={product} brand={insurer?.name ?? product.insurer} />
       <h3 className="sc-card-title">
         <button
           type="button"

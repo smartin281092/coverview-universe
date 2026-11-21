@@ -3,6 +3,7 @@
  * leur îlot (INTL-01, INTL-08). Plan : roadmap/plans/supplementary-comparator-2026-11-19.plan.md.
  */
 export const supplementaryCopy = {
+  productImage: "Illustration du produit {{product}} · {{brand}}",
   explorerLabel: "Comparateur complémentaires santé 2027",
   list: {
     title: "Comparateur des complémentaires santé 2027 | CoverView",
