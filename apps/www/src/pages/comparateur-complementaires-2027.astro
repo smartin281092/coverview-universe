@@ -11,6 +11,7 @@ const url = new URL('/comparateur-complementaires-2027', Astro.site).href;
 <Layout title={copy.list.title} description={copy.list.description} structuredData={{'@context':'https://schema.org','@type':'WebPage',name:copy.list.heading,description:copy.list.description,url,inLanguage:'fr-CH'}}>
   <div class="sc-page">
     <section class="sc-band sc-hero">
+      <canvas class="sc-band-pixels" aria-hidden="true"></canvas>
       <div class="sc-shell">
         <nav class="sc-breadcrumb" aria-label={copy.breadcrumb.label}>
           <ol>

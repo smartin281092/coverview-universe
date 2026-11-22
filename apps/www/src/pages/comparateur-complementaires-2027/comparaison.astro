@@ -11,6 +11,7 @@ const url = new URL('/comparateur-complementaires-2027/comparaison', Astro.site)
 <Layout title={copy.comparison.title} description={copy.comparison.description} structuredData={{'@context':'https://schema.org','@type':'WebPage',name:copy.comparison.heading,description:copy.comparison.description,url,inLanguage:'fr-CH',isPartOf:{'@type':'WebPage',url:new URL('/comparateur-complementaires-2027', Astro.site).href}}}>
   <div class="sc-page is-comparison">
     <section class="sc-band sc-hero">
+      <canvas class="sc-band-pixels" aria-hidden="true"></canvas>
       <div class="sc-shell">
         <nav class="sc-breadcrumb" aria-label={copy.breadcrumb.label}>
           <ol>

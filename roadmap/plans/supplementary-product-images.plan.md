@@ -12,6 +12,8 @@ Branche et worktree isolés `codex/supplementary-product-images`, depuis `492d6d
 
 ## Journal
 
+- Terminé le 22 novembre : pixels scintillants partagés de Wallet/Hyperion dans les deux bandeaux des complémentaires (titre statique et outils), depuis l’îlot existant. Décor non interactif, arrêt hors écran/onglet masqué, nettoyage au démontage et rendu fixe avec mouvement réduit. Types/lint, build et budget WWW (77 008 octets gzip), recette bureau/mobile des deux routes et variation entre captures passés ; limites et captures dans les preuves.
+
 - Sources et composants inspectés : `ProductCard`, `ProductPanel`, `ProductTable`, `ProductPicker`, styles du comparateur et précédent `HealthProductImage`.
 - Terminé : export commun par clé, composant `ProductImage`, quatre consommateurs et styles (208 px dans les cards, 300 px dans la fiche, 64 px en miniature).
 - Vérifié : typecheck UI et WWW, lint ciblé, build 49 pages, 190/190 images dans la sortie, validation du manifeste et `check-www` (îlot : 69 463 octets gzip).

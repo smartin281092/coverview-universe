@@ -9,6 +9,7 @@ import { AssistantBar, AssistantResult } from "./Assistant";
 import { BenefitList } from "./BenefitList";
 import { CompareBar } from "./CompareBar";
 import { ComparisonHeader, ComparisonView } from "./ComparisonView";
+import { HeaderPixels } from "./HeaderPixels";
 import { ListView, type View } from "./ListView";
 import { OrderDialog } from "./OrderDialog";
 import { ProductPanel } from "./ProductPanel";
@@ -209,6 +210,7 @@ export default function SupplementaryComparator({
   return (
     <div className={`health-comparator sc-app${comparing ? " is-comparison" : ""}`}>
       <div className="sc-band sc-band-tools">
+        <HeaderPixels />
         <div className="sc-shell">
           {comparing ? (
             index && <ComparisonHeader index={index} products={compared} onPick={setPicker} />
