@@ -2,6 +2,7 @@ import type {
   SupplementaryCanton,
   SupplementaryCatalog,
   SupplementarySex,
+  SupplementaryAssistantNeed,
 } from "@coverview/contracts/supplementary-insurance";
 import {
   cantonWords,
@@ -14,6 +15,7 @@ import {
 
 // What the assistant understood of a message, whatever the engine (OpenAI or rules).
 export type Interpretation = {
+  needs?: SupplementaryAssistantNeed[];
   tags: string[];
   categories: string[];
   insurers: string[];
@@ -102,10 +104,10 @@ function birthYear(text: string): number | null {
 }
 
 // Rules engine: a hand-written French dictionary, accents, case and plural ignored.
-export function interpretWithRules(message: string, catalog: SupplementaryCatalog): Interpretation {
+function detect(message: string) {
   const tokens = words(message);
   const used = new Array<boolean>(tokens.length).fill(false);
-  const found: Entry[] = [];
+  const found: Array<{ entry: Entry; start: number; end: number }> = [];
   for (let i = 0; i < tokens.length;) {
     const match = (byFirstWord.get(tokens[i]!) ?? []).find((entry) =>
       entry.words.every((word, offset) => tokens[i + offset] === word && !used[i + offset]),
@@ -115,19 +117,66 @@ export function interpretWithRules(message: string, catalog: SupplementaryCatalo
       continue;
     }
     for (let offset = 0; offset < match.words.length; offset += 1) used[i + offset] = true;
-    found.push(match);
+    found.push({ entry: match, start: i, end: i + match.words.length });
     i += match.words.length;
   }
+  return { tokens, found };
+}
+
+const optional =
+  /\b(pourquoi pas|eventuellement|facultatif|optionnel|secondaire|pas indispensable|si (?:le )?budget (?:le )?permet)\b/u;
+const deprioritized = /\b(?:pas (?:une? |la |ma )?priorit(?:e|aire)|non priorit(?:aire|e))\b/u;
+
+export function interpretWithRules(message: string, catalog: SupplementaryCatalog): Interpretation {
+  const tokens = words(message);
   const known = new Set(catalog.tags.map((tag) => tag.key));
   const family = new Map(catalog.tags.map((tag) => [tag.key, tag.family]));
-  const tags: string[] = [];
-  const add = (tag: string) => {
-    if (known.has(tag) && !tags.includes(tag)) tags.push(tag);
-  };
-  for (const entry of found) if (!entry.fallback) entry.tags.forEach(add);
-  const families = new Set(tags.map((tag) => family.get(tag)));
-  for (const entry of found)
-    if (entry.fallback) for (const tag of entry.tags) if (!families.has(family.get(tag))) add(tag);
+  const mentions: Array<SupplementaryAssistantNeed & { fallback: boolean }> = [];
+  let previous: typeof mentions = [];
+  for (const clause of message.split(/[\n;.!?]+|\bmais\b/iu)) {
+    const scan = detect(clause);
+    const current: typeof mentions = [];
+    if (!scan.found.length) {
+      // "Les lunettes… mais pourquoi pas" refers back to the preceding need.
+      const value = fold(clause).trim();
+      const priority = deprioritized.test(value)
+        ? "ignored"
+        : optional.test(value)
+          ? "optional"
+          : null;
+      if (priority)
+        previous.forEach((need) => {
+          need.priority = priority;
+        });
+      continue;
+    }
+    for (const [position, mention] of scan.found.entries()) {
+      const before = scan.tokens.slice(Math.max(0, mention.start - 6), mention.start).join(" ");
+      const after = scan.tokens.slice(mention.end, scan.found[position + 1]?.start).join(" ");
+      const negated = /\b(?:pas(?: besoin)?(?: de| d)?|sans|aucun(?:e)?)$/u.test(before);
+      const priority =
+        negated || deprioritized.test(after)
+          ? "ignored"
+          : optional.test(`${before} ${after}`)
+            ? "optional"
+            : "required";
+      for (const tag of mention.entry.tags)
+        if (known.has(tag)) current.push({ tag, priority, fallback: mention.entry.fallback });
+    }
+    mentions.push(...current);
+    previous = current;
+  }
+  const families = new Set(
+    mentions
+      .filter((need) => !need.fallback && need.priority !== "ignored")
+      .map((need) => family.get(need.tag)),
+  );
+  const resolved = new Map<string, SupplementaryAssistantNeed>();
+  for (const need of mentions)
+    if (!need.fallback || !families.has(family.get(need.tag)))
+      resolved.set(need.tag, { tag: need.tag, priority: need.priority });
+  const needs = [...resolved.values()].slice(0, 30);
+  const tags = needs.filter((need) => need.priority !== "ignored").map((need) => need.tag);
 
   const child = contains(tokens, childPhrases);
   const female = contains(tokens, femalePhrases),
@@ -150,6 +199,7 @@ export function interpretWithRules(message: string, catalog: SupplementaryCatalo
     .filter(([key, list]) => insurerKeys.has(key) && contains(tokens, phraseSet(list)))
     .map(([key]) => key);
   return {
+    needs,
     tags,
     categories: [],
     insurers,

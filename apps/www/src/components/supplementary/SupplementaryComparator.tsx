@@ -192,6 +192,26 @@ export default function SupplementaryComparator({
   const panelProduct = panelKey ? index?.products.get(panelKey) : undefined;
   const benefitsProduct = benefitsKey ? index?.products.get(benefitsKey) : undefined;
   const orderProduct = order ? index?.products.get(order.key) : undefined;
+  const packMode = assistant.result?.packs !== undefined;
+  const catalogue = index && (
+    <ListView
+      index={index}
+      prices={prices}
+      filters={filters}
+      onFilters={setFilters}
+      sort={sort}
+      onSort={setSort}
+      view={display}
+      onView={setDisplay}
+      assistant={packMode ? null : assistantView}
+      onClearAssistant={assistant.clear}
+      compared={compare.keys}
+      onCompare={toggleCompare}
+      onOpen={(product) => setPanelKey(product.key)}
+      onBenefits={(product) => setBenefitsKey(product.key)}
+      pricesBusy={quote.busy}
+    />
+  );
   const status = failed ? (
     <div className="sc-state" role="alert">
       <p>{copy.unavailable}</p>
@@ -265,25 +285,17 @@ export default function SupplementaryComparator({
                     onClear={assistant.clear}
                     onAnswer={assistant.answer}
                     onSetting={(setting) => openProfileSetting("sc-profile", setting)}
+                    onOpen={(product) => setPanelKey(product.key)}
                   />
                 )}
-                <ListView
-                  index={index}
-                  prices={prices}
-                  filters={filters}
-                  onFilters={setFilters}
-                  sort={sort}
-                  onSort={setSort}
-                  view={display}
-                  onView={setDisplay}
-                  assistant={assistantView}
-                  onClearAssistant={assistant.clear}
-                  compared={compare.keys}
-                  onCompare={toggleCompare}
-                  onOpen={(product) => setPanelKey(product.key)}
-                  onBenefits={(product) => setBenefitsKey(product.key)}
-                  pricesBusy={quote.busy}
-                />
+                {packMode ? (
+                  <details className="sc-pack-catalogue">
+                    <summary>{copy.assistant.packs.catalogue}</summary>
+                    {catalogue}
+                  </details>
+                ) : (
+                  catalogue
+                )}
               </>
             )))}
       </div>

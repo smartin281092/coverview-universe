@@ -21,8 +21,9 @@ import { createVariantMatcher, type VariantMatcher } from "./supplementary.varia
 //   sex) is not offered to that person and is left out; an unpriced product is kept unless its
 //   audience is children and the person is an adult, or the reverse.
 
-type Coverage = { weight: number; strength: number; benefit: SupplementaryBenefit };
-type Level = { key: string | null; coverage: Map<string, Coverage> };
+export type Coverage = { weight: number; strength: number; benefit: SupplementaryBenefit };
+export type Level = { key: string | null; coverage: Map<string, Coverage> };
+export const coverageValue = (item: Coverage) => item.weight * (0.85 + 0.15 * item.strength);
 export type CatalogIndex = {
   catalog: SupplementaryCatalog;
   products: Map<string, SupplementaryProduct>;
@@ -89,8 +90,7 @@ export function buildCatalogIndex(catalog: SupplementaryCatalog): CatalogIndex {
               benefit,
             };
             const current = coverage.get(tag);
-            const total = (item: Coverage) => item.weight * (0.85 + 0.15 * item.strength);
-            if (!current || total(value) > total(current)) coverage.set(tag, value);
+            if (!current || coverageValue(value) > coverageValue(current)) coverage.set(tag, value);
           });
         }
         return { key, coverage };
@@ -107,7 +107,7 @@ export function buildCatalogIndex(catalog: SupplementaryCatalog): CatalogIndex {
   };
 }
 
-function reason(label: string, benefit: SupplementaryBenefit) {
+export function coverageReason(label: string, benefit: SupplementaryBenefit) {
   const parts: string[] = [];
   if (benefit.ratePercent !== null) parts.push(`${rate.format(benefit.ratePercent)} %`);
   if (benefit.unlimited) parts.push("sans plafond");
@@ -166,7 +166,7 @@ export function rankProducts(
       const full = matched.filter((tag) => level.coverage.get(tag)!.weight === 1).length;
       const total = requested.reduce((sum, tag) => {
         const item = level.coverage.get(tag);
-        return sum + (item ? item.weight * (0.85 + 0.15 * item.strength) : 0);
+        return sum + (item ? coverageValue(item) : 0);
       }, 0);
       return {
         level,
@@ -202,7 +202,9 @@ export function rankProducts(
       matchedTags: chosen.matched,
       reasons: chosen.matched
         .slice(0, 6)
-        .map((tag) => reason(index.tagLabels.get(tag)!, chosen.level.coverage.get(tag)!.benefit)),
+        .map((tag) =>
+          coverageReason(index.tagLabels.get(tag)!, chosen.level.coverage.get(tag)!.benefit),
+        ),
       withinBudget: budget === null || chosen.price === null || chosen.price <= budget,
       categoryMatch,
     });

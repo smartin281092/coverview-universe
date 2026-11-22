@@ -43,6 +43,7 @@ export function useAssistant(
       .assistant(
         {
           message: query.message,
+          includePacks: true,
           profile: {
             birthYear: current.birthYear === adopted.current.birthYear ? null : current.birthYear,
             sex: current.sex === adopted.current.sex ? null : current.sex,

@@ -4,11 +4,15 @@ import type {
   SupplementaryAssistantResult,
   SupplementaryCanton,
   SupplementarySex,
+  SupplementaryAssistantNeed,
+  SupplementaryAssistantPack,
+  SupplementaryPrice,
 } from "@coverview/contracts/supplementary-insurance";
 import { chf } from "./supplementary.format.js";
 import { fold, quoteYear, type Interpretation } from "./supplementary.interpret.js";
 import { quotePrices, type PremiumRecord } from "./supplementary.quote.js";
 import { rankProducts, type CatalogIndex, type RankedProduct } from "./supplementary.ranking.js";
+import { assistantNeeds, buildAssistantPacks } from "./supplementary.packs.js";
 
 // Assistant of the comparator (19 November 2026): profile, ranking and at most one question,
 // asked only when its possible answers change the set of the first three results. Nothing is kept.
@@ -22,7 +26,27 @@ export type AssistantDependencies = {
   ) => Promise<{ engine: "llm" | "rules"; interpretation: Interpretation }>;
 };
 type Profile = { birthYear: number; sex: SupplementarySex | null; canton: SupplementaryCanton };
-type Need = Pick<Interpretation, "tags" | "categories" | "insurers" | "maxMonthlyMinor">;
+type Need = Pick<Interpretation, "tags" | "categories" | "insurers" | "maxMonthlyMinor"> & {
+  needs: SupplementaryAssistantNeed[];
+};
+
+function hospitalChoice(need: Need, value: string): Need {
+  const tag = (
+    {
+      flex: "hospital_flex",
+      semi_private: "hospital_semi_private",
+      private: "hospital_private",
+    } as Record<string, string>
+  )[value];
+  if (!tag) return need;
+  return {
+    ...need,
+    tags: need.tags.map((current) => (current === "hospital_room_upgrade" ? tag : current)),
+    needs: need.needs.map((current) =>
+      current.tag === "hospital_room_upgrade" ? { ...current, tag } : current,
+    ),
+  };
+}
 
 const defaults = { birthYear: 1990, childBirthYear: quoteYear - 10, canton: "VD" as const };
 const cantonNames: Record<SupplementaryCanton, string> = {
@@ -110,12 +134,17 @@ export async function runAssistant(
   const sex = received.sex ?? answerSex(answers.sex) ?? interpretation.sex;
   const canton = received.canton ?? answerCanton(answers.canton) ?? interpretation.canton;
   const answeredBudget = answerBudget(answers.budget);
-  const need: Need = {
-    tags: interpretation.tags.filter((tag) => deps.index.tagLabels.has(tag)).slice(0, 30),
+  const needs = assistantNeeds(deps.index, interpretation);
+  let need: Need = {
+    needs,
+    tags: needs.filter((item) => item.priority !== "ignored").map((item) => item.tag),
     categories: interpretation.categories.slice(0, 15),
     insurers: interpretation.insurers.slice(0, 15),
     maxMonthlyMinor: answeredBudget === undefined ? interpretation.maxMonthlyMinor : answeredBudget,
   };
+  if (input.includePacks && answers.hospital_comfort)
+    need = hospitalChoice(need, answers.hospital_comfort);
+  const packsEnabled = Boolean(input.includePacks && need.tags.length > 1);
   const childNeed = child || need.tags.includes("orthodontics");
   const profile: Profile = {
     birthYear: birthYear ?? (child ? defaults.childBirthYear : defaults.birthYear),
@@ -177,6 +206,25 @@ export async function runAssistant(
       apply: (value) => [{ ...profile, canton: value as SupplementaryCanton }, need],
     });
 
+  if (
+    packsEnabled &&
+    need.tags.includes("hospital_room_upgrade") &&
+    !("hospital_comfort" in answers)
+  )
+    candidates.push({
+      question: {
+        id: "hospital_comfort",
+        text: "Quel confort souhaitez-vous à l’hôpital ?",
+        options: [
+          { value: "flex", label: "Flex, avec participation aux coûts" },
+          { value: "semi_private", label: "Chambre à deux lits (demi-privée)" },
+          { value: "private", label: "Chambre individuelle (privée)" },
+        ],
+        allowCustom: false,
+      },
+      apply: (value) => [profile, hospitalChoice(need, value)],
+    });
+
   // Premium rows of every profile the questions may need, read in one query.
   const pairs = new Map<string, { birthYear: number; postalCode: string }>();
   const want = (year: number, code: SupplementaryCanton) =>
@@ -188,26 +236,50 @@ export async function runAssistant(
       want(next.birthYear, next.canton);
     }
   const rows = await deps.premiums([...pairs.values()]);
-  const rank = (who: Profile, what: Need): RankedProduct[] =>
-    rankProducts(
-      deps.index,
-      what,
-      quotePrices(
+  const priceCache = new Map<string, SupplementaryPrice[]>();
+  const pricesFor = (who: Profile) => {
+    const key = JSON.stringify(who);
+    let prices = priceCache.get(key);
+    if (!prices) {
+      prices = quotePrices(
         rows.filter((row) => row.postalCode === postal(who.canton).postalCode),
         who.birthYear,
         who.sex,
-      ),
-      quoteYear - who.birthYear,
-    );
+      );
+      priceCache.set(key, prices);
+    }
+    return prices;
+  };
+  const rank = (who: Profile, what: Need): RankedProduct[] =>
+    rankProducts(deps.index, what, pricesFor(who), quoteYear - who.birthYear);
+  const packCache = new Map<string, SupplementaryAssistantPack[]>();
+  const packsFor = (who: Profile, what: Need) => {
+    const key = JSON.stringify([who, what]);
+    let packs = packCache.get(key);
+    if (!packs) {
+      packs = buildAssistantPacks(
+        deps.index,
+        what.needs,
+        pricesFor(who),
+        quoteYear - who.birthYear,
+        what.insurers,
+        what.maxMonthlyMinor,
+      );
+      packCache.set(key, packs);
+    }
+    return packs;
+  };
   const understood =
     need.tags.length + need.categories.length + need.insurers.length > 0 ||
-    need.maxMonthlyMinor !== null;
+    (need.maxMonthlyMinor !== null &&
+      !(input.includePacks && need.needs.length && !need.tags.length));
   const ranked = understood ? rank(profile, need) : [];
+  const packs = packsEnabled && understood ? packsFor(profile, need) : [];
   if (
     understood &&
     need.maxMonthlyMinor === null &&
     answeredBudget === undefined &&
-    ranked.length > 8
+    (packsEnabled ? packs.length : ranked.length) > 8
   )
     candidates.push({
       question: {
@@ -223,18 +295,30 @@ export async function runAssistant(
     });
 
   // The first question whose possible answers lead to different first three results.
-  const top = (list: RankedProduct[]) =>
-    list
-      .slice(0, 3)
-      .map((item) => `${item.productKey}|${item.variant ?? ""}`)
-      .sort()
-      .join(",");
+  const top = (who: Profile, what: Need) =>
+    packsEnabled
+      ? packsFor(who, what)
+          .slice(0, 3)
+          .map(
+            (pack) =>
+              `${pack.insurer}|${pack.items
+                .map((item) => `${item.productKey}:${item.variant ?? ""}`)
+                .sort()
+                .join(",")}|${pack.budgetStatus}|${pack.missingRequiredTags.join(",")}`,
+          )
+          .sort()
+          .join(";")
+      : rank(who, what)
+          .slice(0, 3)
+          .map((item) => `${item.productKey}|${item.variant ?? ""}`)
+          .sort()
+          .join(",");
   let question: SupplementaryAssistantQuestion | null = null;
   if (understood)
     for (const candidate of candidates) {
-      const outcomes = new Set([top(ranked)]);
+      const outcomes = new Set([top(profile, need)]);
       for (const option of candidate.question.options)
-        outcomes.add(top(rank(...candidate.apply(option.value))));
+        outcomes.add(top(...candidate.apply(option.value)));
       if (outcomes.size > 1) {
         question = candidate.question;
         break;
@@ -258,6 +342,7 @@ export async function runAssistant(
   const results = ranked.slice(0, 8);
   return {
     engine,
+    ...(input.includePacks ? { needs: need.needs, ...(packsEnabled ? { packs } : {}) } : {}),
     interpretation: {
       tags: need.tags,
       categories: need.categories,
@@ -271,7 +356,9 @@ export async function runAssistant(
       canton: profile.canton,
     },
     assumptions,
-    summary: summary(deps.index, need, ranked, profile.sex === null, understood),
+    summary: packsEnabled
+      ? packSummary(packs, need.maxMonthlyMinor)
+      : summary(deps.index, need, ranked, profile.sex === null, understood),
     question,
     results: results.map((item) => ({
       productKey: item.productKey,
@@ -282,6 +369,14 @@ export async function runAssistant(
       reasons: item.reasons,
     })),
   };
+}
+
+function packSummary(packs: SupplementaryAssistantPack[], budget: number | null) {
+  if (!packs.length)
+    return "Aucune association de produits n’a été trouvée pour ces besoins et le profil retenu. Précisez vos priorités ou élargissez vos critères.";
+  const complete = packs.filter((pack) => !pack.missingRequiredTags.length);
+  const within = complete.filter((pack) => pack.budgetStatus === "within");
+  return `${packs.length} proposition${packs.length > 1 ? "s" : ""} par compagnie pour le profil retenu. ${complete.length} réunissent les prestations prioritaires relevées${budget === null ? "." : `, dont ${within.length} entièrement dans la cible de ${chf(budget, { round: true })} par mois.`} Les options, manques et conditions sont détaillés ci-dessous.`;
 }
 
 function summary(

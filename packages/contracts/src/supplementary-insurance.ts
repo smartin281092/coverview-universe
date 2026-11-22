@@ -197,6 +197,8 @@ export const supplementaryAssistantQuestionSchema = z
 export const supplementaryAssistantInputSchema = z
   .object({
     message: text(800),
+    // Opt-in enrichment: historical strict clients keep the original response shape.
+    includePacks: z.boolean().optional(),
     profile: z
       .object({
         birthYear: z.number().int().min(1900).max(2026).nullable(),
@@ -209,9 +211,45 @@ export const supplementaryAssistantInputSchema = z
       .refine((value) => Object.keys(value).length <= 10, "too_many_answers"),
   })
   .strict();
+export const supplementaryAssistantNeedSchema = z
+  .object({ tag: z.string().min(1).max(80), priority: z.enum(["required", "optional", "ignored"]) })
+  .strict();
+export const supplementaryAssistantPackSchema = z
+  .object({
+    insurer: key,
+    items: z
+      .array(
+        z
+          .object({
+            productKey: key,
+            variant: z.string().max(120).nullable(),
+            minMonthlyMinor: minor.nullable(),
+            maxMonthlyMinor: minor.nullable(),
+            priceNote: z.string().max(400).nullable(),
+            priceVariant: z.string().max(200).nullable(),
+            priceOption: z.string().max(200).nullable(),
+            matchedTags: z.array(z.string().max(80)).max(30),
+            reasons: z.array(text(300)).max(6),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(4),
+    minMonthlyMinor: z.number().int().min(0).max(400_000_000).nullable(),
+    maxMonthlyMinor: z.number().int().min(0).max(400_000_000).nullable(),
+    budgetStatus: z.enum(["within", "range", "over", "unknown", "not_set"]),
+    matchedTags: z.array(z.string().max(80)).max(30),
+    missingRequiredTags: z.array(z.string().max(80)).max(30),
+    missingOptionalTags: z.array(z.string().max(80)).max(30),
+    costNotice: z.string().max(500).nullable(),
+    warnings: z.array(text(2600)).max(6),
+  })
+  .strict();
 export const supplementaryAssistantResultSchema = z
   .object({
     engine: z.enum(["llm", "rules"]),
+    needs: z.array(supplementaryAssistantNeedSchema).max(30).optional(),
+    packs: z.array(supplementaryAssistantPackSchema).max(12).optional(),
     interpretation: z
       .object({
         tags: z.array(z.string().max(80)).max(30),
@@ -284,6 +322,8 @@ export type SupplementaryQuoteInput = z.infer<typeof supplementaryQuoteInputSche
 export type SupplementaryPrice = z.infer<typeof supplementaryPriceSchema>;
 export type SupplementaryQuote = z.infer<typeof supplementaryQuoteSchema>;
 export type SupplementaryAssistantInput = z.infer<typeof supplementaryAssistantInputSchema>;
+export type SupplementaryAssistantNeed = z.infer<typeof supplementaryAssistantNeedSchema>;
+export type SupplementaryAssistantPack = z.infer<typeof supplementaryAssistantPackSchema>;
 export type SupplementaryAssistantQuestion = z.infer<typeof supplementaryAssistantQuestionSchema>;
 export type SupplementaryAssistantResult = z.infer<typeof supplementaryAssistantResultSchema>;
 export type SupplementaryOrderInput = z.infer<typeof supplementaryOrderInputSchema>;

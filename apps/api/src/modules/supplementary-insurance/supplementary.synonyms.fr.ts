@@ -172,7 +172,19 @@ export const supplementarySynonyms: Synonym[] = [
   },
   // Hospital
   {
-    phrases: ["hopital", "hospitalisation", "clinique", "sejour hospitalier"],
+    phrases: [
+      "chambre a 10",
+      "chambre a dix",
+      "chambre moins bondee",
+      "confort hospitalier",
+      "confort a l hopital",
+      "pas de chambre commune",
+      "pas en chambre commune",
+    ],
+    tags: ["hospital_room_upgrade"],
+  },
+  {
+    phrases: ["hopital", "hospitalisation", "hospitalise", "clinique", "sejour hospitalier"],
     tags: ["hospital_general_ch"],
     fallback: true,
   },

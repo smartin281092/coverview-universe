@@ -2,11 +2,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import type {
   SupplementaryAssistantQuestion,
   SupplementaryAssistantResult,
+  SupplementaryProduct,
 } from "@coverview/api-client/supplementary-insurance";
 import { supplementaryCopy as copy } from "../../content/fr/supplementary";
 import { HealthIcon } from "../health-insurance/HealthIcon";
 import type { ProfileSetting } from "./ProfilePills";
 import { categoryLabel, insurerName, tagLabel, type CatalogIndex } from "./supplementary-model";
+import { AssistantPacks } from "./AssistantPacks";
 
 const text = copy.assistant;
 
@@ -158,6 +160,7 @@ export function AssistantResult({
   onClear,
   onAnswer,
   onSetting,
+  onOpen,
 }: {
   index: CatalogIndex;
   // The message sent: each new one scrolls to the answer.
@@ -169,6 +172,7 @@ export function AssistantResult({
   onClear: () => void;
   onAnswer: (id: string, value: string) => void;
   onSetting: (setting: ProfileSetting) => void;
+  onOpen: (product: SupplementaryProduct) => void;
 }) {
   const section = useRef<HTMLElement>(null);
   // A new search brings its answer into view, under the band.
@@ -178,7 +182,7 @@ export function AssistantResult({
   }, [query]);
   const understood = result
     ? [
-        ...result.interpretation.tags.map((tag) => tagLabel(index, tag)),
+        ...(result.needs ? [] : result.interpretation.tags.map((tag) => tagLabel(index, tag))),
         ...result.interpretation.categories.map((key) => categoryLabel(index, key)),
         ...result.interpretation.insurers.map((key) => insurerName(index, key)),
       ]
@@ -209,6 +213,27 @@ export function AssistantResult({
       ) : (
         <>
           {result.summary && <p className="sc-assistant-summary">{result.summary}</p>}
+          {result.needs && result.needs.length > 0 && (
+            <dl className="sc-need-priorities">
+              {(["required", "optional", "ignored"] as const).map((priority) => {
+                const needs = result.needs!.filter((need) => need.priority === priority);
+                return needs.length ? (
+                  <div key={priority}>
+                    <dt>{text.packs.priorities[priority]}</dt>
+                    <dd>
+                      {needs
+                        .map((need) =>
+                          need.tag === "hospital_room_upgrade"
+                            ? text.packs.hospitalComfort
+                            : tagLabel(index, need.tag),
+                        )
+                        .join(" · ")}
+                    </dd>
+                  </div>
+                ) : null;
+              })}
+            </dl>
+          )}
           {understood.length > 0 && (
             <p className="sc-assistant-understood">
               <span>{text.understood}</span> {understood.join(" · ")}
@@ -240,13 +265,23 @@ export function AssistantResult({
               </ul>
             </div>
           )}
-          {result.results.length === 0 && <p className="sc-assistant-empty">{text.noResult}</p>}
+          {(result.packs ? result.packs.length === 0 : result.results.length === 0) && (
+            <p className="sc-assistant-empty">{text.noResult}</p>
+          )}
           {result.question && (
             <AssistantQuestion
               question={result.question}
               busy={busy}
               onAnswer={(value) => result.question && onAnswer(result.question.id, value)}
             />
+          )}
+          {busy && result.packs !== undefined ? (
+            <p role="status">{text.packs.updating}</p>
+          ) : (
+            result.packs &&
+            result.packs.length > 0 && (
+              <AssistantPacks key={query} index={index} packs={result.packs} onOpen={onOpen} />
+            )
           )}
         </>
       )}
