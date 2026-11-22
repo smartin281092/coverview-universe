@@ -11,6 +11,7 @@ import { PriceTag } from "./PriceTag";
 import { ProductImage } from "./ProductImage";
 import { ProfilePills } from "./ProfilePills";
 import { ScDialog } from "./ScDialog";
+import { ScSelect } from "./ScSelect";
 import { ScInsurerLogo, ScPartnerBadge } from "./ScIdentity";
 import {
   categoryLabel,
@@ -142,16 +143,18 @@ export function ProductPanel({
             <PriceTag price={summary} />
           )}
           {rows.length > 1 && row && (
-            <label className="sc-field">
+            <div className="sc-field">
               <span>{text.variant}</span>
-              <select value={rowKey(row)} onChange={(event) => setSelected(event.target.value)}>
-                {rows.map((item) => (
-                  <option key={rowKey(item)} value={rowKey(item)}>
-                    {`${rowLabel(item)} — ${rowAmount(item)} ${copy.currency}`}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <ScSelect
+                label={text.variant}
+                value={rowKey(row)}
+                onChange={setSelected}
+                options={rows.map((item) => ({
+                  value: rowKey(item),
+                  label: `${rowLabel(item)} — ${rowAmount(item)} ${copy.currency}`,
+                }))}
+              />
+            </div>
           )}
           {rows.length === 1 && row && <div className="sc-panel-variant">{rowLabel(row)}</div>}
           {row?.note && <div className="sc-panel-note">{row.note}</div>}
@@ -275,20 +278,21 @@ export function ProductPanel({
           <>
             <p className="hi-small">{plural(text.benefitsCount, benefits.length)}</p>
             {product.variants.length > 1 && (
-              <label className="sc-field">
+              <div className="sc-field">
                 <span>{text.variantFilter}</span>
-                <select
+                <ScSelect
+                  label={text.variantFilter}
                   value={variantFilter}
-                  onChange={(event) => setVariantFilter(event.target.value)}
-                >
-                  <option value="">{copy.coverage.allVariants}</option>
-                  {product.variants.map((variant) => (
-                    <option key={variant.key} value={variant.key}>
-                      {variant.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onChange={setVariantFilter}
+                  options={[
+                    { value: "", label: copy.coverage.allVariants },
+                    ...product.variants.map((variant) => ({
+                      value: variant.key,
+                      label: variant.name,
+                    })),
+                  ]}
+                />
+              </div>
             )}
             <BenefitList index={index} product={product} benefits={benefits} detailed />
           </>

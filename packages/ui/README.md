@@ -18,6 +18,8 @@ Les [packs des assurances complémentaires](src/supplementary-products/README.md
 
 Les trois frontends importent `@coverview/ui/styles.css`, qui branche Tailwind et le thème commun. Dans `apps/www/src/styles/global.css`, la directive `@source "../../../../packages/ui/src"` permet à Astro de compiler les utilitaires des composants partagés. Importer uniquement `theme.css` ne suffit pas à leur rendu complet. Les assets et tokens historiques de `assets/brand` sont conservés mais ne sont plus importés par ce package.
 
+`SelectField` prend en charge les choix vides explicites et le conteneur de portail. Son booléen optionnel `defaultOpen`, faux par défaut, permet l’ouverture dès le montage ; WWW l’utilise pour charger le menu Wallet seulement à la première activation du contrôle. Les consommateurs existants gardent leur comportement initial.
+
 `src/theme.css` charge les WOFF2 locaux Lausanne pour les titres et le corps, ainsi que les OTF locaux MONTECH V.02 Regular et Medium pour les usages auparavant attribués à Geist Mono. Les variantes et la provenance de Lausanne sont décrites dans le [README Lausanne](src/fonts/lausanne/README.md). L’alias `--cv-font-mono` reste compatible avec les consommateurs ; Montech n’est toutefois pas une fonte à chasse fixe. Les fichiers, graisses 400/500, métadonnées et provenance sont décrits dans le [README Montech](src/fonts/montech/README.md).
 
 Les composants de présentation statique ne contiennent aucun accès réseau ni état métier. Astro peut les rendre côté serveur sans directive `client:*`. Le composant interactif `Sheet`, ajouté pour le menu Wallet, utilise Radix Dialog dans l’application React ; sa gestion du focus ne doit pas être assimilée à une présentation Astro sans hydratation.

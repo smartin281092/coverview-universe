@@ -4,6 +4,7 @@ import { HealthIcon } from "../health-insurance/HealthIcon";
 import { PriceTag } from "./PriceTag";
 import { ProductImage } from "./ProductImage";
 import { ScDialog } from "./ScDialog";
+import { ScSelect } from "./ScSelect";
 import { ScInsurerLogo } from "./ScIdentity";
 import {
   categoryLabel,
@@ -117,28 +118,33 @@ export function ProductPicker({
           ))}
       </div>
       <div className="sc-picker-selects">
-        <label className="sc-field">
+        <div className="sc-field">
           <span>{text.tag}</span>
-          <select value={tag} onChange={(event) => setTag(event.target.value)}>
-            <option value="">{text.allTags}</option>
-            {familyTags.map((item) => (
-              <option key={item.key} value={item.key}>
-                {shortLabel(item.label)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="sc-field">
+          <ScSelect
+            label={text.tag}
+            value={tag}
+            onChange={setTag}
+            options={[
+              { value: "", label: text.allTags },
+              ...familyTags.map((item) => ({ value: item.key, label: shortLabel(item.label) })),
+            ]}
+          />
+        </div>
+        <div className="sc-field">
           <span>{text.category}</span>
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            <option value="">{text.allCategories}</option>
-            {index.catalog.categories.map((item) => (
-              <option key={item.key} value={item.key}>
-                {shortLabel(item.label)}
-              </option>
-            ))}
-          </select>
-        </label>
+          <ScSelect
+            label={text.category}
+            value={category}
+            onChange={setCategory}
+            options={[
+              { value: "", label: text.allCategories },
+              ...index.catalog.categories.map((item) => ({
+                value: item.key,
+                label: shortLabel(item.label),
+              })),
+            ]}
+          />
+        </div>
       </div>
       <p className="sc-picker-count" id={`${id}-count`} aria-live="polite">
         {plural(text.count, found.length)}

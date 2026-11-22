@@ -205,6 +205,25 @@
 }
 
 /* Profile pills */
+.sc-select-host {
+  --sc-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23666' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  min-width: 0;
+}
+.sc-select-trigger {
+  min-height: 0;
+}
+.sc-native-select {
+  width: 100%;
+  padding-right: 34px;
+  background-image: var(--sc-select-chevron);
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+body:has(.sc-page) [data-slot="select-content"] {
+  max-width: calc(100vw - 24px);
+}
 .sc-profile,
 .sc-profile-pills {
   display: flex;
@@ -236,37 +255,29 @@
   background: #fff;
   font-size: 14px;
 }
-.sc-pill::after {
-  content: "";
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  margin-top: -5px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  opacity: 0.6;
-  pointer-events: none;
-}
 .sc-pill-label {
   font-size: 12px;
   color: var(--sc-muted);
 }
-.sc-pill select {
+.sc-pill .sc-select-host {
+  flex: 1;
   height: 100%;
   max-width: 240px;
-  padding: 0 34px 0 0;
+}
+.health-comparator .sc-pill .sc-select-trigger {
+  height: 100%;
+  padding: 0 14px 0 0;
   border: 0;
   outline: none;
-  background: transparent;
+  box-shadow: none;
+  background-color: transparent;
   color: inherit;
   font: inherit;
   font-weight: 500;
-  appearance: none;
   cursor: pointer;
-  text-overflow: ellipsis;
+}
+.health-comparator .sc-pill .sc-native-select {
+  padding-right: 34px;
 }
 .sc-pill:focus-within {
   outline: 2px solid #6366f1;
@@ -282,10 +293,6 @@
 }
 .sc-profile.is-dark .sc-pill:focus-within {
   outline-color: #a5b4fc;
-}
-.sc-pill option {
-  color: #222;
-  background: #fff;
 }
 /* Settings list (panel, order form): one ruled row per setting, label left, value right. */
 .sc-profile.is-rows {
@@ -305,21 +312,22 @@
   border-radius: 0;
   background: transparent;
 }
-.sc-profile.is-rows .sc-pill::after {
-  right: 4px;
-}
 .sc-profile.is-rows .sc-pill-label {
   flex: none;
   font-size: 13px;
   color: var(--sc-muted);
 }
-.sc-profile.is-rows .sc-pill select {
+.sc-profile.is-rows .sc-pill .sc-select-host {
   min-width: 0;
   max-width: none;
-  padding-right: 24px;
+}
+.sc-profile.is-rows .sc-pill .sc-select-trigger {
+  padding-right: 4px;
   font-size: 13.5px;
   text-align: right;
-  text-align-last: right;
+}
+.sc-profile.is-rows .sc-pill [data-slot="select-value"] {
+  justify-content: flex-end;
 }
 .sc-profile.is-rows .sc-pill:focus-within {
   outline-offset: 0;
@@ -746,20 +754,22 @@
   font-size: 13px;
   color: var(--sc-muted);
 }
-.sc-sort-select select,
-.sc-field select,
+.sc-sort-select .sc-select-trigger,
+.sc-field .sc-select-trigger,
 .sc-matrix-variant {
   height: 40px;
-  padding: 0 34px 0 12px;
+  padding: 0 12px;
   border: 1px solid #dedede;
   border-radius: 10px;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23666' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E")
-    no-repeat right 12px center;
+  background-color: #fff;
   color: var(--sc-ink);
   font: inherit;
   font-size: 13px;
-  appearance: none;
+}
+.sc-sort-select .sc-native-select,
+.sc-field .sc-native-select,
+.sc-native-select.sc-matrix-variant {
+  padding-right: 34px;
 }
 .sc-view-switch {
   display: inline-flex;
@@ -1458,7 +1468,7 @@
   font-size: 12px;
   color: var(--sc-muted);
 }
-.sc-field select {
+.sc-field .sc-select-trigger {
   width: 100%;
   background-color: #f3f3f3;
   border-color: transparent;
@@ -2553,9 +2563,11 @@
   .sc-band .sc-profile {
     justify-content: flex-start;
   }
-  .sc-pill select {
-    font-size: 16px;
+  .sc-pill .sc-select-host {
     max-width: 200px;
+  }
+  .health-comparator .sc-pill .sc-select-trigger {
+    font-size: 16px;
   }
   .sc-body {
     padding-top: 24px;
@@ -2579,11 +2591,12 @@
     flex: 1;
     min-width: 0;
   }
-  .sc-sort-select select {
+  .sc-sort-select .sc-select-host,
+  .sc-sort-select .sc-select-trigger {
     width: 100%;
   }
-  .sc-sort-select select,
-  .sc-field select {
+  .sc-sort-select .sc-select-trigger,
+  .sc-field .sc-select-trigger {
     font-size: 16px;
   }
   .sc-view-switch {

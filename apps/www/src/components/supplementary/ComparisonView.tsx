@@ -10,6 +10,7 @@ import { BenefitIcon } from "./BenefitIcon";
 import { PriceTag } from "./PriceTag";
 import type { PickerMode } from "./ProductPicker";
 import { ProfilePills } from "./ProfilePills";
+import { ScSelect } from "./ScSelect";
 import { ScInsurerLogo, ScPartnerTag } from "./ScIdentity";
 import {
   categoryLabel,
@@ -291,24 +292,24 @@ export function ComparisonView({
                       <td key={product.key}>
                         <PriceTag price={prices.get(product.key) ?? { kind: "none" }} compact />
                         {product.variants.length > 1 && (
-                          <select
+                          <ScSelect
                             className="sc-matrix-variant"
-                            aria-label={`${copy.panel.variantFilter} · ${product.name}`}
+                            label={`${copy.panel.variantFilter} · ${product.name}`}
                             value={variants[product.key] ?? ""}
-                            onChange={(event) =>
+                            onChange={(value) =>
                               setVariants((current) => ({
                                 ...current,
-                                [product.key]: event.target.value,
+                                [product.key]: value,
                               }))
                             }
-                          >
-                            <option value="">{copy.coverage.allVariants}</option>
-                            {product.variants.map((variant) => (
-                              <option key={variant.key} value={variant.key}>
-                                {variant.name}
-                              </option>
-                            ))}
-                          </select>
+                            options={[
+                              { value: "", label: copy.coverage.allVariants },
+                              ...product.variants.map((variant) => ({
+                                value: variant.key,
+                                label: variant.name,
+                              })),
+                            ]}
+                          />
                         )}
                       </td>
                     ))}

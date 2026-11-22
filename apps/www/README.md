@@ -112,6 +112,7 @@ Revue de mise en page du 19 novembre 2026, à la demande de l'utilisateur :
 - **Cartes et filtres.** Les cartes n'écrivent pas le nom de l'assureur à côté de son logo ; leurs étiquettes de familles, aux noms courts, tiennent sur une ligne. Les listes de filtres sont repliées au-delà de quelques entrées.
 - **Tableau.** Sans filtre de prestation, il montre lunettes, médecines douces, soins dentaires et division demi-privée.
 - **Comparaison.** Les tuiles, en relief, sont coupées par le bas du bandeau, comme sur efficient.app. La matrice est dans une card blanche assortie au classement par prix ; ses lignes de prestations alternent blanc et gris clair, avec un pictogramme par type de prestation. Elle défile avec la page, en-tête collé sous le menu. Le profil de prix s'affiche en liste de réglages dans le panneau et le formulaire de commande.
+- **Listes déroulantes.** Profil, tri, variantes et filtres du sélecteur ouvrent le vrai `SelectField` du design system Wallet, chargé à la première activation au clic ou au clavier. Les valeurs par défaut restent des choix explicites. Le panneau utilise un portail dans le corps de page, ou à la racine du dialogue natif pour éviter son inertie et le clipping des champs défilants.
 
 ## En-tête et menus
 

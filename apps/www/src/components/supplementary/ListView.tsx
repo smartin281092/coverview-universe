@@ -6,6 +6,7 @@ import { ProductCard } from "./ProductCard";
 import { ProductFilters } from "./ProductFilters";
 import { ProductTable } from "./ProductTable";
 import { ScDialog } from "./ScDialog";
+import { ScSelect } from "./ScSelect";
 import {
   categoryLabel,
   interpolate,
@@ -164,18 +165,21 @@ export function ListView({
             {copy.filters.open}
             {filterCount > 0 && <span className="sc-badge">{filterCount}</span>}
           </button>
-          <label className="sc-sort-select">
+          <div className="sc-sort-select">
             <span>{text.sort}</span>
-            <select value={sort} onChange={(event) => onSort(event.target.value as Sort)}>
-              {sorts.map((value) => (
-                <option key={value} value={value}>
-                  {value === "relevance" && assistant
+            <ScSelect
+              label={text.sort}
+              value={sort}
+              onChange={(value) => onSort(value as Sort)}
+              options={sorts.map((value) => ({
+                value,
+                label:
+                  value === "relevance" && assistant
                     ? copy.assistant.mode
-                    : text.sortOptions[value]}
-                </option>
-              ))}
-            </select>
-          </label>
+                    : text.sortOptions[value],
+              }))}
+            />
+          </div>
           <div className="sc-view-switch" role="group" aria-label={text.view}>
             {(["cards", "table"] as const).map((value) => (
               <button

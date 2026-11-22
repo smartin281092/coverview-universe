@@ -5,6 +5,7 @@ import {
 } from "@coverview/api-client/supplementary-insurance";
 import { supplementaryCopy as copy } from "../../content/fr/supplementary";
 import { interpolate, type Profile } from "./supplementary-model";
+import { ScSelect } from "./ScSelect";
 
 export type ProfileSetting = "birth" | "sex" | "canton";
 const years = Array.from({ length: 2026 - 1927 + 1 }, (_, index) => 2026 - index);
@@ -12,19 +13,16 @@ const years = Array.from({ length: 2026 - 1927 + 1 }, (_, index) => 2026 - index
 // Opens a profile setting from elsewhere (an assistant's assumption): focus, then the list.
 export function openProfileSetting(prefix: string, setting: ProfileSetting) {
   const select = document.getElementById(`${prefix}-${setting}`);
-  if (!(select instanceof HTMLSelectElement)) return;
+  if (!(select instanceof HTMLButtonElement) && !(select instanceof HTMLSelectElement)) return;
   select.scrollIntoView({ block: "center", behavior: "smooth" });
   select.focus({ preventScroll: true });
-  try {
-    select.showPicker();
-  } catch {
-    // Without showPicker (or without a user gesture), the focused select is enough.
-  }
+  // Open the shared combobox through the same handler as its ArrowDown keyboard action.
+  select.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
 }
 
 /**
- * The price profile as pills (native selects: keyboard, screen readers and phone pickers come
- * with them). Without a choice, the default is named as such. In a panel or a form, « rows »
+ * The price profile as pills using Wallet's select. Without a choice, the default is named
+ * as such. In a panel or a form, « rows »
  * lays the same selects out as a settings list: label on the left, value on the right.
  */
 export function ProfilePills({
@@ -55,74 +53,69 @@ export function ProfilePills({
     >
       {title && <span className="sc-profile-title">{copy.profile.title}</span>}
       <div className="sc-profile-pills">
-        <label className="sc-pill">
+        <div className="sc-pill">
           <span className="sc-pill-label">
             {rows ? copy.profile.birthYear : copy.profile.birthYearShort}
           </span>
-          <select
+          <ScSelect
             id={`${prefix}-birth`}
-            aria-label={copy.profile.birthYear}
-            value={profile.birthYear ?? ""}
-            onChange={(event) =>
+            label={copy.profile.birthYear}
+            value={String(profile.birthYear ?? "")}
+            onChange={(value) =>
               onChange({
                 ...profile,
-                birthYear: event.target.value ? Number(event.target.value) : null,
+                birthYear: value ? Number(value) : null,
               })
             }
-          >
-            <option value="">{copy.profile.birthYearDefault}</option>
-            {years.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="sc-pill">
+            options={[
+              { value: "", label: copy.profile.birthYearDefault },
+              ...years.map((year) => ({ value: String(year), label: String(year) })),
+            ]}
+          />
+        </div>
+        <div className="sc-pill">
           <span className="sc-pill-label">{copy.profile.sex}</span>
-          <select
+          <ScSelect
             id={`${prefix}-sex`}
-            aria-label={copy.profile.sex}
+            label={copy.profile.sex}
             value={profile.sex ?? ""}
-            onChange={(event) =>
+            onChange={(value) =>
               onChange({
                 ...profile,
-                sex:
-                  event.target.value === "female" || event.target.value === "male"
-                    ? event.target.value
-                    : null,
+                sex: value === "female" || value === "male" ? value : null,
               })
             }
-          >
-            <option value="">{copy.profile.sexUnset}</option>
-            <option value="female">{copy.profile.sexOptions.female}</option>
-            <option value="male">{copy.profile.sexOptions.male}</option>
-          </select>
-        </label>
-        <label className="sc-pill">
+            options={[
+              { value: "", label: copy.profile.sexUnset },
+              { value: "female", label: copy.profile.sexOptions.female },
+              { value: "male", label: copy.profile.sexOptions.male },
+            ]}
+          />
+        </div>
+        <div className="sc-pill">
           <span className="sc-pill-label">{copy.profile.canton}</span>
-          <select
+          <ScSelect
             id={`${prefix}-canton`}
-            aria-label={copy.profile.canton}
+            label={copy.profile.canton}
             value={profile.canton ?? ""}
-            onChange={(event) =>
+            onChange={(value) =>
               onChange({
                 ...profile,
-                canton: supplementaryCantons.find((item) => item === event.target.value) ?? null,
+                canton: supplementaryCantons.find((item) => item === value) ?? null,
               })
             }
-          >
-            <option value="">{copy.profile.cantonDefault}</option>
-            {supplementaryCantons.map((canton) => (
-              <option key={canton} value={canton}>
-                {interpolate(copy.profile.cantonOption, {
+            options={[
+              { value: "", label: copy.profile.cantonDefault },
+              ...supplementaryCantons.map((canton) => ({
+                value: canton,
+                label: interpolate(copy.profile.cantonOption, {
                   canton: copy.profile.cantons[canton],
                   locality: locality(canton),
-                })}
-              </option>
-            ))}
-          </select>
-        </label>
+                }),
+              })),
+            ]}
+          />
+        </div>
       </div>
     </div>
   );
