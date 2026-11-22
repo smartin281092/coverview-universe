@@ -1158,13 +1158,14 @@ body:has(.sc-page) [data-slot="select-content"] {
   font-size: 18px;
 }
 
-/* Table: on the page, rules only; header and first columns stay in view. */
+/* Table: white rounded surface; header and first columns stay in view. */
 .sc-table-frame {
   margin-top: 22px;
   max-height: calc(100svh - var(--sc-sticky-top) - 40px);
   overflow: auto;
-  border-top: 1px solid var(--sc-line);
-  border-bottom: 1px solid var(--sc-line);
+  border: 1px solid var(--sc-line);
+  border-radius: 16px;
+  background: #fff;
   scrollbar-width: thin;
 }
 .sc-table {
@@ -1177,7 +1178,7 @@ body:has(.sc-page) [data-slot="select-content"] {
 .sc-table td {
   padding: 12px 14px;
   border-bottom: 1px solid var(--sc-line);
-  background: var(--sc-page);
+  background: #fff;
   text-align: left;
   vertical-align: middle;
 }
@@ -1224,7 +1225,7 @@ body:has(.sc-page) [data-slot="select-content"] {
   cursor: pointer;
 }
 .sc-table tbody tr:hover > * {
-  background: #fff;
+  background: var(--sc-page);
 }
 .sc-table-check input {
   width: 16px;
