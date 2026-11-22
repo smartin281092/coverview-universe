@@ -1,7 +1,7 @@
 /* Comparateur des complémentaires 2027 (19 novembre 2026). The panels, dialogs and CTA reuse the
    base comparator's classes (health-insurance.css, root .health-comparator); this sheet adds the
-   page: dark band, catalogue, cards, table, comparison. One surface level at most: filters, table
-   and matrix stand on the page with rules, never in a card. */
+   page: dark band, catalogue, cards, table, comparison. The comparison matrix and price ranking
+   use matching white cards. */
 .sc-page {
   --sc-ink: #222222;
   --sc-muted: #6b6b6b;
@@ -2181,8 +2181,21 @@
 .sc-matrix thead th:first-child {
   box-shadow: 1px 0 0 var(--sc-line);
 }
-.sc-matrix tbody tr:not(.sc-matrix-family):hover > * {
+.sc-matrix tbody tr:nth-child(even of .sc-matrix-benefit) > * {
   background: var(--sc-page);
+}
+.sc-matrix tbody tr.sc-matrix-benefit:hover > * {
+  background: var(--sc-line);
+}
+.sc-matrix-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sc-matrix-label > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--sc-muted);
 }
 .sc-matrix-product {
   position: relative;

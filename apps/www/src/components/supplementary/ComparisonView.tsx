@@ -6,6 +6,7 @@ import type {
 } from "@coverview/api-client/supplementary-insurance";
 import { supplementaryCopy as copy } from "../../content/fr/supplementary";
 import { HealthIcon } from "../health-insurance/HealthIcon";
+import { BenefitIcon } from "./BenefitIcon";
 import { PriceTag } from "./PriceTag";
 import type { PickerMode } from "./ProductPicker";
 import { ProfilePills } from "./ProfilePills";
@@ -324,9 +325,12 @@ export function ComparisonView({
                           </th>
                         </tr>
                         {tags.map((tag) => (
-                          <tr key={tag.key}>
+                          <tr key={tag.key} className="sc-matrix-benefit">
                             <th scope="row" title={tag.label}>
-                              {tagLabel(index, tag.key)}
+                              <span className="sc-matrix-label">
+                                <BenefitIcon tag={tag.key} />
+                                <span>{tagLabel(index, tag.key)}</span>
+                              </span>
                             </th>
                             {products.map((product) => (
                               <td key={product.key}>
@@ -346,8 +350,13 @@ export function ComparisonView({
                     );
                   })}
                   {!differences && others.some((items) => items.length > 0) && (
-                    <tr className="sc-matrix-others">
-                      <th scope="row">{text.others}</th>
+                    <tr className="sc-matrix-others sc-matrix-benefit">
+                      <th scope="row">
+                        <span className="sc-matrix-label">
+                          <BenefitIcon tag="other" />
+                          <span>{text.others}</span>
+                        </span>
+                      </th>
                       {products.map((product, position) => (
                         <td key={product.key}>
                           {others[position]?.length ? (
