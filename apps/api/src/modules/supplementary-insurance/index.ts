@@ -14,6 +14,7 @@ import { createDatabase } from "../../platform/db/database.js";
 import { createOpenAiTextProvider, LlmError } from "../../platform/llm-provider.js";
 import { createMailer } from "../../platform/mailer.js";
 import { runAssistant } from "./supplementary.assistant.js";
+import { registerSupplementaryComparison } from "./supplementary.comparison-route.js";
 import { interpretWithRules } from "./supplementary.interpret.js";
 import { startSupplementaryJobs } from "./supplementary.jobs.js";
 import { createLlmInterpreter, supplementaryPromptVersion } from "./supplementary.llm.js";
@@ -40,6 +41,7 @@ export function registerSupplementaryInsurance(server: FastifyInstance, config: 
     app.log.warn({ dependency: "supplementary_database" }, "Supplementary catalogue unavailable"),
   );
   const repository = createSupplementaryRepository(database.pool);
+  registerSupplementaryComparison(server, async () => (await repository.current()).catalog);
   const mailer = createMailer(config);
   let stopJobs: (() => Promise<void>) | undefined;
   // Notices leave as soon as email works; without an adapter the orders wait in their table.

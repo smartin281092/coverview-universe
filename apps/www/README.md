@@ -108,6 +108,8 @@ Depuis le 21 novembre 2026, `ProductImage` affiche le pack du produit par sa cl�
 
 Les bandeaux des deux pages reprennent les pixels scintillants Wallet/Hyperion (`@coverview/ui/pixel-field`). `HeaderPixels`, dans l’îlot existant, anime les canvas décoratifs du titre statique et des outils, derrière leur contenu. Le moteur partagé suspend le dessin hors écran ; le composant arrête et nettoie les animations dans un onglet masqué ou au démontage, et les remonte après changement de préférence de mouvement (rendu fixe avec mouvement réduit). Sans JavaScript, les titres et les dégradés restent visibles.
 
+La matrice met en évidence les points forts par ligne : cellule vert clair et badge textuel pour les meilleurs chiffres comparables, les ex æquo ou le seul produit renseigné ; prix de départ le plus bas selon le classement affiché. `useComparison` appelle la comparaison conservatrice côté API selon les variantes, annule les requêtes dépassées et masque leurs indicateurs immédiatement. Données, périodes ou conditions différentes : « À comparer ». Une légende explique ces limites ; un échec propose un nouvel essai sans remplacer les garanties. Règle serveur : `supplementary.comparison.1`, [plan](../../roadmap/plans/supplementary-comparison-highlights.plan.md).
+
 Revue de mise en page du 19 novembre 2026, à la demande de l'utilisateur :
 
 - **Logos.** Ils ont tous la même surface visuelle (rapport largeur sur hauteur relevé dans chaque fichier, `ScIdentity.tsx`), pas la même hauteur.

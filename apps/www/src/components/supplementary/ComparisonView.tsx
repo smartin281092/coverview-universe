@@ -28,6 +28,8 @@ import {
   type Profile,
 } from "./supplementary-model";
 import { cheapestRow } from "./ProductPanel";
+import { useComparison } from "./use-comparison";
+import type { SupplementaryApi } from "./use-supplementary";
 
 const text = copy.comparisonView;
 
@@ -152,21 +154,25 @@ function Cell({
  * product. On wide screens, the products ranked by price for the profile.
  */
 export function ComparisonView({
+  api,
   index,
   products,
   prices,
   rows,
   profile,
+  pricesPending,
   onProfile,
   onOpen,
   onOrder,
   onRemove,
 }: {
+  api: SupplementaryApi;
   index: CatalogIndex;
   products: SupplementaryProduct[];
   prices: Map<string, PriceSummary>;
   rows: Map<string, SupplementaryPrice[]>;
   profile: Profile;
+  pricesPending: boolean;
   onProfile: (profile: Profile) => void;
   onOpen: (product: SupplementaryProduct) => void;
   onOrder: (product: SupplementaryProduct, row: SupplementaryPrice | null) => void;
@@ -174,6 +180,7 @@ export function ComparisonView({
 }) {
   const [differences, setDifferences] = useState(false);
   const [variants, setVariants] = useState<Record<string, string>>({});
+  const comparison = useComparison(api, index.catalog.id, products, variants);
   const groups = useMemo(() => {
     const present = new Set(products.flatMap((product) => product.tags.filter(isTaxonomyTag)));
     return index.catalog.families
@@ -188,6 +195,12 @@ export function ComparisonView({
       sortPrice(prices.get(a.key) ?? { kind: "none" }) -
       sortPrice(prices.get(b.key) ?? { kind: "none" }),
   );
+  const lowestPrice = sortPrice(prices.get(ranked[0]?.key ?? "") ?? { kind: "none" });
+  const bestPrice = (product: SupplementaryProduct) =>
+    products.length > 1 &&
+    !pricesPending &&
+    prices.get(product.key)?.kind === "quote" &&
+    sortPrice(prices.get(product.key)!) === lowestPrice;
   const signature = (product: SupplementaryProduct, tag: string) =>
     cellBenefits(product, tag, variants[product.key] ?? "")
       .map(coverageShort)
@@ -246,7 +259,33 @@ export function ComparisonView({
                 <span>{text.differences}</span>
               </label>
             </div>
-            <div className="sc-matrix-frame" tabIndex={0} role="region" aria-label={text.criterion}>
+            {comparison.enabled && (
+              <div className="sc-comparison-legend" id="sc-comparison-legend">
+                <span className="sc-matrix-badge">
+                  <HealthIcon name="check" size={13} />
+                  {text.highlights.label}
+                </span>
+                <p>{text.highlights.legend}</p>
+                <span className="sc-comparison-status" role="status">
+                  {comparison.busy ? text.highlights.loading : null}
+                  {comparison.failed && (
+                    <>
+                      {text.highlights.failed}
+                      <button type="button" className="sc-link-button" onClick={comparison.retry}>
+                        {copy.retry}
+                      </button>
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
+            <div
+              className="sc-matrix-frame"
+              tabIndex={0}
+              role="region"
+              aria-label={text.criterion}
+              aria-describedby={comparison.enabled ? "sc-comparison-legend" : undefined}
+            >
               <table className="sc-matrix" style={{ ["--sc-columns" as string]: products.length }}>
                 <thead>
                   <tr>
@@ -289,7 +328,16 @@ export function ComparisonView({
                   <tr className="sc-matrix-price">
                     <th scope="row">{text.priceRow}</th>
                     {products.map((product) => (
-                      <td key={product.key}>
+                      <td
+                        key={product.key}
+                        className={bestPrice(product) ? "sc-matrix-best" : undefined}
+                      >
+                        {bestPrice(product) && (
+                          <span className="sc-matrix-badge">
+                            <HealthIcon name="check" size={13} />
+                            {text.highlights.price}
+                          </span>
+                        )}
                         <PriceTag price={prices.get(product.key) ?? { kind: "none" }} compact />
                         {product.variants.length > 1 && (
                           <ScSelect
@@ -325,28 +373,56 @@ export function ComparisonView({
                             <span>{group.family.label}</span>
                           </th>
                         </tr>
-                        {tags.map((tag) => (
-                          <tr key={tag.key} className="sc-matrix-benefit">
-                            <th scope="row" title={tag.label}>
-                              <span className="sc-matrix-label">
-                                <BenefitIcon tag={tag.key} />
-                                <span>{tagLabel(index, tag.key)}</span>
-                              </span>
-                            </th>
-                            {products.map((product) => (
-                              <td key={product.key}>
-                                <Cell
-                                  product={product}
-                                  benefits={cellBenefits(
-                                    product,
-                                    tag.key,
-                                    variants[product.key] ?? "",
-                                  )}
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
+                        {tags.map((tag) => {
+                          const result = comparison.rows.get(tag.key);
+                          return (
+                            <tr key={tag.key} className="sc-matrix-benefit">
+                              <th scope="row" title={tag.label}>
+                                <span className="sc-matrix-label">
+                                  <BenefitIcon tag={tag.key} />
+                                  <span>{tagLabel(index, tag.key)}</span>
+                                </span>
+                                {result?.status === "incomparable" && (
+                                  <small className="sc-matrix-unresolved">
+                                    {text.highlights.incomparable}
+                                  </small>
+                                )}
+                              </th>
+                              {products.map((product) => {
+                                const highlighted = result?.productKeys.includes(product.key);
+                                const badge =
+                                  result?.status === "only"
+                                    ? text.highlights.only
+                                    : result?.basis
+                                      ? text.highlights[result.status === "tie" ? "tie" : "best"][
+                                          result.basis
+                                        ]
+                                      : null;
+                                return (
+                                  <td
+                                    key={product.key}
+                                    className={highlighted ? "sc-matrix-best" : undefined}
+                                  >
+                                    {highlighted && badge && (
+                                      <span className="sc-matrix-badge">
+                                        <HealthIcon name="check" size={13} />
+                                        {badge}
+                                      </span>
+                                    )}
+                                    <Cell
+                                      product={product}
+                                      benefits={cellBenefits(
+                                        product,
+                                        tag.key,
+                                        variants[product.key] ?? "",
+                                      )}
+                                    />
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          );
+                        })}
                       </Fragment>
                     );
                   })}
@@ -357,6 +433,11 @@ export function ComparisonView({
                           <BenefitIcon tag="other" />
                           <span>{text.others}</span>
                         </span>
+                        {comparison.enabled && (
+                          <small className="sc-matrix-unresolved">
+                            {text.highlights.incomparable}
+                          </small>
+                        )}
                       </th>
                       {products.map((product, position) => (
                         <td key={product.key}>

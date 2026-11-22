@@ -4,11 +4,14 @@ import {
   supplementaryAssistantInputSchema,
   supplementaryAssistantResultSchema,
   supplementaryCatalogSchema,
+  supplementaryComparisonInputSchema,
+  supplementaryComparisonSchema,
   supplementaryOrderInputSchema,
   supplementaryOrderReceiptSchema,
   supplementaryQuoteInputSchema,
   supplementaryQuoteSchema,
   type SupplementaryAssistantInput,
+  type SupplementaryComparisonInput,
   type SupplementaryOrderInput,
   type SupplementaryQuoteInput,
 } from "@coverview/contracts/supplementary-insurance";
@@ -57,8 +60,20 @@ export function createSupplementaryClient(baseUrl: string) {
   }
   return {
     catalog: (signal?: AbortSignal) => request("/catalog", supplementaryCatalogSchema, signal),
+    comparison: (input: SupplementaryComparisonInput, signal?: AbortSignal) =>
+      request(
+        "/comparison",
+        supplementaryComparisonSchema,
+        signal,
+        supplementaryComparisonInputSchema.parse(input),
+      ),
     quote: (input: SupplementaryQuoteInput, signal?: AbortSignal) =>
-      request("/quote", supplementaryQuoteSchema, signal, supplementaryQuoteInputSchema.parse(input)),
+      request(
+        "/quote",
+        supplementaryQuoteSchema,
+        signal,
+        supplementaryQuoteInputSchema.parse(input),
+      ),
     assistant: (input: SupplementaryAssistantInput, signal?: AbortSignal) =>
       request(
         "/assistant",

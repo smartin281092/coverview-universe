@@ -240,11 +240,13 @@ export default function SupplementaryComparator({
           (index &&
             (comparing ? (
               <ComparisonView
+                api={api}
                 index={index}
                 products={compared}
                 prices={prices}
                 rows={quote.rows}
                 profile={profile}
+                pricesPending={quote.busy}
                 onProfile={setProfile}
                 onOpen={(product) => setPanelKey(product.key)}
                 onOrder={(product, row) => setOrder({ key: product.key, row })}

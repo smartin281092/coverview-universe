@@ -26,14 +26,17 @@ Comparateur public des assurances complémentaires (LCA) 2027 pour le site (`/co
 
 ## Permissions
 
+Depuis le 22 novembre 2026, `POST /supplementary-insurance/comparison` renvoie les points forts par prestation pour deux à quatre produits distincts et leurs variantes, sans profil ni donnée personnelle. **supplementary.comparison.1** : le serveur compare uniquement des prestations uniques, de tag principal, avec mêmes libellé, audience, prérequis, conditions et délai, à période identique. Un gagnant atteint au moins les chiffres de chaque concurrent sur toutes les dimensions connues ; les égalités sont conservées. Pas de pondération, d’annualisation, d’addition de sous-prestations ou de conversion d’une inconnue en taux/plafond implicite. Taux seul/plafond seul portent un indicateur de cette seule dimension. Données partielles, variantes mélangées, conditions différentes ou arbitrage taux/plafond : `incomparable`. Une prestation relevée chez un seul produit porte `only`, sans affirmer son exclusion chez les autres. Aucun score général. Fonction pure : `supplementary.comparison.ts`, transport : `supplementary.comparison-route.ts`. Aucun stockage ni migration ; contrats additifs et catalogue inchangé.
+
 Routes publiques et anonymes, sans cookie ni session, sur l’origine de l’API ; CORS global (`CORS_ORIGINS`). Contrats Zod stricts de `@coverview/contracts/supplementary-insurance`, erreurs au format API-02 (`SUPPLEMENTARY_CATALOG_UNAVAILABLE` 503, `SUPPLEMENTARY_PRODUCT_UNKNOWN` / `SUPPLEMENTARY_VARIANT_UNKNOWN` / `SUPPLEMENTARY_IDEMPOTENCY_REUSED` 422).
 
-| Route                                     | Limite par IP | Corps | Cache                                                                                                                                        |
-| ----------------------------------------- | ------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /supplementary-insurance/catalog`    | 120/min       | —     | `public, max-age=300`, `ETag` faible = id, 304 sur `If-None-Match` ; brotli ou gzip selon `Accept-Encoding` (aucun proxy ne compresse l’API) |
-| `POST /supplementary-insurance/quote`     | 60/min        | 1 Ko  | `no-store`                                                                                                                                   |
-| `POST /supplementary-insurance/assistant` | 20/min        | 8 Ko  | `no-store`                                                                                                                                   |
-| `POST /supplementary-insurance/orders`    | 5/min         | 4 Ko  | `no-store`                                                                                                                                   |
+| Route                                      | Limite par IP | Corps | Cache                                                                                                                                        |
+| ------------------------------------------ | ------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /supplementary-insurance/catalog`     | 120/min       | —     | `public, max-age=300`, `ETag` faible = id, 304 sur `If-None-Match` ; brotli ou gzip selon `Accept-Encoding` (aucun proxy ne compresse l’API) |
+| `POST /supplementary-insurance/quote`      | 60/min        | 1 Ko  | `no-store`                                                                                                                                   |
+| `POST /supplementary-insurance/comparison` | 60/min        | 2 Ko  | `no-store`                                                                                                                                   |
+| `POST /supplementary-insurance/assistant`  | 20/min        | 8 Ko  | `no-store`                                                                                                                                   |
+| `POST /supplementary-insurance/orders`     | 5/min         | 4 Ko  | `no-store`                                                                                                                                   |
 
 Le message de l’assistant n’est ni conservé ni journalisé (longueur, moteur, repli, durée, jetons OpenAI seulement). Aucune coordonnée de commande dans les journaux (compteurs seulement). Import en CLI, garde `assertLocalDatabase`, aucune route d’écriture du catalogue.
 

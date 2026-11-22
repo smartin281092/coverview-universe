@@ -2201,6 +2201,61 @@ body:has(.sc-page) [data-slot="select-content"] {
   align-items: flex-start;
   gap: 8px;
 }
+.sc-comparison-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  padding: 0 0 16px;
+}
+.sc-comparison-legend p {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--sc-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.sc-comparison-status {
+  flex-basis: 100%;
+  color: var(--sc-muted);
+  font-size: 12px;
+}
+.sc-comparison-status:empty {
+  display: none;
+}
+.sc-matrix tbody tr > td.sc-matrix-best,
+.sc-matrix tbody tr.sc-matrix-benefit > td.sc-matrix-best {
+  background: #edf8f1;
+  box-shadow: inset 3px 0 #72bd8b;
+}
+.sc-matrix tbody tr.sc-matrix-benefit:hover > td.sc-matrix-best {
+  background: #e0f2e6;
+}
+.sc-matrix-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 4px 7px;
+  border: 1px solid #b7dcc4;
+  border-radius: 6px;
+  background: #dff2e6;
+  color: #205c39;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.sc-matrix-badge > svg {
+  flex: none;
+}
+.sc-matrix-unresolved {
+  display: block;
+  margin: 6px 0 0 24px;
+  color: var(--sc-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
 .sc-matrix-label > svg {
   flex: none;
   margin-top: 1px;

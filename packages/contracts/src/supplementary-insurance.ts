@@ -115,6 +115,37 @@ export const supplementaryCatalogSchema = z
   })
   .strict();
 
+// Read-only, per-row comparison of the selected products' recorded benefits.
+export const supplementaryComparisonInputSchema = z
+  .object({
+    products: z
+      .array(z.object({ key, variant: z.string().min(1).max(120).nullable() }).strict())
+      .min(2)
+      .max(4)
+      .refine(
+        (items) => new Set(items.map((item) => item.key)).size === items.length,
+        "duplicates",
+      ),
+  })
+  .strict();
+export const supplementaryComparisonSchema = z
+  .object({
+    catalogId: z.string().min(1).max(120),
+    rows: z
+      .array(
+        z
+          .object({
+            tag: z.string().min(1).max(80),
+            status: z.enum(["best", "tie", "only", "incomparable"]),
+            basis: z.enum(["rate", "limit", "rate_limit"]).nullable(),
+            productKeys: z.array(key).max(4),
+          })
+          .strict(),
+      )
+      .max(400),
+  })
+  .strict();
+
 // Premiums for one person, read from the official calculators' survey (19 November 2026).
 // Without a sex, each price carries the range between the female and male premiums.
 export const supplementaryQuoteInputSchema = z
@@ -247,6 +278,8 @@ export type SupplementaryInsurer = z.infer<typeof supplementaryInsurerSchema>;
 export type SupplementaryBenefit = z.infer<typeof supplementaryBenefitSchema>;
 export type SupplementaryProduct = z.infer<typeof supplementaryProductSchema>;
 export type SupplementaryCatalog = z.infer<typeof supplementaryCatalogSchema>;
+export type SupplementaryComparisonInput = z.infer<typeof supplementaryComparisonInputSchema>;
+export type SupplementaryComparison = z.infer<typeof supplementaryComparisonSchema>;
 export type SupplementaryQuoteInput = z.infer<typeof supplementaryQuoteInputSchema>;
 export type SupplementaryPrice = z.infer<typeof supplementaryPriceSchema>;
 export type SupplementaryQuote = z.infer<typeof supplementaryQuoteSchema>;
