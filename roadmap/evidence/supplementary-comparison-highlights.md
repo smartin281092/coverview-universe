@@ -2,7 +2,7 @@
 
 [Plan et périmètre](../plans/supplementary-comparison-highlights.plan.md). Demande : mettre en évidence le meilleur produit par ligne. Branche isolée `codex/supplementary-product-images`, après `12aa2e8` ; checkout principal non modifié.
 
-## Livraison vérifiée
+## Livraison initiale vérifiée
 
 - Route publique additive `POST /supplementary-insurance/comparison`, contrats Zod stricts et client typé. Deux à quatre clés distinctes, variante contrôlée contre le catalogue ; 2 KiB, 60/min, `no-store`, erreurs produit/variante existantes. Aucun profil ni donnée personnelle dans cette requête. Catalogue courant chargé par le repository existant.
 - Règle conservatrice côté API, canonique dans `supplementary.comparison.1` du README du module : chiffres comparables, égalités conservées, périodes et périmètres identiques ; pas de score global. Les inconnues, sous-prestations multiples, variantes non choisies ou compromis restent « À comparer ». Le seul produit avec une prestation relevée est distingué d’un meilleur taux/plafond.
@@ -19,10 +19,24 @@
 
 Captures dans le workspace principal : `.preview/supplementary-packaging/comparison-highlights-desktop.jpg`, `comparison-highlights-mobile.jpg` et `comparison-highlights-mobile-right.jpg`.
 
-## Conditions et limites
+## Conditions et limites de la première version
 
 Recette WWW avec les données réelles (190 produits / 363 760 primes) servies localement en mémoire sur 4322, site compilé sur 4323. Le helper ignoré `.preview/product-images-preview.ts` utilise la fonction de comparaison de production et les contrats ; le transport de production a aussi été testé par Fastify `inject`. Aucune nouvelle requête SQL ni table ; raccord au catalogue existant relu et typé, sans relancer les tests PostgreSQL complets de l’import/commande. Aucun nouveau test de persistance : aucune persistance modifiée.
 
 Le comparateur ne déduit pas des exclusions à partir d’une absence au relevé, ne compare pas des couvertures soumises à des conditions différentes et ne remplace pas l’offre de l’assureur. La mise en évidence porte sur les chiffres ou la présence de prestations **relevées**, avec les limites visibles dans la légende. Pas de calcul de remboursement personnalisé selon une dépense ou un diagnostic.
 
 Aucune dépendance ajoutée, migration ou modification de données persistées, de permissions ou de configuration de production. Aucun envoi de commande ou d’email, appel LLM, push ou déploiement.
+
+## Ajustement — surbrillance seule et prestations partagées
+
+**Vérifié**, à la demande suivante de l’utilisateur : retrait des tags visibles dans toutes les cellules gagnantes, prix compris. Le fond et le bord verts sont conservés ; le libellé de l’avantage reste dans une infobulle et un texte de lecteur d’écran, vérifié hors flux (1 × 1 px, position absolue). Le tag global de légende demeure, aucun tag dans les cellules du tableau.
+
+La règle serveur `supplementary.comparison.1` a été révisée pour cet ajustement : les libellés et conditions différents ne bloquent plus un indicateur **sur les chiffres affichés**. Comparaison taux/plafond quand les deux dimensions sont communes et les plafonds de même période ; sinon seule dimension disponible en commun. Le taux seul peut ainsi ressortir malgré des plafonds de périodes différentes. Ni plafond annualisé, ni inconnue remplacée, ni couple taux/plafond créé à partir de sous-prestations distinctes. Les ensembles de sous-prestations sont comparés sans somme : un produit doit égaler ou dépasser chaque sous-prestation adverse avec une vraie sous-prestation propre. Les conditions, publics et prérequis ne sont pas classés par cet indicateur. Cette règle remplace la restriction de périmètre identique décrite pour la première version ci-dessus ; légende, infobulles et README propriétaires actualisés.
+
+**Oracles passés** : 20 tests dans les deux fichiers ciblés, dont les attentes de libellés/conditions/prérequis et périodes ont été explicitement adaptées à la demande, sans désactiver de test. Ajout des cas de plusieurs sous-prestations et d’un faux couple taux/plafond qui ne doit pas gagner. Types API et WWW (204 fichiers, zéro erreur/avertissement, trois hints préexistants), ESLint/Prettier et `git diff --check`. Builds API et WWW (49 pages), `check-www` passé : 78 218 octets gzip par îlot, sous 100 KiB. Avertissement de gros chunks préexistant. Tests écrits/relus dans ce passage, pas un oracle métier indépendant.
+
+**Recette réelle, Premium / COMPLETA PLUS** : 29 lignes, aucun tag visible dans les cellules. Parmi les 10 lignes avec une prestation des deux côtés : 8 avantages simples et 1 égalité de taux (check-up), soit 9 lignes mises en évidence ; lunettes reste neutre faute de dimension commune. 29 cellules de prestations vertes au total, dont les 19 prestations présentes chez un seul produit. Vérification de la psychothérapie et de la stérilisation à gauche, ainsi que du sevrage tabagique, du laser et de la recherche/sauvetage à droite. Infobulle précisant taux seul ou taux/plafond ; prix de départ Helsana toujours vert, sans tag. Fond vert effectivement vérifié sur une ligne zébrée.
+
+**Mobile 390 × 844 vérifié** : texte et chiffres sans badges intercalés, document de 375 px hors barre verticale, matrice de 468 px dans sa région de 301 px ; aucun débordement horizontal du document. Aucune erreur console observée. Viewport temporaire réinitialisé ; aucun test tactile matériel. Captures dans le workspace principal : `.preview/supplementary-packaging/comparison-highlights-clean-{desktop,mobile}.jpg`.
+
+API locale de lecture en mémoire relancée avec la fonction serveur révisée, mêmes données réelles et conditions de recette. Aucun contrat public, endpoint, dépendance, donnée persistée ou migration ajouté/modifié par cet ajustement. Aucun LLM, commande/email, push ou déploiement.

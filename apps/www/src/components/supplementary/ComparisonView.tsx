@@ -331,12 +331,10 @@ export function ComparisonView({
                       <td
                         key={product.key}
                         className={bestPrice(product) ? "sc-matrix-best" : undefined}
+                        title={bestPrice(product) ? text.highlights.price : undefined}
                       >
                         {bestPrice(product) && (
-                          <span className="sc-matrix-badge">
-                            <HealthIcon name="check" size={13} />
-                            {text.highlights.price}
-                          </span>
+                          <span className="hi-sr-only">{text.highlights.price}</span>
                         )}
                         <PriceTag price={prices.get(product.key) ?? { kind: "none" }} compact />
                         {product.variants.length > 1 && (
@@ -402,12 +400,14 @@ export function ComparisonView({
                                   <td
                                     key={product.key}
                                     className={highlighted ? "sc-matrix-best" : undefined}
+                                    title={
+                                      highlighted && badge
+                                        ? `${badge}. ${text.highlights.note}`
+                                        : undefined
+                                    }
                                   >
                                     {highlighted && badge && (
-                                      <span className="sc-matrix-badge">
-                                        <HealthIcon name="check" size={13} />
-                                        {badge}
-                                      </span>
+                                      <span className="hi-sr-only">{badge}</span>
                                     )}
                                     <Cell
                                       product={product}

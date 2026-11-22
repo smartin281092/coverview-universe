@@ -9,4 +9,15 @@ Demande utilisateur : montrer dans chaque ligne de la comparaison quel produit e
 - Oracles : tests métier purs (dominance, égalité, arbitrages, périodes/conditions/données manquantes, variantes, produits inconnus), contrats/transport, contrôles ciblés des types/lint, build/budget WWW, recette réelle bureau/mobile et variantes avec l’API de lecture en mémoire. Limite : nouvelle règle relue et testée dans ce passage (TEST-10), pas d’oracle indépendant ni de validation métier humaine.
 - Aucune dépendance, écriture de données, commande/email, LLM, migration ou publication. Les modifications du checkout principal restent intactes.
 
-Terminé : API/contrats/client, indicateurs et légende, tests métier/transport et recette bureau/mobile. [Preuves et limites](../evidence/supplementary-comparison-highlights.md).
+Livraison initiale terminée : API/contrats/client, indicateurs et légende, tests métier/transport et recette bureau/mobile. [Preuves et limites](../evidence/supplementary-comparison-highlights.md).
+
+## Ajustement demandé : cellules seules et prestations partagées
+
+Demande suivante : retirer les tags des cellules gagnantes et appliquer la même surbrillance lorsque plusieurs produits ont des prestations. Elle remplace le filtre initial exigeant des libellés/conditions identiques.
+
+- Retirer les badges visibles par cellule, prix compris ; conserver une description pour lecteur d’écran et une infobulle précisant le chiffre retenu. Garder la légende globale et le bord vert.
+- Comparer les chiffres disponibles dans tous les produits présents : taux et plafonds si leurs périodes sont identiques ; sinon le taux seul, ou le plafond seul si c’est la dimension commune. Conditions/libellés différents ne bloquent plus cet avantage **chiffré indicatif**, sans prétendre comparer les garanties complètes.
+- Pour plusieurs sous-prestations, comparer leurs ensembles : chaque chiffre concurrent doit être égalé ou dépassé par une vraie sous-prestation du produit gagnant. Ne jamais fabriquer un couple taux/plafond à partir de deux garanties différentes. Variantes mélangées, aucune dimension commune ou compromis entre chiffres comparables : pas de vainqueur forcé.
+- Actualiser les tests métier à cette règle demandée, vérifier les lignes partagées du couple affiché, le retrait des tags et le rendu bureau/mobile, puis build et contrôles WWW. Aucune nouvelle dépendance, route ou migration.
+
+Ajustement terminé : tags de cellules retirés ; 9 des 10 lignes partagées du couple affiché mises en évidence (dont une égalité), cas sans base commune laissé neutre. Tests, types, lint, builds et contrôle WWW passés ; recette bureau/mobile consignée dans les preuves.

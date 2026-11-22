@@ -107,24 +107,47 @@ describe("per-row supplementary comparison", () => {
       productKeys: ["p1"],
     });
   });
-  it("does not trade a higher rate against a lower ceiling or annualize different periods", () => {
+  it("keeps real rate/ceiling trade-offs neutral and uses rates alone across different periods", () => {
     expect(
       compare([[benefit()], [benefit({ ratePercent: 75, maxAmountMinor: 50000 })]])?.status,
     ).toBe("incomparable");
     expect(
-      compare([[benefit()], [benefit({ maxPeriod: "3_years", maxAmountMinor: 90000 })]])?.status,
-    ).toBe("incomparable");
-    expect(compare([[benefit({ maxPeriod: null })], [benefit()]])?.status).toBe("incomparable");
+      compare([[benefit()], [benefit({ maxPeriod: "3_years", maxAmountMinor: 90000 })]]),
+    ).toMatchObject({ status: "tie", basis: "rate", productKeys: ["p0", "p1"] });
+    expect(compare([[benefit({ maxPeriod: null })], [benefit()]])).toMatchObject({
+      status: "tie",
+      basis: "rate",
+    });
+    expect(
+      compare([
+        [benefit()],
+        [benefit({ ratePercent: 75, maxPeriod: "3_years", maxAmountMinor: 90000 })],
+      ]),
+    ).toMatchObject({ status: "best", basis: "rate", productKeys: ["p0"] });
   });
   it.each([
     { conditions: "Accidents uniquement" },
     { waitingPeriod: "12 mois" },
     { label: "Lunettes pour enfants" },
-    { ratePercent: null },
-    { maxAmountMinor: null },
     { tags: ["other", "glasses_lenses"] },
-  ])("does not promote partial figures or different scope: %j", (over) => {
-    expect(compare([[benefit()], [benefit(over)]])?.status).toBe("incomparable");
+  ])("compares the figures even when wording or conditions differ: %j", (over) => {
+    expect(compare([[benefit()], [benefit({ ...over, maxAmountMinor: 30000 })]])).toMatchObject({
+      status: "best",
+      basis: "rate_limit",
+      productKeys: ["p1"],
+    });
+  });
+  it("uses only the common known dimension, without guessing missing figures", () => {
+    expect(compare([[benefit()], [benefit({ ratePercent: null })]])).toMatchObject({
+      status: "tie",
+      basis: "limit",
+    });
+    expect(
+      compare([[benefit()], [benefit({ maxAmountMinor: null, ratePercent: 25 })]]),
+    ).toMatchObject({ status: "best", basis: "rate", productKeys: ["p0"] });
+    expect(
+      compare([[benefit({ ratePercent: null })], [benefit({ maxAmountMinor: null })]])?.status,
+    ).toBe("incomparable");
   });
   it("distinguishes the only recorded product from a numeric winner; never sums sub-benefits", () => {
     expect(compare([[benefit(), benefit({ id: "b2" })], []])).toMatchObject({
@@ -132,7 +155,10 @@ describe("per-row supplementary comparison", () => {
       productKeys: ["p0"],
       basis: null,
     });
-    expect(compare([[benefit(), benefit({ id: "b2" })], [benefit()]])?.status).toBe("incomparable");
+    expect(compare([[benefit(), benefit({ id: "b2" })], [benefit()]])).toMatchObject({
+      status: "tie",
+      productKeys: ["p0", "p1"],
+    });
     expect(
       compare([
         [benefit({ maxAmountMinor: null, ratePercent: null })],
@@ -140,7 +166,30 @@ describe("per-row supplementary comparison", () => {
       ])?.status,
     ).toBe("incomparable");
   });
-  it("honors variants and does not compare a mixed selection or different prerequisites", () => {
+  it("compares multiple sub-benefits without inventing a combined rate and ceiling", () => {
+    expect(
+      compare([
+        [
+          benefit({ ratePercent: 90, maxAmountMinor: 20000 }),
+          benefit({ id: "b2", ratePercent: 50, maxAmountMinor: 50000 }),
+        ],
+        [
+          benefit({ ratePercent: 75, maxAmountMinor: 20000 }),
+          benefit({ id: "b3", ratePercent: 75, maxAmountMinor: 10000 }),
+        ],
+      ]),
+    ).toMatchObject({ status: "best", basis: "rate_limit", productKeys: ["p0"] });
+    expect(
+      compare([
+        [
+          benefit({ ratePercent: 90, maxAmountMinor: 10000 }),
+          benefit({ id: "b2", ratePercent: 50, maxAmountMinor: 50000 }),
+        ],
+        [benefit({ ratePercent: 75, maxAmountMinor: 30000 })],
+      ])?.status,
+    ).toBe("incomparable");
+  });
+  it("honors variants while treating prerequisites as separate from the numeric indicator", () => {
     const p0 = product("p0", [benefit()]);
     const p1 = product("p1", [benefit({ variant: "plus", maxAmountMinor: 30000 })]);
     p1.variants = [{ key: "plus", name: "Plus", description: "" }];
@@ -155,7 +204,7 @@ describe("per-row supplementary comparison", () => {
     input.products[1]!.variant = "plus";
     expect(compareSupplementaryBenefits(data, input).rows[0]?.productKeys).toEqual(["p1"]);
     p1.prerequisites = "Avec un autre produit obligatoire";
-    expect(compareSupplementaryBenefits(data, input).rows[0]?.status).toBe("incomparable");
+    expect(compareSupplementaryBenefits(data, input).rows[0]?.productKeys).toEqual(["p1"]);
     input.products[1]!.variant = "unknown";
     expect(() => compareSupplementaryBenefits(data, input)).toThrow(
       "SUPPLEMENTARY_VARIANT_UNKNOWN",

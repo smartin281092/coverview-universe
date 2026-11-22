@@ -7,9 +7,11 @@ import type {
 import { SupplementaryError } from "./supplementary.repository.js";
 
 type Row = SupplementaryComparison["rows"][number];
-const normalized = (value: string | null) => (value ?? "").trim().toLocaleLowerCase("fr-CH");
+const atLeast = (a: number | null, b: number | null) => a !== null && b !== null && a >= b;
+const limit = (benefit: SupplementaryBenefit) =>
+  benefit.unlimited ? Infinity : benefit.maxAmountMinor;
 
-/** Conservative comparison of recorded figures, never a weighted score or an annualization. */
+/** Indicative comparison of common recorded figures, without combining separate guarantees. */
 export function compareSupplementaryBenefits(
   catalog: SupplementaryCatalog,
   input: SupplementaryComparisonInput,
@@ -26,8 +28,6 @@ export function compareSupplementaryBenefits(
     if (tag.key.startsWith("other:")) continue;
     const cells = products.map(({ product, variant }) => ({
       key: product.key,
-      prerequisites: product.prerequisites,
-      audience: product.audience,
       benefits: product.benefits.filter(
         (benefit) =>
           benefit.tags.includes(tag.key) &&
@@ -43,78 +43,51 @@ export function compareSupplementaryBenefits(
       rows.push({ ...unknown, status: "only", productKeys: [present[0]!.key] });
       continue;
     }
-    // Do not combine sub-benefits, secondary tags or multiple unselected variants.
+    // Do not compare multiple unselected variants as if they were one purchased formula.
     if (
       present.some(
-        (cell) =>
-          cell.benefits.length !== 1 ||
-          cell.benefits[0]?.tags[0] !== tag.key ||
-          (!cell.variant && cell.benefits[0]?.variant !== null),
+        (cell) => !cell.variant && cell.benefits.some((benefit) => benefit.variant !== null),
       )
     ) {
       rows.push(unknown);
       continue;
     }
-    const benefits = present.map((cell) => cell.benefits[0]!);
-    const scope = (benefit: SupplementaryBenefit) =>
-      JSON.stringify([
-        normalized(benefit.label),
-        normalized(benefit.conditions),
-        normalized(benefit.waitingPeriod),
-      ]);
-    if (
-      new Set(
-        present.map((cell) =>
-          JSON.stringify([
-            scope(cell.benefits[0]!),
-            normalized(cell.prerequisites),
-            normalized(cell.audience),
-          ]),
-        ),
-      ).size !== 1
-    ) {
-      rows.push(unknown);
-      continue;
-    }
+    const benefits = present.flatMap((cell) => cell.benefits);
     const hasRate = benefits.every((benefit) => benefit.ratePercent !== null);
     const hasLimit = benefits.every(
       (benefit) => benefit.unlimited || benefit.maxAmountMinor !== null,
     );
-    // Partial figures must not make an unknown rate/ceiling look like zero or infinity.
-    if (
-      (!hasRate && benefits.some((benefit) => benefit.ratePercent !== null)) ||
-      (!hasLimit &&
-        benefits.some((benefit) => benefit.unlimited || benefit.maxAmountMinor !== null)) ||
-      (!hasRate && !hasLimit)
-    ) {
-      rows.push(unknown);
-      continue;
-    }
     const finite = benefits.filter((benefit) => !benefit.unlimited);
-    if (
+    const comparableLimit =
       hasLimit &&
-      finite.length &&
-      (!finite.every((benefit) => Boolean(benefit.maxPeriod)) ||
-        new Set(finite.map((benefit) => benefit.maxPeriod)).size !== 1)
-    ) {
+      finite.every((benefit) => Boolean(benefit.maxPeriod)) &&
+      new Set(finite.map((benefit) => benefit.maxPeriod)).size <= 1;
+    // Missing/differently timed ceilings do not block comparison of the known rates alone.
+    // Unknown figures are never converted to zero, infinity or an annualized ceiling.
+    if (!hasRate && !comparableLimit) {
       rows.push(unknown);
       continue;
     }
-    const values = benefits.map((benefit) => ({
-      rate: benefit.ratePercent ?? 0,
-      limit: benefit.unlimited ? Infinity : (benefit.maxAmountMinor ?? 0),
-    }));
-    const winners = values.flatMap((value, position) =>
-      values.every((other) => value.rate >= other.rate && value.limit >= other.limit)
-        ? [present[position]!.key]
-        : [],
-    );
+    const notLower = (a: SupplementaryBenefit, b: SupplementaryBenefit) =>
+      (!hasRate || atLeast(a.ratePercent, b.ratePercent)) &&
+      (!comparableLimit || atLeast(limit(a), limit(b)));
+    // Every competing sub-benefit must be matched by an actual sub-benefit of the winner.
+    // Taking a rate from one guarantee and a ceiling from another would invent coverage.
+    const winners = present
+      .filter((candidate) =>
+        present.every((other) =>
+          other.benefits.every((benefit) =>
+            candidate.benefits.some((own) => notLower(own, benefit)),
+          ),
+        ),
+      )
+      .map((cell) => cell.key);
     rows.push(
       winners.length
         ? {
             tag: tag.key,
             status: winners.length > 1 ? "tie" : "best",
-            basis: hasRate && hasLimit ? "rate_limit" : hasRate ? "rate" : "limit",
+            basis: hasRate && comparableLimit ? "rate_limit" : hasRate ? "rate" : "limit",
             productKeys: winners,
           }
         : unknown,

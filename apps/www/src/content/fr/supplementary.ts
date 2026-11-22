@@ -278,7 +278,8 @@ export const supplementaryCopy = {
     highlights: {
       label: "Points forts par ligne",
       legend:
-        "En vert : meilleurs chiffres comparables, ex æquo ou seul produit avec une prestation relevée. Taux et plafonds sont comparés à période et conditions identiques. « À comparer » : données ou conditions différentes, ou compromis entre taux et plafond. Le prix de départ le plus bas ne garantit pas le prix final.",
+        "En vert : avantage chiffré, ex æquo ou seule prestation relevée. Le taux seul est comparé si les plafonds ne sont pas comparables. Conditions et périmètres peuvent différer. « À comparer » : chiffres insuffisants ou compromis entre taux et plafond. Prix de départ indicatif.",
+      note: "Avantage indicatif sur les chiffres affichés ; les conditions et le périmètre des garanties peuvent différer.",
       loading: "Comparaison des prestations…",
       failed: "Les points forts n’ont pas pu être calculés. ",
       incomparable: "À comparer",
