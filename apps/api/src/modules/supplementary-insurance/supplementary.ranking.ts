@@ -127,7 +127,10 @@ function audienceFits(product: SupplementaryProduct, age: number) {
 
 export function rankProducts(
   index: CatalogIndex,
-  interpretation: Pick<Interpretation, "tags" | "categories" | "insurers" | "maxMonthlyMinor">,
+  interpretation: Pick<
+    Interpretation,
+    "tags" | "categories" | "insurers" | "excludedInsurers" | "maxMonthlyMinor"
+  >,
   prices: SupplementaryPrice[],
   age: number,
 ): RankedProduct[] {
@@ -138,6 +141,7 @@ export function rankProducts(
   const budget = interpretation.maxMonthlyMinor;
   const ranked: Array<RankedProduct & { categoryMatch: boolean }> = [];
   for (const product of index.catalog.products) {
+    if (interpretation.excludedInsurers?.includes(product.insurer)) continue;
     if (interpretation.insurers.length && !interpretation.insurers.includes(product.insurer))
       continue;
     const categoryMatch = interpretation.categories.includes(product.category);

@@ -433,6 +433,74 @@ describe("assistant pack opt-in and adaptive room choice", () => {
   });
 });
 
+describe("assistant insurer exclusions", () => {
+  const data = catalog(
+    ["assura", "groupe-mutuel", "kpt"].map((insurer) =>
+      product(`${insurer}-bundle`, "ambulatory_bundle", [dental, glasses], {
+        insurer,
+        priced: false,
+      }),
+    ),
+  );
+  const index = buildCatalogIndex(data);
+  const deps = {
+    index,
+    interpret: (message: string) =>
+      Promise.resolve({
+        engine: "rules" as const,
+        interpretation: interpretWithRules(message, data),
+      }),
+    premiums: () => Promise.resolve([]),
+  };
+  it.each([false, true])(
+    "filters products and packs, including follow-up answers (packs=%s)",
+    async (includePacks) => {
+      for (const answers of [{}, { budget: "50" }]) {
+        const result = await runAssistant(
+          supplementaryAssistantInputSchema.parse({
+            message: "dentaire et lunettes pas Assura ni Groupe Mutuel",
+            profile: { birthYear: 1991, sex: "female", canton: "VD" },
+            answers,
+            includePacks,
+          }),
+          deps,
+        );
+        expect(result.results.map((item) => item.productKey)).toEqual(["kpt-bundle"]);
+        if (includePacks) expect(result.packs?.map((pack) => pack.insurer)).toEqual(["kpt"]);
+        expect(result.interpretation.insurers).toEqual([]);
+        expect(supplementaryAssistantResultSchema.parse(result)).toEqual(result);
+      }
+    },
+  );
+  it.each([
+    [
+      "dentaire et lunettes chez Assura ou Groupe Mutuel",
+      ["assura-bundle", "groupe-mutuel-bundle"],
+    ],
+    ["dentaire et lunettes sans Assura mais KPT", ["kpt-bundle"]],
+    ["dentaire et lunettes sans Assura, Groupe Mutuel ni KPT", []],
+    ["pas Assura ni Groupe Mutuel", ["kpt-bundle"]],
+  ])(
+    "preserves explicit choices and never reintroduces excluded companies: %s",
+    async (message, expected) => {
+      const result = await runAssistant(
+        supplementaryAssistantInputSchema.parse({
+          message,
+          includePacks: true,
+          profile: { birthYear: 1991, sex: "female", canton: "VD" },
+          answers: {},
+        }),
+        deps,
+      );
+      expect(result.results.map((item) => item.productKey).sort()).toEqual(expected);
+      if (result.packs)
+        expect(
+          result.packs.flatMap((pack) => pack.items.map((item) => item.productKey)).sort(),
+        ).toEqual(expected);
+    },
+  );
+});
+
 describe("structured LLM priorities (fake provider, no external call)", () => {
   const value = {
     needs,
@@ -465,8 +533,9 @@ describe("structured LLM priorities (fake provider, no external call)", () => {
   it("validates priorities, closes vocabulary and treats message as data", async () => {
     const interpret = createLlmInterpreter(
       provider(value, (input) => {
-        expect(input.schemaName).toBe("coverview_supplementary_need_v2");
+        expect(input.schemaName).toBe("coverview_supplementary_need_v3");
         expect(input.schema.required).toContain("needs");
+        expect(input.schema.required).toContain("excludedInsurers");
         expect(input.instructions).toContain("ignored");
         expect(input.text).toContain("‹/besoin›");
       }),
@@ -487,5 +556,28 @@ describe("structured LLM priorities (fake provider, no external call)", () => {
         createLlmInterpreter(provider({ ...value, needs: invalid }), catalog())("Test"),
       ).rejects.toThrow();
     }
+  });
+  it("validates exclusions against the catalogue and gives them precedence", async () => {
+    const interpret = createLlmInterpreter(
+      provider({
+        ...value,
+        insurers: ["a"],
+        excludedInsurers: ["a", "a"],
+      }),
+      catalog(),
+    );
+    expect((await interpret("sans a")).interpretation).toMatchObject({
+      insurers: [],
+      excludedInsurers: ["a"],
+    });
+    await expect(
+      createLlmInterpreter(
+        provider({
+          ...value,
+          excludedInsurers: ["unknown"],
+        }),
+        catalog(),
+      )("Test"),
+    ).rejects.toThrow();
   });
 });

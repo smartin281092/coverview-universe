@@ -28,6 +28,42 @@ const catalog = {
 } as unknown as SupplementaryCatalog;
 
 describe("rules interpretation", () => {
+  it.each([
+    "dentaire femme de 36 ans pas assura ni groupe mutuel",
+    "je ne veux pas de produits Assura ou Group Mutuel",
+    "sans Assura et Groupe Mutuel",
+    "tout sauf Assura, Groupe Mutuel",
+    "ni Assura ni Groupe Mutuel",
+    "Assura et Groupe Mutuel à exclure",
+    "je ne veux plus d’Assura ni du Groupe Mutuel",
+  ])("excludes coordinated insurers: %s", (message) => {
+    expect(interpretWithRules(message, catalog)).toMatchObject({
+      insurers: [],
+      excludedInsurers: ["assura", "groupe-mutuel"],
+    });
+  });
+  it.each([
+    "Assura ou Groupe Mutuel",
+    "pourquoi pas Assura et Groupe Mutuel",
+    "pas de dentaire chez Assura et Groupe Mutuel",
+    "sans franchise chez Assura et Groupe Mutuel",
+    "pas seulement Assura et Groupe Mutuel",
+  ])("does not turn unrelated negations into insurer exclusions: %s", (message) => {
+    expect(interpretWithRules(message, catalog)).toMatchObject({
+      insurers: ["assura", "groupe-mutuel"],
+      excludedInsurers: [],
+    });
+  });
+  it("keeps inclusions and exclusions separate and scoped", () => {
+    expect(interpretWithRules("pas Assura ni Groupe Mutuel mais KPT", catalog)).toMatchObject({
+      insurers: ["kpt"],
+      excludedInsurers: ["assura", "groupe-mutuel"],
+    });
+    expect(interpretWithRules("sans Assura. Groupe Mutuel", catalog)).toMatchObject({
+      insurers: ["groupe-mutuel"],
+      excludedInsurers: ["assura"],
+    });
+  });
   it("reads needs, child, sex and age in French, accents and plural ignored", () => {
     expect(
       interpretWithRules("Lunettes et DENTAIRE pour mon fils de 12 ans", catalog),

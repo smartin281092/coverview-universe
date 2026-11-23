@@ -19,6 +19,7 @@ export type Interpretation = {
   tags: string[];
   categories: string[];
   insurers: string[];
+  excludedInsurers?: string[];
   maxMonthlyMinor: number | null;
   birthYear: number | null;
   sex: SupplementarySex | null;
@@ -127,6 +128,62 @@ const optional =
   /\b(pourquoi pas|eventuellement|facultatif|optionnel|secondaire|pas indispensable|si (?:le )?budget (?:le )?permet)\b/u;
 const deprioritized = /\b(?:pas (?:une? |la |ma )?priorit(?:e|aire)|non priorit(?:aire|e))\b/u;
 
+const insurerAliases = new Map(
+  Object.entries(insurerWords).flatMap(([key, aliases]) => aliases.map((alias) => [alias, key])),
+);
+const insurerPattern = new RegExp(
+  `\\b(?:${[...insurerAliases.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((alias) => alias.replaceAll(" ", "[\\s-]+"))
+    .join("|")})\\b`,
+  "gu",
+);
+const insurerQualifier = String.raw`(?:(?:de|des|du|d|chez|le|la|les|l|produits?|assurances?|complementaires?|compagnies?|assureurs?)\b[\s’'-]*)*`;
+const insurerConnector = new RegExp(`^[\\s,]*(?:(?:et|ou|ni)\\s+)?${insurerQualifier}$`, "u");
+const insurerRefusal = new RegExp(
+  `\\b(?:pas|plus|sans|sauf|hormis|excepte|ni|aucune?|exclure|exclus|excluez|eviter|retirer)\\s+${insurerQualifier}$`,
+  "u",
+);
+
+function insurerPreferences(message: string, catalog: SupplementaryCatalog) {
+  const known = new Set(catalog.insurers.map((insurer) => insurer.key));
+  const included = new Set<string>(),
+    excluded = new Set<string>();
+  for (const clause of fold(message).split(/[\n;.!?]+|\bmais\b/u)) {
+    const mentions = [...clause.matchAll(insurerPattern)]
+      .map((match) => ({
+        key: insurerAliases.get(match[0].replace(/[\s-]+/gu, " "))!,
+        start: match.index,
+        end: match.index + match[0].length,
+      }))
+      .filter((mention) => known.has(mention.key));
+    for (let first = 0; first < mentions.length;) {
+      let last = first;
+      // A refusal applies to the whole coordinated list, not to the next independent need.
+      while (
+        last + 1 < mentions.length &&
+        insurerConnector.test(clause.slice(mentions[last]!.end, mentions[last + 1]!.start))
+      )
+        last += 1;
+      const group = mentions.slice(first, last + 1);
+      const before = clause
+        .slice(mentions[first - 1]?.end ?? 0, group[0]!.start)
+        .replace(/\bpourquoi\s+pas\b/gu, "");
+      const after = clause.slice(group.at(-1)!.end, mentions[last + 1]?.start);
+      const refused =
+        insurerRefusal.test(before) ||
+        /\bni\b/u.test(clause.slice(group[0]!.end, group.at(-1)!.start)) ||
+        /^\s*,?\s*(?:a (?:exclure|eviter)|exclu(?:e|s|es)?|non merci|pas pour moi)\b/u.test(after);
+      for (const mention of group) (refused ? excluded : included).add(mention.key);
+      first = last + 1;
+    }
+  }
+  return {
+    insurers: [...included].filter((key) => !excluded.has(key)),
+    excludedInsurers: [...excluded],
+  };
+}
+
 export function interpretWithRules(message: string, catalog: SupplementaryCatalog): Interpretation {
   const tokens = words(message);
   const known = new Set(catalog.tags.map((tag) => tag.key));
@@ -194,15 +251,12 @@ export function interpretWithRules(message: string, catalog: SupplementaryCatalo
       contains(tokens, phraseSet(cantonWords[code]!)) ||
       new RegExp(String.raw`(?:^|[^A-Za-z])${code}(?:$|[^A-Za-z])`, "u").test(message),
   );
-  const insurerKeys = new Set(catalog.insurers.map((insurer) => insurer.key));
-  const insurers = Object.entries(insurerWords)
-    .filter(([key, list]) => insurerKeys.has(key) && contains(tokens, phraseSet(list)))
-    .map(([key]) => key);
+  const insurers = insurerPreferences(message, catalog);
   return {
     needs,
     tags,
     categories: [],
-    insurers,
+    ...insurers,
     maxMonthlyMinor: budget(folded),
     birthYear: birthYear(folded),
     sex,

@@ -27,6 +27,7 @@ export type AssistantDependencies = {
 };
 type Profile = { birthYear: number; sex: SupplementarySex | null; canton: SupplementaryCanton };
 type Need = Pick<Interpretation, "tags" | "categories" | "insurers" | "maxMonthlyMinor"> & {
+  excludedInsurers: string[];
   needs: SupplementaryAssistantNeed[];
 };
 
@@ -140,6 +141,7 @@ export async function runAssistant(
     tags: needs.filter((item) => item.priority !== "ignored").map((item) => item.tag),
     categories: interpretation.categories.slice(0, 15),
     insurers: interpretation.insurers.slice(0, 15),
+    excludedInsurers: (interpretation.excludedInsurers ?? []).slice(0, 15),
     maxMonthlyMinor: answeredBudget === undefined ? interpretation.maxMonthlyMinor : answeredBudget,
   };
   if (input.includePacks && answers.hospital_comfort)
@@ -264,13 +266,18 @@ export async function runAssistant(
         quoteYear - who.birthYear,
         what.insurers,
         what.maxMonthlyMinor,
+        what.excludedInsurers,
       );
       packCache.set(key, packs);
     }
     return packs;
   };
   const understood =
-    need.tags.length + need.categories.length + need.insurers.length > 0 ||
+    need.tags.length +
+      need.categories.length +
+      need.insurers.length +
+      need.excludedInsurers.length >
+      0 ||
     (need.maxMonthlyMinor !== null &&
       !(input.includePacks && need.needs.length && !need.tags.length));
   const ranked = understood ? rank(profile, need) : [];

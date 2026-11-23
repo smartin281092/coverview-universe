@@ -506,7 +506,7 @@ export const cantonWords: Record<string, string[]> = {
 };
 export const insurerWords: Record<string, string[]> = {
   assura: ["assura"],
-  "groupe-mutuel": ["groupe mutuel", "mutuel"],
+  "groupe-mutuel": ["groupe mutuel", "group mutuel", "mutuel"],
   css: ["css"],
   helsana: ["helsana"],
   sanitas: ["sanitas"],

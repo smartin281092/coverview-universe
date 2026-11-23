@@ -116,6 +116,7 @@ export function buildAssistantPacks(
   age: number,
   insurers: string[],
   budget: number | null,
+  excludedInsurers: string[] = [],
 ): SupplementaryAssistantPack[] {
   const wanted = needs
     .filter((need) => need.priority !== "ignored")
@@ -126,6 +127,7 @@ export function buildAssistantPacks(
     byProduct.set(price.productKey, [...(byProduct.get(price.productKey) ?? []), price]);
   const all: Candidate[] = [];
   for (const product of index.catalog.products) {
+    if (excludedInsurers.includes(product.insurer)) continue;
     if (insurers.length && !insurers.includes(product.insurer)) continue;
     const own = byProduct.get(product.key) ?? [];
     if (
