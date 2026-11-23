@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import EditorialTable from './EditorialTable.astro';
+import GuidePage from './GuidePage.astro';
 import { structuredEditorial, editorialIndexes, editorialAnchor, type Editorial } from '../content/editorial';
 import { editorialCopy as copy } from '../content/fr/editorial-interface';
 import { acquisition } from '../content/fr/acquisition';
@@ -12,7 +13,7 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('fr-CH', { dateSty
 const listing = editorialIndexes.find((index) => index.entries.some((item) => item.data.slug === data.slug));
 const index = listing ? `/${listing.slug}#${editorialAnchor(data.slug)}` : '/explorer';
 ---
-<Layout title={data.title} description={data.description} markdown={`/${data.slug}.md`} structuredData={structuredEditorial(entry, canonical)}>
+{data.guide ? <GuidePage entry={entry} /> : <Layout title={data.title} description={data.description} markdown={`/${data.slug}.md`} structuredData={structuredEditorial(entry, canonical)}>
   <article class:list={['reading-page', 'editorial-page', { 'comparison-page': data.slug === 'modeles' }]}>
     <a href={index} class="text-link">← {index === '/explorer' ? acquisition.returnExplore : copy.returnIndex}</a>
     {data.fictional && <p class="fiction-notice">{copy.fictional}</p>}
@@ -30,4 +31,4 @@ const index = listing ? `/${listing.slug}#${editorialAnchor(data.slug)}` : '/exp
       <a href={`/${data.slug}.md`} class="text-link">{copy.markdown}</a>
     </aside>
   </article>
-</Layout>
+</Layout>}

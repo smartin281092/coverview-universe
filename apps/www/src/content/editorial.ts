@@ -15,10 +15,19 @@ export const editorials = Object.entries(modules)
     const body = raw[path]!.replaceAll("\r\n", "\n")
       .replace(/^---\n[\s\S]*?\n---\n/, "")
       .trim();
-    return { data: validateEditorial(module.frontmatter, body), body, Content: module.Content };
+    return {
+      data: validateEditorial(module.frontmatter, body),
+      body,
+      headings: module.getHeadings(),
+      Content: module.Content,
+    };
   })
   .filter((entry) => entry.data.status === "preview")
-  .sort((a, b) => a.data.slug.localeCompare(b.data.slug));
+  .sort(
+    (a, b) =>
+      Number(Boolean(b.data.guide)) - Number(Boolean(a.data.guide)) ||
+      a.data.slug.localeCompare(b.data.slug),
+  );
 if (new Set(editorials.map((entry) => entry.data.slug)).size !== editorials.length)
   throw new Error("Slug éditorial dupliqué");
 export type Editorial = (typeof editorials)[number];
@@ -66,6 +75,7 @@ export function structuredEditorial(entry: Editorial, canonical: string) {
     inLanguage: "fr-CH",
     dateCreated: data.date,
     dateModified: data.updatedAt,
+    ...(data.guide ? { image: new URL(data.ogImage, canonical).href } : {}),
     author: { "@id": organization["@id"] },
     isAccessibleForFree: true,
   };

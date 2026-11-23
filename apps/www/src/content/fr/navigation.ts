@@ -1,5 +1,4 @@
-// The site's main menu (9 October 2026): the comparator's header everywhere, with a Comparator
-// and an Audit menu built on the model the user gave (highlights on the left, a filterable list on
+// The site's shared menus, with highlights on the left and a filterable list on
 // the right). Every link is a page of its own: no anchor.
 import { hyperionCopy } from "./hyperion";
 export type NavigationIcon =
@@ -21,7 +20,7 @@ export type NavigationIcon =
 export type NavigationLink = { href: string; icon: NavigationIcon; label: string };
 type NavigationHighlight = NavigationLink & { description: string };
 export type NavigationMenu = {
-  id: "comparateur" | "audit";
+  id: "comparateur" | "audit" | "guides";
   label: string;
   highlightsTitle: string;
   listTitle: string;
@@ -128,6 +127,36 @@ export const navigation = {
         { href: "/methode", icon: "route", label: "Notre méthode" },
         { href: "/signature", icon: "signature", label: "Procurations et signature" },
         { href: "/articles/pourquoi-conserver", icon: "book", label: "Changer de 3e pilier ?" },
+      ],
+    },
+    {
+      id: "guides",
+      label: "Guides",
+      highlightsTitle: "Fiscalité 2027",
+      listTitle: "Comprendre",
+      highlights: [
+        {
+          href: "/articles/deductions-3b-geneve-2027",
+          icon: "book",
+          label: "3B à Genève · déductions 2027",
+          description: "Plafonds ICC, situation familiale et conditions de déduction.",
+        },
+        {
+          href: "/articles/deductions-3a-2027",
+          icon: "book",
+          label: "3A · déductions 2027",
+          description: "Les montants avec ou sans LPP et les repères pour les rachats.",
+        },
+      ],
+      links: [
+        { href: "/articles", icon: "book", label: "Tous les guides et articles" },
+        {
+          href: "/articles/deductions-3b-geneve-2027",
+          icon: "file",
+          label: "Fiscalité 3B à Genève",
+        },
+        { href: "/articles/deductions-3a-2027", icon: "file", label: "Fiscalité 3A en Suisse" },
+        { href: "/glossaire", icon: "book", label: "Le glossaire de la prévoyance" },
       ],
     },
   ] satisfies NavigationMenu[],
