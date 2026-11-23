@@ -166,6 +166,7 @@ export const supplementaryCopy = {
       benefits: "Nombre de prestations",
       insurer: "Compagnie",
       name: "Nom du produit",
+      "name-desc": "Nom du produit Z–A",
       category: "Catégorie",
     },
     view: "Affichage",
@@ -221,6 +222,12 @@ export const supplementaryCopy = {
     price: "Prix CHF / mois",
     benefits: "Prestations",
     sortBy: "Trier par {{column}}",
+    sortHelp:
+      "Cliquez sur une colonne pour trier, puis inverser l’ordre. Prestations : taux, puis plafond par période identique ; valeurs non chiffrées à la fin.",
+    sortOption: {
+      asc: "{{column}} · croissant",
+      desc: "{{column}} · décroissant",
+    },
     // Coverages shown before any benefit filter: the needs asked most often in a comparison.
     defaultColumns: {
       glasses_lenses: "Lunettes",

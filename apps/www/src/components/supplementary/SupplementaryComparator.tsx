@@ -17,11 +17,12 @@ import { ProductPicker, type PickerMode } from "./ProductPicker";
 import { openProfileSetting, ProfilePills } from "./ProfilePills";
 import { ScDialog } from "./ScDialog";
 import {
+  coverageSort,
   interpolate,
   maxCompared,
   noFilters,
   plural,
-  sorts,
+  parseSort,
   type Filters,
   type Sort,
 } from "./supplementary-model";
@@ -55,7 +56,7 @@ function readList(address: URL): { view: View; sort: Sort; filters: Filters } {
   const sort = address.searchParams.get(listParams.sort);
   return {
     view: address.searchParams.get(listParams.view) === "tableau" ? "table" : "cards",
-    sort: sorts.find((item) => item === sort) ?? "relevance",
+    sort: parseSort(sort),
     filters: {
       categories: list(listParams.categories),
       tags: list(listParams.tags),
@@ -142,6 +143,10 @@ export default function SupplementaryComparator({
   useEffect(() => {
     if (!comparing && addressRead) writeList(display, sort, filters);
   }, [comparing, addressRead, display, sort, filters]);
+  useEffect(() => {
+    const coverage = coverageSort(sort);
+    if (index && coverage && !index.tags.has(coverage.tag)) setSort("relevance");
+  }, [index, sort]);
   // The comparison's address names its products; the tab keeps them too.
   useEffect(() => {
     if (!comparing || !compare.restored) return;

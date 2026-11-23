@@ -9,6 +9,7 @@ import { ScDialog } from "./ScDialog";
 import { ScSelect } from "./ScSelect";
 import {
   categoryLabel,
+  coverageSort,
   interpolate,
   matches,
   maxCompared,
@@ -134,6 +135,7 @@ export function ListView({
       : []),
   ];
   const filterCount = chips.length;
+  const coverage = coverageSort(sort);
   const full = compared.length >= maxCompared;
   const goTo = (next: number) => {
     setPage(next);
@@ -171,13 +173,25 @@ export function ListView({
               label={text.sort}
               value={sort}
               onChange={(value) => onSort(value as Sort)}
-              options={sorts.map((value) => ({
-                value,
-                label:
-                  value === "relevance" && assistant
-                    ? copy.assistant.mode
-                    : text.sortOptions[value],
-              }))}
+              options={[
+                ...sorts.map((value) => ({
+                  value,
+                  label:
+                    value === "relevance" && assistant
+                      ? copy.assistant.mode
+                      : text.sortOptions[value],
+                })),
+                ...(coverage
+                  ? [
+                      {
+                        value: sort,
+                        label: interpolate(copy.table.sortOption[coverage.direction], {
+                          column: tagLabel(index, coverage.tag),
+                        }),
+                      },
+                    ]
+                  : []),
+              ]}
             />
           </div>
           <div className="sc-view-switch" role="group" aria-label={text.view}>

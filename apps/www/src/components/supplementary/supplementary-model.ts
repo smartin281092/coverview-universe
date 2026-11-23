@@ -296,17 +296,66 @@ export function rowLabel(row: SupplementaryPrice) {
 export const rowKey = (row: SupplementaryPrice) =>
   `${row.variant}\u0000${row.option}\u0000${String(row.accident)}`;
 
-export type Sort =
-  "relevance" | "price-asc" | "price-desc" | "benefits" | "insurer" | "name" | "category";
-export const sorts: Sort[] = [
+export const sorts = [
   "relevance",
   "price-asc",
   "price-desc",
   "benefits",
   "insurer",
   "name",
+  "name-desc",
   "category",
-];
+] as const;
+type BasicSort = (typeof sorts)[number];
+type SortDirection = "asc" | "desc";
+export type Sort = BasicSort | `coverage:${string}:${SortDirection}`;
+export function coverageSort(value: string) {
+  const match = /^coverage:([a-z0-9][a-z0-9:_.-]{0,79}):(asc|desc)$/u.exec(value);
+  return match ? { tag: match[1]!, direction: match[2] as SortDirection } : null;
+}
+export function parseSort(value: string | null): Sort {
+  return (
+    sorts.find((sort) => sort === value) ??
+    (value && coverageSort(value) ? (value as Sort) : "relevance")
+  );
+}
+// Sorting uses the same actual benefit as the cell, never a rate and ceiling from different formulas.
+export const tableBenefit = (product: SupplementaryProduct, tag: string) =>
+  product.benefits.find((benefit) => benefit.tags.includes(tag));
+
+function compareCoverage(
+  a: SupplementaryBenefit | undefined,
+  b: SupplementaryBenefit | undefined,
+  direction: SortDirection,
+) {
+  const sign = direction === "asc" ? 1 : -1;
+  // Unknown values stay last in either direction; a known zero is still a figure.
+  const numeric = (left: number | null, right: number | null): number => {
+    if (left === right) return 0;
+    if (left === null) return 1;
+    if (right === null) return -1;
+    return (left < right ? -1 : 1) * sign;
+  };
+  const kind = (benefit: SupplementaryBenefit | undefined) =>
+    benefit ? (structured(benefit) ? 0 : 1) : 2;
+  const presence = kind(a) - kind(b);
+  if (presence || !a || !b) return presence;
+  const rate = numeric(a.ratePercent, b.ratePercent);
+  if (rate) return rate;
+  const limit = (benefit: SupplementaryBenefit) =>
+    benefit.unlimited ? Infinity : benefit.maxAmountMinor;
+  const left = limit(a),
+    right = limit(b);
+  if (left === null || right === null || a.unlimited || b.unlimited) return numeric(left, right);
+  // Keep finite ceilings in period groups: CHF / day is never compared to CHF / year.
+  // The grouping is fixed in both directions, preserving a transitive, deterministic order.
+  if (a.maxPeriod !== b.maxPeriod) {
+    if (a.maxPeriod === null) return 1;
+    if (b.maxPeriod === null) return -1;
+    return a.maxPeriod.localeCompare(b.maxPeriod, "fr");
+  }
+  return a.maxPeriod === null ? 0 : numeric(left, right);
+}
 export type Filters = {
   categories: string[];
   tags: string[];
@@ -377,7 +426,17 @@ export function sortProducts(
   const byName = (a: SupplementaryProduct, b: SupplementaryProduct) =>
     insurerName(index, a.insurer).localeCompare(insurerName(index, b.insurer), "fr") ||
     a.name.localeCompare(b.name, "fr");
-  const compare: Record<Sort, (a: SupplementaryProduct, b: SupplementaryProduct) => number> = {
+  const coverage = coverageSort(sort);
+  if (coverage && index.tags.has(coverage.tag)) {
+    const cells = new Map(
+      products.map((product) => [product.key, tableBenefit(product, coverage.tag)]),
+    );
+    return [...products].sort(
+      (a, b) =>
+        compareCoverage(cells.get(a.key), cells.get(b.key), coverage.direction) || byName(a, b),
+    );
+  }
+  const compare: Record<BasicSort, (a: SupplementaryProduct, b: SupplementaryProduct) => number> = {
     relevance: (a, b) => {
       if (assistantOrder)
         return (assistantOrder.get(a.key) ?? 999) - (assistantOrder.get(b.key) ?? 999);
@@ -407,11 +466,12 @@ export function sortProducts(
     benefits: (a, b) => b.benefits.length - a.benefits.length || byName(a, b),
     insurer: byName,
     name: (a, b) => a.name.localeCompare(b.name, "fr") || byName(a, b),
+    "name-desc": (a, b) => b.name.localeCompare(a.name, "fr") || byName(a, b),
     category: (a, b) =>
       (index.categoryOrder.get(a.category) ?? 99) - (index.categoryOrder.get(b.category) ?? 99) ||
       byName(a, b),
   };
-  return [...products].sort(compare[sort]);
+  return [...products].sort(compare[sorts.find((value) => value === sort) ?? "relevance"]);
 }
 
 // Session storage may be missing or refused (private mode, blocked site data).

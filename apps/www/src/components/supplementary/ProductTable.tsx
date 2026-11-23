@@ -9,24 +9,19 @@ import {
   coverageShort,
   interpolate,
   tagLabel,
+  tableBenefit,
   type CatalogIndex,
   type PriceSummary,
   type Sort,
 } from "./supplementary-model";
 
 const text = copy.table;
-type Column = "product" | "price";
 // A coverage breaks only after its rate: « 60 %, » then « max. 250 CHF / an » in one piece.
 const unbroken = (value: string) => {
   const comma = value.lastIndexOf(", ");
   return comma < 0
     ? value.replaceAll(" ", "\u00a0")
     : value.slice(0, comma + 2) + value.slice(comma + 2).replaceAll(" ", "\u00a0");
-};
-// Column sorts are the list's sorts, also offered in its sort menu.
-const sorts: Partial<Record<Column, { asc: Sort; desc?: Sort }>> = {
-  product: { asc: "name" },
-  price: { asc: "price-asc", desc: "price-desc" },
 };
 
 /**
@@ -60,22 +55,35 @@ export function ProductTable({
   const columns = tags.length
     ? tags
     : Object.keys(text.defaultColumns).filter((tag) => index.tags.has(tag));
-  const header = (column: Column, label: string) => {
-    const option = sorts[column];
-    if (!option) return <th scope="col">{label}</th>;
+  const header = (
+    column: string,
+    label: string,
+    option: { asc: Sort; desc: Sort },
+    benefit = false,
+  ) => {
     const active = sort === option.asc || sort === option.desc;
     const descending = sort === option.desc;
+    const next = active
+      ? descending
+        ? option.asc
+        : option.desc
+      : benefit
+        ? option.desc
+        : option.asc;
     return (
       <th
+        key={column}
         scope="col"
+        title={benefit ? index.tags.get(column)?.label : undefined}
         aria-sort={active ? (descending ? "descending" : "ascending") : undefined}
-        className={column === "price" ? "is-number" : undefined}
+        className={benefit ? "sc-table-tag" : column === "price" ? "is-number" : undefined}
       >
         <button
           type="button"
           className={`sc-sort${active ? " is-active" : ""}`}
           title={interpolate(text.sortBy, { column: label })}
-          onClick={() => onSort(option.desc && sort === option.asc ? option.desc : option.asc)}
+          aria-describedby={benefit ? "sc-table-sort-help" : undefined}
+          onClick={() => onSort(next)}
         >
           {label}
           <span className={`sc-sort-mark${descending ? " is-desc" : ""}`} aria-hidden="true">
@@ -86,81 +94,89 @@ export function ProductTable({
     );
   };
   return (
-    <div className="sc-table-frame" tabIndex={0} role="region" aria-label={text.caption}>
-      <table className="sc-table">
-        <caption className="hi-sr-only">{text.caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className="sc-table-check">
-              <span className="hi-sr-only">{text.compare}</span>
-            </th>
-            {header("product", text.product)}
-            {header("price", text.price)}
-            {columns.map((tag) => (
-              <th scope="col" key={tag} className="sc-table-tag" title={index.tags.get(tag)?.label}>
-                {tags.length
-                  ? tagLabel(index, tag)
-                  : (text.defaultColumns[tag] ?? tagLabel(index, tag))}
+    <>
+      <p id="sc-table-sort-help" className="sc-table-sort-help">
+        {text.sortHelp}
+      </p>
+      <div className="sc-table-frame" tabIndex={0} role="region" aria-label={text.caption}>
+        <table className="sc-table">
+          <caption className="hi-sr-only">{text.caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="sc-table-check">
+                <span className="hi-sr-only">{text.compare}</span>
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => {
-            const insurer = index.insurers.get(product.insurer);
-            const isCompared = compared.includes(product.key);
-            return (
-              <tr key={product.key} onClick={() => onOpen(product)}>
-                <td className="sc-table-check" onClick={(event) => event.stopPropagation()}>
-                  <input
-                    type="checkbox"
-                    aria-label={`${text.compare} ${product.name}`}
-                    checked={isCompared}
-                    disabled={compareFull && !isCompared}
-                    onChange={() => onCompare(product)}
-                  />
-                </td>
-                <th scope="row">
-                  <button
-                    type="button"
-                    className="sc-table-product"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onOpen(product);
-                    }}
-                  >
-                    <ProductImage
-                      product={product}
-                      brand={insurer?.name ?? product.insurer}
-                      variant="thumbnail"
-                      fallback={<ScInsurerLogo insurer={insurer} />}
+              {header("product", text.product, { asc: "name", desc: "name-desc" })}
+              {header("price", text.price, { asc: "price-asc", desc: "price-desc" })}
+              {columns.map((tag) =>
+                header(
+                  tag,
+                  tags.length
+                    ? tagLabel(index, tag)
+                    : (text.defaultColumns[tag] ?? tagLabel(index, tag)),
+                  { asc: `coverage:${tag}:asc`, desc: `coverage:${tag}:desc` },
+                  true,
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((product) => {
+              const insurer = index.insurers.get(product.insurer);
+              const isCompared = compared.includes(product.key);
+              return (
+                <tr key={product.key} onClick={() => onOpen(product)}>
+                  <td className="sc-table-check" onClick={(event) => event.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label={`${text.compare} ${product.name}`}
+                      checked={isCompared}
+                      disabled={compareFull && !isCompared}
+                      onChange={() => onCompare(product)}
                     />
-                    <span className="sc-table-name">
-                      <span>
-                        <span className="hi-sr-only">{insurer?.name} </span>
-                        {product.name}
-                        {insurer?.partner && index.partnerTags && <ScPartnerTag />}
+                  </td>
+                  <th scope="row">
+                    <button
+                      type="button"
+                      className="sc-table-product"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onOpen(product);
+                      }}
+                    >
+                      <ProductImage
+                        product={product}
+                        brand={insurer?.name ?? product.insurer}
+                        variant="thumbnail"
+                        fallback={<ScInsurerLogo insurer={insurer} />}
+                      />
+                      <span className="sc-table-name">
+                        <span>
+                          <span className="hi-sr-only">{insurer?.name} </span>
+                          {product.name}
+                          {insurer?.partner && index.partnerTags && <ScPartnerTag />}
+                        </span>
+                        <small>{categoryLabel(index, product.category)}</small>
                       </span>
-                      <small>{categoryLabel(index, product.category)}</small>
-                    </span>
-                  </button>
-                </th>
-                <td className="is-number">
-                  <PriceTag price={prices.get(product.key) ?? { kind: "none" }} compact />
-                </td>
-                {columns.map((tag) => {
-                  const benefit = product.benefits.find((item) => item.tags.includes(tag));
-                  return (
-                    <td key={tag} className={benefit ? undefined : "sc-table-none"}>
-                      {benefit ? unbroken(coverageShort(benefit)) : copy.dash}
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                    </button>
+                  </th>
+                  <td className="is-number">
+                    <PriceTag price={prices.get(product.key) ?? { kind: "none" }} compact />
+                  </td>
+                  {columns.map((tag) => {
+                    const benefit = tableBenefit(product, tag);
+                    return (
+                      <td key={tag} className={benefit ? undefined : "sc-table-none"}>
+                        {benefit ? unbroken(coverageShort(benefit)) : copy.dash}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

@@ -1364,6 +1364,15 @@ body:has(.sc-page) [data-slot="select-content"] {
 }
 
 /* Table: white rounded surface; header and first columns stay in view. */
+.sc-table-sort-help {
+  margin: 18px 0 8px;
+  color: var(--sc-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sc-table-sort-help + .sc-table-frame {
+  margin-top: 0;
+}
 .sc-table-frame {
   margin-top: 22px;
   max-height: calc(100svh - var(--sc-sticky-top) - 40px);
@@ -1500,11 +1509,22 @@ body:has(.sc-page) [data-slot="select-content"] {
   background: none;
   color: inherit;
   font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sc-sort:hover {
+  color: var(--sc-ink);
+}
+.sc-sort:focus-visible {
+  outline: 2px solid var(--sc-navy);
+  outline-offset: 4px;
+  border-radius: 3px;
 }
 .sc-sort.is-active {
   color: var(--sc-ink);
 }
 .sc-sort-mark {
+  flex: 0 0 auto;
   display: inline-flex;
   transform: rotate(-90deg);
   opacity: 0.35;
