@@ -6,6 +6,10 @@ Aucune entrée active. Les décisions durables vivent dans leur documentation pr
 
 ## Candidats
 
+Décision du 24 novembre 2026 : adresse de contact et réception LSA 45 confirmée sans accent.
+Promue dans le [module propriétaire](apps/api/src/modules/public-lsa45/README.md) ;
+[plan et preuve utilisateur](roadmap/plans/contact-lsa45-2026-11-24.plan.md). Revue à la mise en production.
+
 Décisions du 4 novembre 2026, page produit Hyperion ([plan](roadmap/plans/hyperion-product-page.plan.md), [README www](apps/www/README.md#page-produit-hyperion-4-novembre-2026)).
 - **Instruction utilisateur** : page produit « à la Décathlon » pour Hyperion, la stratégie 3e pilier de CoverView portée par Liechtenstein Life ; illustration dans le concept des coffrets maladie avec éléments de finance ; logo Hyperion à demander, jamais inventé ; avantages (gestion vivante, revue semestrielle, veille active, patrimoine à long terme, battre le marché et les autres solutions) ; performances des dix dernières années, simulateur et Monte Carlo comme horizon3.finance, rendement annuel moyen ; avis Google du dépôt bmpartners et captures déjà sur le site ; FAQ ; CTA de commande ; mention « Top 1 % des 3e piliers sur plus de 140’000 contrats analysés par Liechtenstein Life, 4e année consécutive ».
 - **Défauts PROG-23** : route `/hyperion-3e-pilier` ; série et conventions de frais du comparateur horizon3 (commit b96fad6), taux annualisé après frais modélisés ; coffret en SVG avec emplacement du logo ; commande sur la route publique `h3/contact` élargie à `source: "coverview"` et à l’origine `AUTH_WWW_ORIGIN`, gabarit d’avis `horizon3-request-v3` paramétré par le site d’origine ; avis Google verbatim sans date relative, sélection prévoyance/3e pilier/investissement/assurance-vie, mention de l’ancienne raison sociale ; pas de JSON-LD `Product`/`Review` (oracle check-www) ; CTA en dégradé CSS plutôt que shader (budget JavaScript) ; logo fourni le jour même en PNG, conservé tel quel et vectorisé depuis ses pixels (recouvrement 95 %), inliné et coloré par la CSS. Revue : à la prochaine revue mémoire.

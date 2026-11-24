@@ -3,6 +3,7 @@ import type { Environment } from "../../platform/config.js";
 import { createDatabase } from "../../platform/db/database.js";
 import { createS3Storage } from "../../platform/file-storage.js";
 import { documentConfig } from "./document.config.js";
+export { documentConfig as documentStorageConfig } from "./document.config.js";
 import { createDocumentRepository } from "./document.repository.js";
 import { createDocumentService } from "./document.service.js";
 import { registerDocumentRoutes } from "./document.routes.js";

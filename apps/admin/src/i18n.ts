@@ -17,6 +17,7 @@ import dataRequests from "./locales/fr/data-requests.json";
 void i18next.use(initReactI18next).init({
   resources: {
     fr: {
+      lsa45,
       partner,
       profiles,
       healthRecommendation,
@@ -38,3 +39,4 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   initAsync: false,
 });
+import lsa45 from "@coverview/ui/lsa45-fr";

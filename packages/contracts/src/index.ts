@@ -2,6 +2,7 @@ import { healthRecommendationErrorCodes } from "./health-recommendation-errors.j
 import { z } from "zod";
 import { insuranceRequestErrorCodes } from "./insurance-request-errors.js";
 import { pensionSearchErrorCodes } from "./pension-searches.js";
+import { lsa45ErrorCodes } from "./public-lsa45.js";
 export * from "./authorization-notice.js";
 import { documentErrorCodes } from "./documents.js";
 import { managedProfileErrorCodes } from "./managed-profiles.js";
@@ -50,6 +51,7 @@ export const identityErrorCodeSchema = z.enum([
   "PROFILE_INVALID_BIRTH_DATE",
 ]);
 export const apiErrorCodeSchema = z.union([
+  z.enum(lsa45ErrorCodes),
   z.enum(healthRecommendationErrorCodes),
   z.enum(insuranceRequestErrorCodes),
   z.enum(pensionSearchErrorCodes),

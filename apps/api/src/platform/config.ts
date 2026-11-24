@@ -92,6 +92,12 @@ export const environmentSchema = z
     ]),
     H3_NOTIFY_EMAIL: z.email().default("sebastien@coverview.ch"),
     H3_OWNER_EMAIL: z.email().default("sebastien@coverview.ch"),
+    PUBLIC_LSA45_ENABLED: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    LSA45_OWNER_EMAIL: z.email().default("sebastien@coverview.ch"),
+    LSA45_NOTIFY_EMAIL: z.email().default("sebastien@coverview.ch"),
     // Production email (16 October 2026): Resend, from a dedicated sending subdomain (MAIL-05).
     // The key is a secret of the server environment; local runtimes keep Mailpit.
     RESEND_API_KEY: z.string().startsWith("re_").min(10).max(300).optional(),

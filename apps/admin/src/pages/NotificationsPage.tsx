@@ -8,6 +8,7 @@ import { Badge, Button, EmptyState, LoadingState } from "@coverview/ui";
 import { api } from "../api";
 import { AdminBoundary } from "../features/users/AdminBoundary";
 import { AdminFailure } from "../features/users/AdminFailure";
+import { Lsa45Inbox } from "../features/lsa45/Lsa45Inbox";
 
 function Notifications({ identity, blocked }: { identity: IdentityMe; blocked: boolean }) {
   const { t, i18n } = useTranslation("notifications");
@@ -29,6 +30,7 @@ function Notifications({ identity, blocked }: { identity: IdentityMe; blocked: b
         <h1 className="cv-app-heading">{t("title")}</h1>
         <p className="text-muted-foreground">{t("description")}</p>
       </header>
+      <Lsa45Inbox identity={identity} blocked={blocked} />
       {query.isError ? (
         <AdminFailure error={query.error} onRetry={() => void query.refetch()} />
       ) : !query.data ? (

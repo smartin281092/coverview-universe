@@ -31,6 +31,7 @@ import {
 } from "../modules/client-activities/index.js";
 import { registerAuthorizations } from "../modules/authorizations/index.js";
 import { registerPensionSearches, PensionSearchError } from "../modules/pension-searches/index.js";
+import { registerPublicLsa45, Lsa45Error } from "../modules/public-lsa45/index.js";
 import {
   IdentityError,
   registerIdentity,
@@ -118,6 +119,7 @@ export async function buildServer(
       error instanceof RecommendationError ||
       error instanceof InsuranceRequestError ||
       error instanceof PensionSearchError ||
+      error instanceof Lsa45Error ||
       error instanceof IdentityError ||
       error instanceof DocumentError ||
       error instanceof ManagedProfileError ||
@@ -134,6 +136,7 @@ export async function buildServer(
       error instanceof RecommendationError ||
       error instanceof InsuranceRequestError ||
       error instanceof PensionSearchError ||
+      error instanceof Lsa45Error ||
       error instanceof IdentityError ||
       error instanceof DocumentError ||
       error instanceof ManagedProfileError ||
@@ -206,5 +209,6 @@ export async function buildServer(
   registerAuthorizations(app, config, identity);
   const partner = registerPartnerWorkspace(app, config, identity);
   await registerDocuments(app, config, identity, partner);
+  await registerPublicLsa45(app, config, identity);
   return app;
 }

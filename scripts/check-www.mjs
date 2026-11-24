@@ -37,6 +37,8 @@ const limits = { javascriptGzipBytes: 100 * 1024, lcpMs: 2500, cls: 0.1 };
 // measurePage.
 const siteChrome = { islands: ["SiteHeader@load", "consent@idle"], modules: ["Layout"] };
 const pageScripts = new Map([
+  ["/contact", { modules: ["contact-map"], interactiveMain: true }],
+  ["/lsa-45", { islands: ["Lsa45Form@load"], interactiveMain: true }],
   // Accueil interactif : un module local pour les simulateurs et le mouvement. La landing rend
   // l'en-tête dans son contenu, avec le bouton de pause des animations.
   ["/", { modules: ["Landing"], interactiveMain: true }],

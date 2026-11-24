@@ -1,0 +1,17 @@
+{
+  "title": "LSA 45 reçus",
+  "empty": "Aucun LSA 45 reçu pour le moment.",
+  "download": "Télécharger le PDF signé",
+  "latest": "Les plus récents",
+  "older": "Plus anciens",
+  "declared": "Email déclaré par le signataire, non vérifié",
+  "received": "Préparation du PDF",
+  "completed": "Terminé",
+  "failed": "Archivage à reprendre",
+  "mailPending": "Email en attente",
+  "mailSent": "Email envoyé",
+  "mailFailed": "Email à vérifier",
+  "loading": "Chargement des LSA 45…",
+  "error": "Les LSA 45 n’ont pas pu être chargés.",
+  "retry": "Réessayer"
+}

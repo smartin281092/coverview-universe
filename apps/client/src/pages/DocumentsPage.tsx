@@ -40,6 +40,7 @@ import { DocumentUpload } from "../features/documents/DocumentUpload";
 import { DocumentFailure } from "../features/documents/DocumentFailure";
 import { DocumentProcessingIndicator } from "../features/documents/DocumentProcessingIndicator";
 import { AuthorizationNotice } from "../features/documents/AuthorizationNotice";
+import { Lsa45Inbox } from "../features/lsa45/Lsa45Inbox";
 import { DocumentLabels } from "../features/documents/DocumentLabels";
 import { DocumentCover } from "../features/documents/DocumentCover";
 
@@ -170,6 +171,7 @@ function Documents({ identity }: { identity: IdentityMe }) {
           </SheetContent>
         </Sheet>
       </div>
+      <Lsa45Inbox identity={identity} />
       <form
         className="space-y-4"
         onSubmit={(event) => {

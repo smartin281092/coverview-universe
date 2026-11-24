@@ -28,7 +28,7 @@ const schema = z.object({
   // A multi-page contract transcribed page by page, reasoning included, exceeds 6000 tokens.
   OPENAI_DOCUMENT_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(1000).max(32000).default(16000),
 });
-export async function documentConfig(config: Environment) {
+export async function documentConfig(config: Environment, requireStorage = false) {
   const parsed = schema.safeParse(process.env);
   if (!parsed.success)
     throw new Error(
@@ -38,7 +38,7 @@ export async function documentConfig(config: Environment) {
   const local =
     (config.APP_ENV === "local" || config.APP_ENV === "development") &&
     config.NODE_ENV !== "production";
-  const enabled = config.DOCUMENTS_ENABLED && config.AUTH_ENABLED;
+  const enabled = requireStorage || (config.DOCUMENTS_ENABLED && config.AUTH_ENABLED);
   if (
     enabled &&
     !local &&

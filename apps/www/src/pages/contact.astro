@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { contact as copy } from '../content/fr/contact';
+import '../styles/contact-lsa45.css';
+const query = encodeURIComponent(copy.mapQuery);
+---
+<Layout title={copy.title} description={copy.description} markdown="/contact.md">
+  <div class="contact-page" data-editorial-body>
+    <header class="contact-intro"><p class="stage-label">{copy.eyebrow}</p><h1>{copy.heading}</h1><p class="contact-lead">{copy.introduction}</p></header>
+    <div class="contact-grid">
+      <section class="contact-person" aria-label={copy.name}>
+        <div class="contact-avatar" aria-hidden="true" data-editorial-ui>SM</div><h2>{copy.name}</h2><p>{copy.role}</p>
+        <div class="contact-method"><span>{copy.phoneLabel}</span><a href={copy.phoneHref}>{copy.phone}</a></div>
+        <div class="contact-method"><span>{copy.emailLabel}</span><a href={`mailto:${copy.email}`}>{copy.email}</a></div>
+      </section>
+      <section class="contact-location"><p class="stage-label">{copy.addressLabel}</p><address><strong>{copy.company}</strong><br/>{copy.street}<br/>{copy.city}, {copy.country}</address>
+        <div class="contact-map" data-contact-map data-map-title={copy.mapTitle} data-map-url={`https://maps.google.com/maps?q=${query}&output=embed`}>
+          <div class="contact-map-placeholder"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><button type="button" class="lsa-button" data-load-map>{copy.mapLoad}</button><p>{copy.mapPrivacy}</p></div>
+        </div>
+        <a class="contact-itinerary" href={`https://www.google.com/maps/dir/?api=1&destination=${query}`} target="_blank" rel="noopener noreferrer">{copy.itinerary}</a>
+      </section>
+    </div>
+    <section class="contact-document"><div><h2>{copy.documentTitle}</h2><p>{copy.documentText}</p></div><a class="lsa-button" href="/lsa-45">{copy.documentLink}</a></section>
+  </div>
+</Layout>
+<script is:inline type="module" src="/scripts/contact-map.js"></script>

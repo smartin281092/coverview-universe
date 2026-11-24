@@ -1,5 +1,10 @@
 # Platform
 
+L’adaptateur Mailer accepte les pièces jointes en base64 pour la
+[signature publique LSA 45](../modules/public-lsa45/README.md). Le même PDF privé est
+transmis à Mailpit en local et à Resend via l’adaptateur de production ; aucun destinataire
+libre n’est accepté par ce parcours public.
+
 ## Résumé
 
 Socle technique de CoverView Core : configuration, processus HTTP, sondes de santé et données techniques de preview. Le module [identity](../modules/identity/README.md) est propriétaire de l’authentification, des identités personnelles et des permissions associées.

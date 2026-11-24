@@ -1,0 +1,4 @@
+{
+  "subject": "LSA 45 complété · {name}",
+  "body": "Un LSA 45 a été complété sur coverview.ch.\n\nNom : {lastName}\nPrénom : {firstName}\nEmail déclaré : {email}\nLieu : Genève\nDate : {date}\nRéférence : {id}\n\nLe PDF signé est joint à cet email et conservé dans CoverView Wallet et l’administration.\nConsulter les réceptions : {url}\n\nL’adresse email est déclarée par le signataire, sans vérification de sa boîte mail."
+}

@@ -1,5 +1,9 @@
 # Système de présentation CoverView
 
+`SignaturePad` expose désormais des libellés injectés pour Wallet et le parcours public
+LSA 45 ; `Lsa45Receipts` partage la présentation des réceptions entre Admin et Wallet.
+Ces composants ne décident d’aucun droit. [Module propriétaire](../../apps/api/src/modules/public-lsa45/README.md).
+
 ## Résumé
 
 Source commune des tokens et primitives de présentation de Wallet, de l’espace équipe et du site Astro. [ADR-0008](../../adr/0008-shadcn-geist-montech.md) gouverne le preset shadcn ; [ADR-0009](../../adr/0009-lausanne.md) remplace sa police principale par Lausanne, en conservant Montech. La composition ouverte d’[ADR-0007](../../adr/0007-xai-design-reference.md) et le partage statique avec Astro d’[ADR-0006](../../adr/0006-marketing-design-system.md) restent applicables.

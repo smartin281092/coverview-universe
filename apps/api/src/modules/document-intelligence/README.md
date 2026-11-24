@@ -1,5 +1,9 @@
 # Documents privés et extraction
 
+L’export public `documentStorageConfig` réutilise la configuration de stockage chiffré pour
+le [LSA 45 public](../public-lsa45/README.md), indépendamment de l’activation des uploads/OCR.
+Il impose les mêmes clés persistantes et credentials privés ; aucun nouveau bucket public.
+
 S-042a ajoute le dépôt, la conservation et la revue des documents dans Wallet. La décision de fournisseur et les preuves effectives restent dans [le plan](../../../../../roadmap/plans/S-042a.plan.md) et [le ledger](../../../../../roadmap/evidence/S-042a.md). Une compilation réussie ne prouve pas une extraction OpenAI.
 
 État : **en cours**, reprise après la [livraison partielle du 9 septembre 2026](../../../../../roadmap/evidence/S-042a-ship-2026-09-09.md). La [capture et relecture du passeport](../../../../../roadmap/evidence/document-capture.md) complètent la recette ; aucune clôture globale déduite de cette extension.

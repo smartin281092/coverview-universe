@@ -1,5 +1,13 @@
 # Site public CoverView — assurance, prévoyance et retraite
 
+Contact et LSA 45 (24 novembre 2026) : `/contact` affiche les coordonnées confirmées et
+une carte chargée sur clic ; `/lsa-45` utilise un îlot pour les trois questions, le document
+original accessible et la signature. Le pad est partagé avec Wallet. Le miroir Contact
+reste contrôlé contre le texte HTML par `check:www`. Le module externe `contact-map`
+évite l’inlining automatique d’Astro ; `Lsa45Form@load` est déclaré dans l’oracle.
+[Règles et activation](../api/src/modules/public-lsa45/README.md),
+[preuves de livraison](../../roadmap/evidence/contact-lsa45-2026-11-24.md).
+
 ## Résumé
 
 Site marketing en français pour la Suisse, construit autour de la compréhension des contrats, de la prévoyance et de l’objectif retraite. [ADR-0008](../../adr/0008-shadcn-geist-montech.md) gouverne le preset shadcn ; [ADR-0009](../../adr/0009-lausanne.md) définit la typographie Lausanne/Montech ; [ADR-0007](../../adr/0007-xai-design-reference.md) conserve la composition ouverte de la [référence xAI fournie](../../references/xai-style-reference.md). [ADR-0006](../../adr/0006-marketing-design-system.md) conserve la décision de partager les composants de présentation avec les apps. Le contenu public reste statique, lisible sans JavaScript et sans dépendance à l’API pour sa lecture. Les ledgers [S-010](../../roadmap/evidence/S-010.md) et [S-011](../../roadmap/evidence/S-011.md) conservent l’historique et les limites des versions antérieures ; ils ne valent pas validation de cette correction.

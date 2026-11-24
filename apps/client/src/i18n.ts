@@ -24,6 +24,7 @@ import consent from "./locales/fr/consent.json";
 void i18next.use(initReactI18next).init({
   resources: {
     fr: {
+      lsa45,
       leadNotifications,
       consent,
       offers,
@@ -52,3 +53,4 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   initAsync: false,
 });
+import lsa45 from "@coverview/ui/lsa45-fr";

@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
+    "./public-lsa45": "./src/public-lsa45.ts",
     ".": "./src/index.ts",
     "./health-insurance": "./src/health-insurance.ts",
     "./insurance-requests": "./src/insurance-requests.ts",

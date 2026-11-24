@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFile } from "node:fs/promises";
+import { readFile, cp } from "node:fs/promises";
 
 const manifest = JSON.parse(await readFile(new URL("./package.json", import.meta.url), "utf8"));
 await build({
@@ -16,4 +16,7 @@ await build({
   format: "esm",
   sourcemap: true,
   external: Object.keys(manifest.dependencies).filter((name) => !name.startsWith("@coverview/")),
+});
+await cp(new URL("./assets/", import.meta.url), new URL("./dist/assets/", import.meta.url), {
+  recursive: true,
 });

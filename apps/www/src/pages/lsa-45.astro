@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { lsa45 as copy } from '../content/fr/lsa45';
+import { Lsa45Form } from '../components/lsa45/Lsa45Form';
+import '../styles/contact-lsa45.css';
+---
+<Layout title={copy.title} description={copy.description}>
+  <div class="lsa-page">
+    <Lsa45Form client:load apiUrl={import.meta.env.PUBLIC_API_URL ?? (import.meta.env.DEV ? 'http://127.0.0.1:4100' : Astro.site?.origin ?? Astro.url.origin)} />
+    <noscript><p>{copy.noscript} <a href="/contact">{copy.contact}</a></p></noscript>
+  </div>
+</Layout>

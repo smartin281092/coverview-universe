@@ -11,6 +11,7 @@ export type MailMessage = {
   tag: string;
   // Stable per logical message, so a resend can be recognized.
   reference: string;
+  attachments?: { filename: string; contentType: string; content: string }[];
 };
 export type Mailer = { send(message: MailMessage): Promise<void> };
 
@@ -31,6 +32,15 @@ export function createMailpitMailer(baseUrl: string, timeoutMs: number): Mailer 
           HTML: message.html,
           Tags: [message.tag],
           Headers: { "X-CoverView-Reference": message.reference },
+          ...(message.attachments
+            ? {
+                Attachments: message.attachments.map((file) => ({
+                  Filename: file.filename,
+                  ContentType: file.contentType,
+                  Content: file.content,
+                })),
+              }
+            : {}),
         }),
         redirect: "error",
         signal: AbortSignal.timeout(timeoutMs),
@@ -61,6 +71,15 @@ export function createResendMailer(
         html: message.html,
         headers: { "X-CoverView-Reference": message.reference },
         tags: [{ name: "template", value: message.tag }],
+        ...(message.attachments
+          ? {
+              attachments: message.attachments.map((file) => ({
+                filename: file.filename,
+                content_type: file.contentType,
+                content: file.content,
+              })),
+            }
+          : {}),
       });
       const response = await fetch(endpoint, {
         method: "POST",
