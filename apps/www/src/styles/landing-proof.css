@@ -299,13 +299,24 @@
   margin-top: 12px;
 }
 .lp .independence-note {
-  padding-left: 16px;
-  border-left: 2px solid #7771d8;
+  position: relative;
+  padding: 16px 20px 16px 24px;
   margin-block: 24px;
-  color: #656071;
-  font-size: 13px;
-  line-height: 1.7;
-  max-width: 410px;
+  border-radius: 12px;
+  background: #edf1f6;
+  color: #4c5b70;
+  font-size: 14px;
+  line-height: 1.75;
+  max-width: 480px;
+}
+.lp .independence-note::before {
+  content: "";
+  position: absolute;
+  inset-block: 16px;
+  left: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: #7c8ea6;
 }
 @keyframes proof-float {
   0%,
@@ -422,9 +433,6 @@
 }
 .lp .performance-card-copy {
   min-height: 220px;
-}
-.lp .independence-note {
-  font-size: 14px;
 }
 @media (max-width: 680px) {
   .lp .retirement-scene {

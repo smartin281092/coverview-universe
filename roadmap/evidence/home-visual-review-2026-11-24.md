@@ -19,3 +19,9 @@ Aperçu : http://127.0.0.1:4153/. Scripts de recette locale et captures before/a
 Changement limité à www et documentation ; aucun contrat/API, droit, événement, job, room, donnée stockée, migration, variable d’environnement ou nouvelle dépendance. Aucun test unitaire ajouté pour ces retouches CSS ; contrôle par le navigateur réel. Aucune mise en ligne, aucun push. Les gates globaux préexistants du [ledger Contact/LSA45](contact-lsa45-2026-11-24.md) ne sont pas présentés comme résolus. Pas de nouveau candidat mémoire métier ; backlog lié à cette preuve sans clôturer S-011.
 
 Suite préparée : intégration et mise en ligne avec le reste de la branche sur demande, après résolution des gates existants. Réglages de session courants, aucune autre tâche lancée.
+
+## Retouche de l’encadré demandée sur capture
+
+- **Vérifié V3** : trait violet remplacé par un bleu ardoise `#7c8ea6`, avec extrémités arrondies et retrait vertical. Fond bleu-gris discret, angles de 12 px, espaces intérieurs de 16/20/24 px et largeur alignée sur celle du paragraphe voisin. Texte à 14 px, interligne 1,75, contenu identique. Une seule occurrence de ce traitement à trait vertical dans les styles de l’accueil ; pas de changement des autres notes.
+- **Vérifié V3** : Chrome aux largeurs 320, 390, 820 et 1440 px, aucun débordement de page ou d’encadré. Contraste calculé du texte sur son fond opaque : 6,09:1. Captures de l’encadré et de la section sur ordinateur/mobile relues ; `.preview/verify-callout.mjs`, `home-review/callout-*.png` et `callout-verification.json` dans le checkout principal.
+- **Vérifié V0/V1** : Prettier CSS et build Astro passent (48 pages). Journal `.preview/callout-build.log` dans le worktree. Retouche limitée à la présentation, aucune dépendance, aucun nouveau test unitaire ; aperçu local, sans déploiement.
