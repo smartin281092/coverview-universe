@@ -26,9 +26,8 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: ".preview/contact-mobile.png", fullPage: true });
   await page.getByRole("link", { name: "Compléter le LSA 45" }).click();
-  await page.getByLabel("Quel est votre nom ?").fill("Test de réception");
-  await page.getByRole("button", { name: "Continuer", exact: true }).click();
-  await page.getByLabel("Et votre prénom ?").fill("Élodie");
+  await page.getByRole("button", { name: "Commencer", exact: true }).click();
+  await page.getByLabel("Quels sont vos nom et prénom ?").fill("De la Fontaine Élodie Marie");
   await page.screenshot({ path: ".preview/lsa-question-mobile.png", fullPage: true });
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await page.getByLabel("Quelle est votre adresse email ?").fill("signature-test@coverview.test");
@@ -99,6 +98,7 @@ try {
   }
   if (
     !mail ||
+    !mail.Text.includes("Nom et prénom : De la Fontaine Élodie Marie") ||
     mail.To[0]?.Address !== "reception-lsa45@coverview.test" ||
     mail.Attachments.length !== 1
   )

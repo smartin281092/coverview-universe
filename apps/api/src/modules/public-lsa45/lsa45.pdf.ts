@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { PDFDocument, rgb, LineCapStyle } from "@cantoo/pdf-lib";
 import * as fontkit from "fontkit";
-import { lsa45Template, lsa45SubmitSchema } from "@coverview/contracts/public-lsa45";
+import { lsa45Template, lsa45SubmitSchema, lsa45FullName } from "@coverview/contracts/public-lsa45";
 import { fingerprint, type Lsa45Row } from "./lsa45.repository.js";
 
 async function asset(name: string) {
@@ -25,13 +25,19 @@ export async function createSignedLsa45(
   // Embed the complete TrueType font: the upstream WOFF2 subsetter drops outlines.
   const font = await pdf.embedFont(await asset("lsa45-font.ttf"));
   const page = pdf.getPage(1);
-  const fullName = `${payload.lastName} ${payload.firstName}`;
+  const fullName = lsa45FullName(payload);
   // Original second page, bottom-left PDF coordinates: client line x96..292/y159;
   // signature line x303..468/y159. Keep the supplied legal text and footer untouched.
+  const spaces = [...fullName.matchAll(/ /g)].map((match) => match.index);
+  const midpoint = spaces.sort(
+    (a, b) => Math.abs(a - fullName.length / 2) - Math.abs(b - fullName.length / 2),
+  )[0];
   const names =
-    font.widthOfTextAtSize(fullName, 10) <= 190
+    font.widthOfTextAtSize(fullName, 10) <= 190 || midpoint === undefined
       ? [fullName]
-      : [payload.lastName, payload.firstName];
+      : payload.fullName === undefined
+        ? [payload.lastName!, payload.firstName!]
+        : [fullName.slice(0, midpoint), fullName.slice(midpoint + 1)];
   names.forEach((name, index) =>
     page.drawText(name, {
       x: 96,
@@ -78,6 +84,7 @@ export async function createSignedLsa45(
   });
   const receipt = {
     id: row.id,
+    ...(payload.fullName === undefined ? {} : { fullName }),
     firstName: payload.firstName,
     lastName: payload.lastName,
     email: payload.email,

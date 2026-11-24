@@ -10,7 +10,11 @@ import { lsa45SubmitSchema, lsa45Template } from "@coverview/contracts/public-ls
 import { createDatabase } from "./db/database.js";
 import { parseEnvironment } from "./config.js";
 import { buildServer } from "./server.js";
-import { createLsa45Repository, fingerprint } from "../modules/public-lsa45/lsa45.repository.js";
+import {
+  createLsa45Repository,
+  fingerprint,
+  type Lsa45Row,
+} from "../modules/public-lsa45/lsa45.repository.js";
 import { createSignedLsa45 } from "../modules/public-lsa45/lsa45.pdf.js";
 import { processLsa45Receipts } from "../modules/public-lsa45/lsa45.jobs.js";
 import { createIdentityRepository } from "../modules/identity/identity.repository.js";
@@ -194,6 +198,37 @@ it("protects the public boundary and denies private archive reads without an aut
   } finally {
     await app.close();
   }
+});
+
+it("preserves a combined identity without guessing name boundaries and keeps legacy receipts readable", async () => {
+  const rest = { ...input };
+  delete rest.firstName;
+  delete rest.lastName;
+  const fullName = "De la Fontaine Élodie Marie";
+  const combined = lsa45SubmitSchema.parse({ ...rest, fullName });
+  for (const identity of [
+    {},
+    { fullName: "" },
+    { fullName: "A".repeat(162) },
+    { fullName, firstName: "Élodie" },
+  ])
+    expect(lsa45SubmitSchema.safeParse({ ...rest, ...identity }).success).toBe(false);
+  expect(lsa45SubmitSchema.safeParse(input).success).toBe(true);
+  const browser = fingerprint(randomUUID());
+  const result = await repository.submit(browser, randomUUID(), combined, owner);
+  const row = (
+    await database.pool.query<Lsa45Row>("select * from public_lsa45_receipts where id=$1", [
+      result.id,
+    ])
+  ).rows[0]!;
+  expect(row.payload).toMatchObject({ fullName, email: input.email });
+  expect(row.payload).not.toHaveProperty("firstName");
+  expect(row.payload).not.toHaveProperty("lastName");
+  const list = await repository.list(owner.ownerEmail, owner.ownerEmail);
+  expect(list.items.find((item) => item.id === result.id)).toMatchObject({ fullName });
+  expect(list.items.some((item) => item.firstName === input.firstName)).toBe(true);
+  const pdf = await createSignedLsa45(row);
+  await writeFile(new URL("../../../../.preview/lsa45-full-name.pdf", import.meta.url), pdf);
 });
 
 it("rejects missing consent, invisible signatures, changed templates and oversized inputs", () => {

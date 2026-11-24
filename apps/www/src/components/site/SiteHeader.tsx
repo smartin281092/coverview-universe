@@ -251,7 +251,7 @@ export function SiteHeader({
               <a href={loginUrl} className="cv-site-sign-in">
                 {navigation.signIn}
               </a>
-              <a href={accountUrl} className="cv-site-account">
+              <a href={accountUrl} className="cv-site-account cv-pill-button">
                 {navigation.createAccount}
               </a>
             </>
@@ -288,7 +288,7 @@ export function SiteHeader({
             <a href={loginUrl} className="cv-site-sign-in">
               {navigation.signIn}
             </a>
-            <a href={accountUrl} className="cv-site-account">
+            <a href={accountUrl} className="cv-site-account cv-pill-button">
               {navigation.createAccount}
             </a>
           </div>

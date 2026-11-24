@@ -50,6 +50,55 @@
 [hidden] {
   display: none !important;
 }
+.cv-pill-button,
+.lsa-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 13px 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #182945;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.cv-pill-button:hover,
+.lsa-button:hover {
+  background: #2c466d;
+}
+.cv-pill-button:active,
+.lsa-button:active {
+  transform: scale(0.98);
+}
+.cv-pill-button:disabled,
+.lsa-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.cv-pill-button.is-light {
+  background: #fff;
+  color: #182945;
+}
+.cv-pill-button.is-light:hover {
+  background: #edf1f7;
+}
+.cv-pill-button svg {
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-pill-button,
+  .lsa-button {
+    transition: none;
+  }
+}
 .cv-heading__title {
   white-space: pre-line;
 }
@@ -1440,22 +1489,10 @@
   white-space: nowrap;
 }
 .cv-site-account {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 9px 15px;
-  border-radius: 10px;
-  color: #ffffff;
-  background:
-    radial-gradient(ellipse at 82% 10%, #3567b2, transparent 55%),
-    radial-gradient(ellipse at 77% 110%, #5955a3, transparent 53%), #111e38;
-  box-shadow: 0 2px 5px #111e3814;
+  min-height: 44px;
+  padding: 10px 18px;
   font-size: 12px;
-  text-decoration: none;
   white-space: nowrap;
-}
-.cv-site-account:hover {
-  filter: brightness(1.12);
 }
 .cv-site-menu-button {
   display: none;

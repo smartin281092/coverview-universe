@@ -315,16 +315,6 @@
   align-items: center;
   gap: 14px 26px;
 }
-.lp-hero .hero-cta {
-  background: #fff;
-  color: #111e38;
-  box-shadow:
-    0 1px 0 #ffffff66 inset,
-    0 10px 30px #06102a3d;
-}
-.lp-hero .hero-cta:hover {
-  background: #eef2ff;
-}
 .hero-alternative {
   display: flex;
   align-items: center;
@@ -3163,17 +3153,6 @@ html:has(.lp[data-motion="paused"]) {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-.hero-hyperion,
-.hero-hyperion:hover {
-  color: #fff;
-  background:
-    radial-gradient(ellipse at 82% 10%, #3567b2, transparent 55%),
-    radial-gradient(ellipse at 77% 110%, #5955a3, transparent 53%), #111e38;
-  text-shadow: 0 1px 2px #07112160;
-}
-.hero-hyperion:hover {
-  filter: brightness(1.12);
 }
 
 /* Hero sombre (4 novembre 2026) : hauteur et espacements sur petits écrans. */

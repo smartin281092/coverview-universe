@@ -33,7 +33,7 @@ const auditWithoutContract = `${auditHref}?contrat=non`;
         <p class="lp-eyebrow hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>{c.hero.eyebrow}</p>
         <h1 id="hero-title"><TitleText text={c.hero.title.join("\n")}/></h1>
         <p class="hero-description">{c.hero.description}</p>
-        <div class="hero-actions"><div class="hero-actions-row"><a class="lp-button hero-cta" href={auditHref}>{c.cta}<Arrow /></a><a class="lp-button hero-hyperion" href="/hyperion-3e-pilier">{hyperionCopy.homeCta}<Arrow /></a></div><a class="hero-alternative" href={auditWithoutContract}>{c.alternative}<span aria-hidden="true">↗</span></a></div>
+        <div class="hero-actions"><div class="hero-actions-row"><a class="cv-pill-button is-light hero-cta" href={auditHref}>{c.cta}<Arrow /></a><a class="cv-pill-button hero-hyperion" href="/hyperion-3e-pilier">{hyperionCopy.homeCta}<Arrow /></a></div><a class="hero-alternative" href={auditWithoutContract}>{c.alternative}<span aria-hidden="true">↗</span></a></div>
         <ul class="hero-assurances">{c.hero.assurances.map(text=><li><span aria-hidden="true">✓</span>{text}</li>)}</ul>
       </div>
     </div>

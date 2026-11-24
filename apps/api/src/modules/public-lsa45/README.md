@@ -17,11 +17,17 @@ constitue la notification durable, actualisée toutes les 15 secondes.
 
 ## Règles métier et invariants
 
-Nom, prénom, email déclaré, consentement, tracé borné, version et empreinte de l’original
+Nom complet, email déclaré, consentement, tracé borné, version et empreinte de l’original
 sont validés par le contrat partagé. La date vient de PostgreSQL, affichée en Europe/Zurich,
 et le lieu vaut toujours Genève. Ni géolocalisation ni IP dans la preuve. Le nom et la
 signature sont placés dans leurs zones originales ; date/référence dessous. Le reçu JSON
 embarqué conserve aussi les métadonnées exactes.
+
+Le champ unique `fullName` conserve la saisie sans deviner la frontière nom/prénom. Le
+contrat accepte également les anciens champs `firstName`/`lastName` ensemble, exclusivement.
+Les listes exposent `fullName` ; les anciens champs restent présents (vides si non récoltés).
+Les commandes historiques conservent leur template email v1 ; les noms complets utilisent
+le template v2, afin de préserver les reprises idempotentes. Aucun changement SQL.
 
 Une clé de commande par navigateur et une empreinte de contenu empêchent le double
 envoi ; un rejeu altéré est refusé. Seule cette clé opaque est gardée en sessionStorage

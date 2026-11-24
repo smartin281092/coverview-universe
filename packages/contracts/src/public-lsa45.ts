@@ -9,20 +9,29 @@ export const lsa45NameSchema = z
   .string()
   .trim()
   .min(1)
-  .max(80)
+  .max(161)
   .regex(/^[\p{L}\p{M}\p{N} .’'()-]+$/u);
 export const lsa45IdentitySchema = z
   .object({
-    lastName: lsa45NameSchema,
-    firstName: lsa45NameSchema,
+    fullName: lsa45NameSchema.optional(),
+    // Expand-contract: keep accepting the original separate-name submissions.
+    lastName: lsa45NameSchema.max(80).optional(),
+    firstName: lsa45NameSchema.max(80).optional(),
     email: z
       .email()
       .max(254)
       .transform((value) => value.toLowerCase()),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) =>
+      value.fullName !== undefined
+        ? value.firstName === undefined && value.lastName === undefined
+        : value.firstName !== undefined && value.lastName !== undefined,
+    { message: "Provide a full name or both separate names", path: ["fullName"] },
+  );
 export const lsa45SubmitSchema = lsa45IdentitySchema
-  .extend({
+  .safeExtend({
     version: z.literal(lsa45Template.version),
     sourceHash: z.literal(lsa45Template.sha256),
     accepted: z.literal(true),
@@ -41,6 +50,7 @@ export const lsa45BrowserSchema = z.object({
   available: z.boolean(),
 });
 export const lsa45ReceiptSchema = lsa45StatusSchema.extend({
+  fullName: z.string().optional(),
   firstName: z.string(),
   lastName: z.string(),
   email: z.email(),
@@ -64,3 +74,6 @@ export const lsa45ErrorCodes = [
 export type Lsa45Submit = z.infer<typeof lsa45SubmitSchema>;
 export type Lsa45Status = z.infer<typeof lsa45StatusSchema>;
 export type Lsa45Receipt = z.infer<typeof lsa45ReceiptSchema>;
+export function lsa45FullName(identity: Pick<Lsa45Submit, "fullName" | "firstName" | "lastName">) {
+  return identity.fullName ?? `${identity.lastName ?? ""} ${identity.firstName ?? ""}`.trim();
+}

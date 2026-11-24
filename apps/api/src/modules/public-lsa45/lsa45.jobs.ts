@@ -7,7 +7,9 @@ import type { FileStorage } from "../../platform/file-storage.js";
 import type { Mailer } from "../../platform/mailer.js";
 import { fingerprint, type Lsa45Row } from "./lsa45.repository.js";
 import { createSignedLsa45 } from "./lsa45.pdf.js";
+import { lsa45FullName } from "@coverview/contracts/public-lsa45";
 import copy from "./lsa45.fr.json" with { type: "json" };
+import fullNameCopy from "./lsa45-full-name.fr.json" with { type: "json" };
 
 export async function processLsa45Receipts(
   pool: Pool,
@@ -58,9 +60,10 @@ export async function processLsa45Receipts(
       throw new Error("LSA45_MAIL_REVIEW_REQUIRED");
     const values: Record<string, string> = {
       id: row.id,
-      name: `${row.payload.firstName} ${row.payload.lastName}`,
-      firstName: row.payload.firstName,
-      lastName: row.payload.lastName,
+      name: row.payload.fullName ?? `${row.payload.firstName} ${row.payload.lastName}`,
+      fullName: lsa45FullName(row.payload),
+      firstName: row.payload.firstName ?? "",
+      lastName: row.payload.lastName ?? "",
       email: row.payload.email,
       date: new Intl.DateTimeFormat("fr-CH", {
         dateStyle: "long",
@@ -71,14 +74,16 @@ export async function processLsa45Receipts(
     };
     const fill = (template: string) =>
       template.replace(/\{(\w+)\}/gu, (_, key: string) => values[key] ?? "");
-    const text = fill(copy.body);
+    // Existing commands retain their original email body and idempotency tag.
+    const template = row.payload.fullName === undefined ? copy : fullNameCopy;
+    const text = fill(template.body);
     const html = `<div style="font:16px/1.6 sans-serif;white-space:pre-line">${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</div>`;
     await mailer.send({
       to: row.notify_email,
-      subject: fill(copy.subject),
+      subject: fill(template.subject),
       text,
       html,
-      tag: "lsa45-received-v1",
+      tag: row.payload.fullName === undefined ? "lsa45-received-v1" : "lsa45-received-v2",
       reference: row.id,
       attachments: [
         {

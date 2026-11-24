@@ -133,12 +133,13 @@ export function createLsa45Repository(pool: Pool) {
       const rows = (
         await pool.query<
           Pick<Lsa45Row, "id" | "signed_at" | "state" | "email_state" | "pdf_hash"> & {
-            first_name: string;
-            last_name: string;
+            full_name: string | null;
+            first_name: string | null;
+            last_name: string | null;
             email: string;
           }
         >(
-          `select id,payload->>'firstName' as first_name,payload->>'lastName' as last_name,payload->>'email' as email,
+          `select id,payload->>'fullName' as full_name,payload->>'firstName' as first_name,payload->>'lastName' as last_name,payload->>'email' as email,
         signed_at,state,email_state,pdf_hash from public_lsa45_receipts where owner_email=$1
         ${cursor ? "and (signed_at,id)<($2::timestamptz,$3)" : ""} order by signed_at desc,id desc limit 21`,
           cursor ? [email.toLowerCase(), cursor.at, cursor.id] : [email.toLowerCase()],
@@ -150,8 +151,9 @@ export function createLsa45Repository(pool: Pool) {
         canManage: true,
         items: page.map((row) => ({
           ...status(row),
-          firstName: row.first_name,
-          lastName: row.last_name,
+          fullName: row.full_name ?? `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim(),
+          firstName: row.first_name ?? "",
+          lastName: row.last_name ?? "",
           email: row.email,
           place: "Genève",
           emailState: row.email_state,

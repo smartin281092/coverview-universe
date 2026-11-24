@@ -141,32 +141,6 @@
   color: #122039;
   white-space: nowrap;
 }
-.lsa-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 13px 24px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: #182945;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 500;
-  transition:
-    background 0.15s,
-    transform 0.15s;
-}
-.lsa-button:hover {
-  background: #2c466d;
-}
-.lsa-button:active {
-  transform: scale(0.98);
-}
-.lsa-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
 .lsa-button.secondary {
   background: transparent;
   color: var(--foreground);
@@ -213,10 +187,11 @@
   margin: auto;
   min-height: calc(100svh - 230px);
 }
-.lsa-question-shell header > p:last-child {
-  color: var(--muted-foreground);
-  font-size: 18px;
-  max-width: 570px;
+.lsa-welcome .lsa-button {
+  margin-top: 18px;
+}
+.lsa-welcome .lsa-error {
+  margin-top: 20px;
 }
 .lsa-question {
   margin: 65px 0 50px;
@@ -229,11 +204,8 @@
 }
 .lsa-question label {
   display: block;
-  font-size: clamp(27px, 4vw, 38px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
 }
-.lsa-question label + p {
+.lsa-question h1 + p {
   color: var(--muted-foreground);
   font-size: 16px;
   margin: 12px 0 20px;
@@ -430,6 +402,68 @@
   background: #eaf7f0;
   color: #147449;
   border-color: #c5e4d2;
+  animation: lsa-complete 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lsa-processing-dots {
+  position: relative;
+  display: inline-block;
+  width: 3em;
+  height: 3em;
+  flex-shrink: 0;
+  font-size: 16px;
+  animation: lsa-orbit 2s cubic-bezier(0.45, 0.12, 0.55, 0.88) infinite;
+}
+.lsa-processing-dots > span {
+  --dot-angle: 0deg;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(var(--dot-angle)) translateY(-0.85em);
+  animation: lsa-orbit-pulse 2s ease-in-out infinite;
+}
+.lsa-processing-dots > span:nth-child(2) {
+  --dot-angle: 120deg;
+  opacity: 0.75;
+  animation-delay: -0.667s;
+}
+.lsa-processing-dots > span:nth-child(3) {
+  --dot-angle: 240deg;
+  opacity: 0.5;
+  animation-delay: -1.334s;
+}
+.lsa-button .lsa-processing-dots {
+  font-size: 8px;
+}
+@keyframes lsa-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lsa-orbit-pulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--dot-angle)) translateY(-0.85em) scale(0.85);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(var(--dot-angle)) translateY(-0.65em) scale(1.15);
+  }
+}
+@keyframes lsa-complete {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .lsa-result small {
   display: block;
@@ -506,9 +540,6 @@
     font-size: 38px;
     margin: 16px 0 20px;
   }
-  .lsa-question-shell header > p:last-child {
-    font-size: 16px;
-  }
   .lsa-question {
     margin: 44px 0 38px;
   }
@@ -582,7 +613,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lsa-question {
+  .lsa-question,
+  .lsa-result-symbol,
+  .lsa-processing-dots,
+  .lsa-processing-dots > span {
     animation: none;
   }
   .lsa-progress span,

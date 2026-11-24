@@ -4,20 +4,13 @@ export const lsa45 = {
     "Complétez vos coordonnées, consultez le document d’information LSA 45 de CoverView et signez directement depuis votre téléphone, sans compte.",
   eyebrow: "VOTRE DOCUMENT, SIMPLEMENT",
   heading: "Le LSA 45.\nQuelques gestes, et c’est fait.",
-  intro:
-    "Trois informations pour vous identifier, le document à lire, puis votre signature. Sans compte, sans impression.",
+  start: "Commencer",
   steps: [
     {
-      field: "lastName",
-      label: "Quel est votre nom ?",
-      hint: "Votre nom de famille, tel qu’il doit apparaître sur le document.",
-      autocomplete: "family-name",
-    },
-    {
-      field: "firstName",
-      label: "Et votre prénom ?",
-      hint: "Pour compléter votre identité sur le document.",
-      autocomplete: "given-name",
+      field: "fullName",
+      label: "Quels sont vos nom et prénom ?",
+      hint: "Votre nom et votre prénom, tels qu’ils doivent apparaître sur le document.",
+      autocomplete: "name",
     },
     {
       field: "email",
@@ -59,9 +52,9 @@ export const lsa45 = {
     "J’ai pris connaissance du document LSA 45 présenté ci-dessus et je confirme ma signature.",
   send: "Envoyer",
   sending: "Enregistrement…",
-  processing: "Votre signature est reçue.",
-  processingHint:
-    "Nous préparons votre document signé. Vous pouvez patienter ici pour voir la confirmation.",
+  processing: "Votre document prend forme.",
+  processingHint: "Votre signature est reçue. Nous préparons et enregistrons votre document signé…",
+  failedTitle: "Votre signature est conservée.",
   completed: "C’est terminé.",
   completedHint:
     "Votre LSA 45 signé est enregistré et transmis à CoverView. Vous n’avez rien d’autre à faire.",

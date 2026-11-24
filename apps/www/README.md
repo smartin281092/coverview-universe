@@ -1,7 +1,10 @@
 # Site public CoverView — assurance, prévoyance et retraite
 
 Contact et LSA 45 (24 novembre 2026) : `/contact` affiche les coordonnées confirmées et
-une carte chargée sur clic ; `/lsa-45` utilise un îlot pour les trois questions, le document
+une carte chargée sur clic ; `/lsa-45` utilise un îlot : introduction « Commencer », nom complet,
+email, puis document et signature. Le nom complet est conservé sans séparation automatique.
+Le traitement affiche trois points en orbite, avec respect du mouvement réduit. Les boutons
+de ce parcours, du hero d’accueil et du header partagent le style arrondi dans `global.css`. Le document
 original accessible et la signature. Le pad est partagé avec Wallet. Le miroir Contact
 reste contrôlé contre le texte HTML par `check:www`. Le module externe `contact-map`
 évite l’inlining automatique d’Astro ; `Lsa45Form@load` est déclaré dans l’oracle.

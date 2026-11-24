@@ -10,6 +10,7 @@ export function Lsa45Receipts({
 }: {
   items: {
     id: string;
+    fullName?: string | undefined;
     firstName: string;
     lastName: string;
     email: string;
@@ -57,7 +58,9 @@ export function Lsa45Receipts({
           {items.map((item) => (
             <li className="flex flex-wrap items-center justify-between gap-4 p-5" key={item.id}>
               <div className="min-w-0 space-y-1">
-                <p className="font-medium">{`${item.firstName} ${item.lastName}`}</p>
+                <p className="font-medium">
+                  {item.fullName ?? `${item.firstName} ${item.lastName}`}
+                </p>
                 <a
                   className="block break-all text-sm underline underline-offset-4"
                   href={`mailto:${item.email}`}

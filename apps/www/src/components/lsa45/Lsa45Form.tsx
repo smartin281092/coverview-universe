@@ -11,12 +11,22 @@ import {
 import { lsa45 as copy } from "../../content/fr/lsa45";
 import documentText from "../../content/fr/lsa45-document.json";
 
+function ProcessingDots() {
+  return (
+    <span className="lsa-processing-dots" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
 export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
   const api = useMemo(() => createLsa45Client(apiUrl), [apiUrl]);
   const [step, setStep] = useState(0);
   const [ready, setReady] = useState(false);
   const savedKey = useRef<string | null>(null);
-  const [values, setValues] = useState({ lastName: "", firstName: "", email: "" });
+  const [values, setValues] = useState({ fullName: "", email: "" });
   const [drawing, setDrawing] = useState<[number, number][][]>([]);
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,7 +41,7 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoomPage, setZoomPage] = useState(1);
-  const current = copy.steps[step];
+  const current = copy.steps[step - 1];
   useEffect(() => {
     const controller = new AbortController();
     try {
@@ -162,10 +172,22 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
           className={`lsa-result-symbol ${status.state === "completed" ? "is-complete" : ""}`}
           aria-hidden="true"
         >
-          {status.state === "completed" ? "✓" : "…"}
+          {status.state === "completed" ? (
+            "✓"
+          ) : status.state === "received" ? (
+            <ProcessingDots />
+          ) : (
+            "!"
+          )}
         </div>
         <p className="stage-label">{copy.document}</p>
-        <h1>{status.state === "completed" ? copy.completed : copy.processing}</h1>
+        <h1>
+          {status.state === "completed"
+            ? copy.completed
+            : status.state === "failed"
+              ? copy.failedTitle
+              : copy.processing}
+        </h1>
         <p>
           {status.state === "completed"
             ? copy.completedHint
@@ -198,7 +220,7 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
                 } catch {
                   /* Storage disabled. */
                 }
-                setValues({ lastName: "", firstName: "", email: "" });
+                setValues({ fullName: "", email: "" });
                 setStep(0);
                 setPending(false);
                 setStatus(null);
@@ -218,16 +240,33 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
       >
         <span style={{ width: `${(step + 1) * 25}%` }} />
       </div>
-      {current ? (
+      {step === 0 ? (
+        <div className="lsa-question-shell lsa-welcome">
+          <p className="stage-label">{copy.eyebrow}</p>
+          <h1>{copy.heading}</h1>
+          <button
+            className="lsa-button"
+            disabled={!ready}
+            onClick={() => {
+              setError("");
+              setStep(1);
+            }}
+          >
+            {copy.start}
+          </button>
+          {error && (
+            <p className="lsa-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+      ) : current ? (
         <div className="lsa-question-shell">
-          <header>
-            <p className="stage-label">{copy.eyebrow}</p>
-            <h1>{copy.heading}</h1>
-            <p>{copy.intro}</p>
-          </header>
           <form className="lsa-question" onSubmit={next} key={step} noValidate>
             <p className="lsa-step-count">{copy.progress.replace("{current}", String(step + 1))}</p>
-            <label htmlFor={current.field}>{current.label}</label>
+            <h1>
+              <label htmlFor={current.field}>{current.label}</label>
+            </h1>
             <p id="lsa-field-hint">{current.hint}</p>
             <input
               ref={field}
@@ -236,7 +275,7 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
               type={current.field === "email" ? "email" : "text"}
               autoComplete={current.autocomplete}
               inputMode={current.field === "email" ? "email" : "text"}
-              maxLength={current.field === "email" ? 254 : 80}
+              maxLength={current.field === "email" ? 254 : 161}
               required
               disabled={!ready}
               value={values[current.field]}
@@ -293,9 +332,9 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
             <p>{copy.readHint}</p>
             <div className="lsa-identity">
               <span>
-                {values.firstName} {values.lastName} · {values.email}
+                {values.fullName} · {values.email}
               </span>
-              <button disabled={pending} onClick={() => setStep(0)}>
+              <button disabled={pending} onClick={() => setStep(1)}>
                 {copy.edit}
               </button>
             </div>
@@ -378,6 +417,7 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
                 }
                 onClick={() => void send()}
               >
+                {busy && <ProcessingDots />}
                 {busy ? copy.sending : pending ? copy.retry : copy.send}
               </button>
             </div>
