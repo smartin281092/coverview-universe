@@ -21,3 +21,9 @@ Règles : G-13, G-17, G-18, MKT-03/06/07, FRONT-12/14, BRD-02, DEL-01. Gouvernan
 - [x] Build www et check:www, diff sans erreur, commit de cette retouche.
 
 État : livré et vérifié localement ; [preuves](../evidence/home-visual-review-2026-11-24.md). Captures locales dans D:/Projects/coverview-astra/.preview/home-review. Session principale, aucun sous-agent, modèle/effort non observables.
+
+## Fonds en nuances de gris — ajustement demandé
+
+Remplacer les surfaces teintées de l’accueil par une échelle de gris clair et anthracite, y compris les halos, l’encadré et le fond animé du hero. Conserver les accents graphiques, les boutons, le trait de 3 px et les animations. Variables locales à l’accueil ; les composants de preuve partagés gardent leur fond de repli sur les autres pages. CSS uniquement, aucun contenu ni comportement modifié.
+
+Oracles : captures des sections sur ordinateur/mobile, neutralité des fonds rendus, contraste du hero et de l’encadré, absence de débordement et build www. Aucun nouveau test unitaire pour cette retouche de présentation.

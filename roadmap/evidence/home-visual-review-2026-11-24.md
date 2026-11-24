@@ -27,3 +27,10 @@ Suite préparée : intégration et mise en ligne avec le reste de la branche sur
 - **Vérifié V0/V1** : Prettier CSS et build Astro passent (48 pages). Journal `.preview/callout-build.log` dans le worktree. Retouche limitée à la présentation, aucune dépendance, aucun nouveau test unitaire ; aperçu local, sans déploiement.
 
 - **Ajustement vérifié V3** : trait épaissi de 2 à 3 px à la demande de l’utilisateur ; largeur calculée de 3 px confirmée dans Chrome à 390 et 1440 px. Diff sans erreur.
+
+## Fonds neutres — nuances de gris
+
+- **Vérifié V3** : surfaces de l’accueil regroupées en gris clair `#f7f7f7`, gris doux `#f1f1f1`, fond en retrait `#ebebeb` et anthracite `#232323`. Halos, voile animé du hero et fond de secours CSS neutralisés. Boutons, couleurs des données, carte Wallet et trait ardoise de 3 px conservés. Les styles de preuve partagés utilisent des valeurs de repli pour les autres pages.
+- **Vérifié V3** : couleurs de fond et dégradés calculés neutres dans Chrome à 390/1440 px ; captures de sections produites sur ordinateur/mobile, vues hero à 320/390/820/1440 px, aucun débordement. Relecture visuelle des surfaces principales. Pause/reprise des animations fonctionnelles, aucun changement de comportement.
+- **Correction de contraste vérifiée V3** : la première mesure a trouvé 3,91:1 dans une zone claire du petit intitulé sur mobile. Voile gris renforcé ; après correction, minimum observé de 5,79:1 sur les rectangles des textes du hero, trois images de l’animation à 390 et 1440 px. Encadré : 6,12:1. Échantillonnage local conservateur, aucune certification globale. Scripts `.preview/verify-gray-backgrounds.mjs` et `.preview/measure-gray-contrast.py` ; captures/mesures `home-review/gray-*` dans le checkout principal.
+- **Vérifié V0/V1** : formatage des styles et plan, build Astro (48 pages), diff sans erreur. Journal `.preview/gray-backgrounds-build.log` du worktree. CSS et documentation uniquement, aucune dépendance, aucun test unitaire ajouté, aucune donnée modifiée ni mise en ligne.

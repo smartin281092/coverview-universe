@@ -1,6 +1,6 @@
 .lp .performance-section {
-  background: #f8faf9;
-  border-block: 1px solid #e9eeeb;
+  background: var(--lp-surface-soft, #f8faf9);
+  border-block: 1px solid var(--lp-border, #e9eeeb);
 }
 .lp .performance-section .lp-section-head {
   align-items: start;
@@ -17,7 +17,7 @@
   gap: 18px;
 }
 .lp .performance-card {
-  border: 1px solid #e0e8e2;
+  border: 1px solid var(--lp-border, #e0e8e2);
   border-radius: 15px;
   overflow: hidden;
   background: #fff;
@@ -153,8 +153,8 @@
   padding-block: 8px;
 }
 .lp .performance-reading {
-  background: #f3f6f4;
-  border: 1px solid #e6ece8;
+  background: var(--lp-surface-muted, #f3f6f4);
+  border: 1px solid var(--lp-border, #e6ece8);
   border-radius: 12px;
   padding: 22px;
   margin: 22px 0;
@@ -303,7 +303,7 @@
   padding: 16px 20px 16px 24px;
   margin-block: 24px;
   border-radius: 12px;
-  background: #edf1f6;
+  background: var(--lp-surface-muted, #edf1f6);
   color: #4c5b70;
   font-size: 14px;
   line-height: 1.75;
