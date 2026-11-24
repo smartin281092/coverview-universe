@@ -15,6 +15,10 @@ Revue visuelle du 24 novembre : contraste du hero renforcé, actions alignées, 
 supprimée sur tablette, marges de section régulières et textes de soutien agrandis. Les
 boutons principaux de l’accueil partagent le style arrondi du LSA 45 ; le rapport retraite
 reste droit pour faciliter la lecture. [Plan et preuves](../../roadmap/plans/home-visual-review-2026-11-24.plan.md).
+Direction artistique claire d’après la capture utilisateur : `landing-light.css`, isolée par
+`data-landing`, règle les cartes, les contours, les accents BMPartners et les flous locaux.
+Le grand bandeau reste bleu et la barre de navigation garde ses couleurs. Les documents
+financiers sources restent nets et intacts. [Décisions et vérifications](../../roadmap/plans/home-light-art-direction-2026-11-24.plan.md).
 
 ## Résumé
 

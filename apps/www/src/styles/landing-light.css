@@ -1,0 +1,410 @@
+/* Référence utilisateur : cartes précises, contrastes doux, surfaces claires.
+   Le bandeau bleu et la navigation conservent leur direction propre. */
+.lp[data-landing] {
+  --lp-card-radius: 6px;
+  --lp-card-border: #e1e2e5;
+  --lp-card-surface: #f8f8f9;
+  --lp-card-ink: #303239;
+  --lp-card-muted: #6d7079;
+  --lp-surface-soft: #fafafa;
+  --lp-surface-muted: #f5f5f6;
+  --lp-surface-inset: #f0f0f2;
+  --lp-brand-gradient: linear-gradient(125deg, #0f172a 0%, #172554 42%, #312e81 72%, #1e1b4b 100%);
+}
+.lp[data-landing] > section:not(.lp-hero) {
+  color: var(--lp-card-ink);
+}
+.lp[data-landing] :is(.lp-description, .discovery-list p, .method-list p) {
+  color: var(--lp-card-muted);
+}
+.lp[data-landing] h2 > .lp-heading-muted {
+  color: #777980;
+}
+.lp[data-landing] :is(.strategy-grid, .inflation-copy, .closing-section) h2 {
+  font-size: clamp(34px, 4.1vw, 56px);
+}
+.lp[data-landing]
+  :is(
+    .lp-section-head,
+    .discovery-grid,
+    .method-grid,
+    .strategy-grid,
+    .wallet-grid,
+    .inflation-layout
+  ) {
+  column-gap: 64px;
+}
+.lp[data-landing] .lp-section-head {
+  margin-bottom: 40px;
+}
+.lp[data-landing] > section:not(.lp-hero) .cv-pill-button {
+  background: var(--lp-brand-gradient);
+  box-shadow: 0 1px 2px #17255412;
+}
+.lp[data-landing] > section:not(.lp-hero) .cv-pill-button:hover {
+  filter: brightness(1.12);
+}
+
+/* Un contour net, un rayon court, des marges intérieures constantes. */
+.lp[data-landing]
+  :is(.discovery-scene, .savings-panel, .inflation-panel, .strategy-visual, .performance-card) {
+  border: 1px solid var(--lp-card-border);
+  border-radius: var(--lp-card-radius);
+  box-shadow: 0 1px 2px #20232b03;
+}
+.lp[data-landing] :is(.discovery-scene, .inflation-panel, .strategy-visual) {
+  padding: 24px;
+  background: var(--lp-card-surface);
+}
+.lp[data-landing] .retirement-scene .retirement-sheet {
+  padding: 24px;
+  border: 1px solid #e7e7eb;
+  border-radius: var(--lp-card-radius);
+  box-shadow: 0 2px 8px #20232b03;
+}
+.lp[data-landing] .retirement-sheet h3 {
+  margin-top: 24px;
+  font-size: 26px;
+}
+.lp[data-landing] .retirement-result {
+  padding-block: 20px;
+  border-color: #e9e9ec;
+}
+.lp[data-landing] .retirement-result .retirement-number {
+  font-size: 46px;
+  color: #29365c;
+}
+.lp[data-landing] .retirement-result-time .retirement-number {
+  color: #767985;
+}
+.lp[data-landing] .scan-line {
+  background: linear-gradient(transparent, #6366f103, #3b82f60a);
+  border-color: #6366f119;
+}
+.lp[data-landing] .report-insight {
+  margin: 12px 0 0;
+  padding: 16px;
+  border-radius: var(--lp-card-radius);
+  border-color: #dfe1e780;
+  background: #ffffffb8;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 2px 6px #17255403;
+  transform: none;
+  animation: none;
+}
+.lp[data-landing] .report-insight > span {
+  color: #5668b3;
+}
+.lp[data-landing] .retirement-scene .discovery-flow {
+  margin-top: 20px;
+  gap: 12px;
+}
+.lp[data-landing] .independence-note {
+  padding: 16px 20px 16px 24px;
+  border: 1px solid #e7e8ec;
+  border-radius: var(--lp-card-radius);
+  background: #f4f4f6b3;
+  backdrop-filter: blur(12px);
+  color: #656a76;
+}
+.lp[data-landing] .independence-note::before {
+  left: -1px;
+  background: var(--lp-brand-gradient);
+  opacity: 0.65;
+}
+
+/* Graphiques fins et infobulles translucides, sans flouter les données. */
+.lp[data-landing] .savings-panel {
+  background: #fdfdfd;
+}
+.lp[data-landing] .savings-controls {
+  padding: 24px;
+  border-color: #e7e7ea;
+  background: #f8f8f980;
+  border-radius: 6px 0 0 6px;
+}
+.lp[data-landing] .savings-visual {
+  padding: 24px;
+}
+.lp[data-landing] .rate-field {
+  border-color: #dedfe4;
+  border-radius: 4px;
+  background: #ffffff80;
+}
+.lp[data-landing] .savings-delta > p {
+  font-size: clamp(36px, 4vw, 52px);
+}
+.lp[data-landing] .graph-grid {
+  stroke: #e7e8ec;
+  stroke-dasharray: none;
+  stroke-width: 0.8;
+}
+.lp[data-landing] .graph-line {
+  stroke-width: 2;
+}
+.lp[data-landing] .graph-line-b {
+  stroke: url(#savings-line-gradient);
+}
+.lp[data-landing] .graph-dot {
+  stroke: #5a67b5;
+  stroke-width: 2;
+}
+.lp[data-landing] .chart-tooltip {
+  border: 1px solid #d9dce3b3;
+  border-radius: 5px;
+  background: #ffffffd9;
+  color: #535965;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 18px #1725540a;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.lp[data-landing] .inflation-panel {
+  color: var(--lp-card-ink);
+}
+.lp[data-landing]
+  :is(
+    .inflation-result > .lp-eyebrow,
+    .inflation-loss,
+    .inflation-labels,
+    .inflation-fields label,
+    .inflation-rate label,
+    .range-bounds,
+    .inflation-note
+  ) {
+  color: var(--lp-card-muted);
+}
+.lp[data-landing]
+  :is(.inflation-big > span:last-child, .light-field > span, .inflation-rate > div) {
+  color: #747987;
+}
+.lp[data-landing] :is(.light-field input, .inflation-rate input) {
+  color: #303642;
+}
+.lp[data-landing] .light-field {
+  border-color: #d5d8df;
+}
+.lp[data-landing] .capital-bars > span {
+  background: linear-gradient(180deg, #d9dbe2, #ececf0);
+}
+.lp[data-landing] .power-bars > span {
+  background: linear-gradient(180deg, #6366f1, #3b82f6 52%, #172554);
+  opacity: 0.8;
+}
+.lp[data-landing] .inflation-labels > span:first-child {
+  color: #5265a7;
+}
+.lp[data-landing] .inflation-panel input[type="range"] {
+  --lp-blue: #626bb2;
+  background: linear-gradient(
+    to right,
+    #172554,
+    #6366f1 var(--fill, 66.67%),
+    #dfe1e7 var(--fill, 66.67%)
+  );
+}
+
+/* Profondeur réservée aux détails : halos discrets et petits panneaux givrés. */
+.lp[data-landing] .method-scene {
+  border: 1px solid var(--lp-card-border);
+  border-radius: var(--lp-card-radius);
+  background: radial-gradient(ellipse at 50% 48%, #e9eaf380, transparent 64%), #f8f8f9;
+  padding: 24px 16px;
+}
+.lp[data-landing] .orbit-ring {
+  border-color: #dcdfe780;
+}
+.lp[data-landing] :is(.orbit-center, .orbit-label) {
+  background: #ffffffa6;
+  border: 1px solid #dfe2e980;
+  border-radius: var(--lp-card-radius);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 16px #17255405;
+}
+.lp[data-landing] .orbit-label {
+  padding: 12px 14px;
+  font-size: 11px;
+}
+.lp[data-landing] .orbit-label-1 {
+  right: 0;
+}
+.lp[data-landing] .orbit-label i {
+  background: var(--lp-brand-gradient);
+  opacity: 0.6;
+}
+.lp[data-landing] .orbit-center span {
+  color: #565b67;
+  font-size: 16px;
+}
+.lp[data-landing] .strategy-visual {
+  color: var(--lp-card-ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+.lp[data-landing] .strategy-visual::before {
+  content: "";
+  position: absolute;
+  inset: 30% 16% 20%;
+  z-index: -1;
+  background: var(--lp-brand-gradient);
+  opacity: 0.055;
+  filter: blur(40px);
+  pointer-events: none;
+}
+.lp[data-landing] .strategy-visual > .lp-eyebrow {
+  color: var(--lp-card-muted);
+  font-size: 11px;
+}
+.lp[data-landing] .strategy-sculpture {
+  transform: none;
+  height: 290px;
+  gap: 8px;
+  margin-top: 24px;
+}
+.lp[data-landing] .sculpture-bar {
+  height: calc(var(--bar-height) * 0.78);
+  max-height: 280px;
+  max-width: 22px;
+  background: var(--lp-brand-gradient);
+  opacity: calc(0.4 + var(--i) * 0.035);
+  box-shadow: inset 1px 0 #ffffff24;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+}
+.lp[data-landing] .strategy-labels {
+  border-color: var(--lp-card-border);
+  color: var(--lp-card-muted);
+  padding-top: 20px;
+  margin-top: 20px;
+}
+.lp[data-landing] .strategy-caption {
+  color: var(--lp-card-muted);
+}
+.lp[data-landing] .strategy-glow {
+  background: radial-gradient(ellipse at 60% 50%, #6366f106, transparent 60%);
+}
+.lp[data-landing] .wallet-halo {
+  background: radial-gradient(ellipse, #e6e8f0 0, #f4f4f8 30%, transparent 68%);
+  opacity: 0.6;
+  filter: blur(24px);
+}
+.lp[data-landing] .closing-aurora {
+  background:
+    radial-gradient(ellipse at 30% 100%, #3b82f60a, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, #6366f10a, transparent 60%);
+  filter: blur(24px);
+}
+
+/* Même rythme de 16 / 24 px dans la grille de résultats. */
+.lp[data-landing] .performance-grid {
+  gap: 16px;
+}
+.lp[data-landing] .performance-card {
+  background: #fbfbfc;
+}
+.lp[data-landing] .performance-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px #17255407;
+  border-color: #cfd2db;
+}
+.lp[data-landing] .performance-card-copy {
+  padding: 24px 24px 0;
+  min-height: 208px;
+}
+.lp[data-landing] :is(.performance-card-label, .performance-period, .performance-metric) {
+  color: var(--lp-card-muted);
+}
+.lp[data-landing] .performance-value {
+  font-size: clamp(36px, 3.6vw, 50px);
+  margin-block: 16px 12px;
+  color: #29365c;
+}
+.lp[data-landing] .performance-chart-preview {
+  border-top: 1px solid #e8e9ed;
+  margin: 16px 0 0;
+}
+.lp[data-landing] .performance-chart-glint {
+  opacity: 0.35;
+}
+.lp[data-landing] .lp-dialog {
+  border-radius: 8px;
+  border-color: var(--lp-card-border);
+  box-shadow: 0 16px 64px #17255414;
+}
+.lp[data-landing] .dialog-close {
+  border-radius: 5px;
+}
+
+@media (max-width: 960px) {
+  .lp[data-landing]
+    :is(
+      .lp-section-head,
+      .discovery-grid,
+      .method-grid,
+      .strategy-grid,
+      .wallet-grid,
+      .inflation-layout
+    ) {
+    column-gap: 32px;
+  }
+  .lp[data-landing]
+    :is(.discovery-scene, .inflation-panel, .strategy-visual, .savings-controls, .savings-visual) {
+    padding: 20px;
+  }
+  .lp[data-landing] .performance-card-copy {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 680px) {
+  .lp[data-landing]
+    :is(
+      .lp-section-head,
+      .discovery-grid,
+      .method-grid,
+      .strategy-grid,
+      .wallet-grid,
+      .inflation-layout
+    ) {
+    gap: 32px;
+  }
+  .lp[data-landing] .lp-section-head {
+    margin-bottom: 32px;
+  }
+  .lp[data-landing] .retirement-scene .retirement-sheet {
+    padding: 20px;
+  }
+  .lp[data-landing] .retirement-sheet h3 {
+    font-size: 24px;
+  }
+  .lp[data-landing] .retirement-result .retirement-number {
+    font-size: 42px;
+  }
+  .lp[data-landing] .savings-controls {
+    border-radius: 6px 6px 0 0;
+  }
+  .lp[data-landing] .strategy-sculpture {
+    height: 240px;
+    padding-inline: 0;
+    gap: 6px;
+  }
+  .lp[data-landing] .sculpture-bar {
+    height: calc(var(--bar-height) * 0.64);
+    max-height: 230px;
+  }
+  .lp[data-landing] .performance-card-copy {
+    min-height: 0;
+    padding-top: 20px;
+  }
+  .lp[data-landing] .performance-value {
+    font-size: 44px;
+  }
+  .lp[data-landing] .performance-chart-preview {
+    aspect-ratio: 2.2;
+  }
+  .lp[data-landing] .method-scene {
+    padding: 24px 12px;
+  }
+  .lp[data-landing] .orbit-label-1 {
+    top: 24%;
+  }
+}

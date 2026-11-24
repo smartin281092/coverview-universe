@@ -232,8 +232,8 @@
   padding: 80px 0 32px;
   color: #fff;
   background:
-    radial-gradient(ellipse at 85% 0%, #737373 0%, transparent 55%),
-    radial-gradient(ellipse at 10% 100%, #4a4a4a 0%, transparent 60%), #171717;
+    radial-gradient(ellipse at 85% 0%, #6366f1 0%, transparent 55%),
+    radial-gradient(ellipse at 10% 100%, #3b82f6 0%, transparent 60%), #111e38;
 }
 /* Fond shader (4 novembre 2026) : dégradé WebGL dessiné petit, agrandi et flouté ; voile sombre ;
    trame de pixels nette par-dessus. Sans WebGL, le dégradé CSS de la section reste visible. */
@@ -243,7 +243,6 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  filter: grayscale(1);
 }
 .hero-backdrop canvas,
 .hero-backdrop .hero-shade {
@@ -256,13 +255,13 @@
   inset: -14%;
   width: 128%;
   height: 128%;
-  filter: blur(48px);
+  filter: blur(48px) saturate(1.15);
   opacity: 0.96;
 }
 .hero-backdrop .hero-shade {
   background:
     linear-gradient(to top, #000000a6, #00000030 42%, #0000000d 70%, transparent),
-    linear-gradient(to right, #141414cc, #14141499 55%, #14141480);
+    linear-gradient(to right, #0b152bcc, #0b152b99 55%, #0b152b80);
 }
 .hero-backdrop [data-hero-pixels] {
   opacity: 0.4;
