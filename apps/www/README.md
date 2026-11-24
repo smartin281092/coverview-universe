@@ -11,6 +11,11 @@ reste contrôlé contre le texte HTML par `check:www`. Le module externe `contac
 [Règles et activation](../api/src/modules/public-lsa45/README.md),
 [preuves de livraison](../../roadmap/evidence/contact-lsa45-2026-11-24.md).
 
+Revue visuelle du 24 novembre : contraste du hero renforcé, actions alignées, colonne vide
+supprimée sur tablette, marges de section régulières et textes de soutien agrandis. Les
+boutons principaux de l’accueil partagent le style arrondi du LSA 45 ; le rapport retraite
+reste droit pour faciliter la lecture. [Plan et preuves](../../roadmap/plans/home-visual-review-2026-11-24.plan.md).
+
 ## Résumé
 
 Site marketing en français pour la Suisse, construit autour de la compréhension des contrats, de la prévoyance et de l’objectif retraite. [ADR-0008](../../adr/0008-shadcn-geist-montech.md) gouverne le preset shadcn ; [ADR-0009](../../adr/0009-lausanne.md) définit la typographie Lausanne/Montech ; [ADR-0007](../../adr/0007-xai-design-reference.md) conserve la composition ouverte de la [référence xAI fournie](../../references/xai-style-reference.md). [ADR-0006](../../adr/0006-marketing-design-system.md) conserve la décision de partager les composants de présentation avec les apps. Le contenu public reste statique, lisible sans JavaScript et sans dépendance à l’API pour sa lecture. Les ledgers [S-010](../../roadmap/evidence/S-010.md) et [S-011](../../roadmap/evidence/S-011.md) conservent l’historique et les limites des versions antérieures ; ils ne valent pas validation de cette correction.

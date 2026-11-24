@@ -1,6 +1,8 @@
 ---
 interface Props { text: string }
-const { text } = Astro.props;
+const { text: source } = Astro.props;
+// Keep French punctuation with the preceding word when headings wrap.
+const text = source.replace(/ ([!?;:])/gu, '\u00a0$1');
 const lineBreak = text.indexOf('\n');
 const sentenceBreak = /[.!?] /.exec(text);
 const split = lineBreak >= 0 ? lineBreak : sentenceBreak ? sentenceBreak.index + 1 : -1;

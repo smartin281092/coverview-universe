@@ -3,7 +3,7 @@
   border-block: 1px solid #e9eeeb;
 }
 .lp .performance-section .lp-section-head {
-  align-items: end;
+  align-items: start;
 }
 .lp .performance-source {
   font: 10px var(--lp-mono, monospace);
@@ -221,6 +221,8 @@
 }
 .lp .retirement-scene .retirement-sheet {
   padding: 27px;
+  transform: none;
+  animation: none;
 }
 .lp .retirement-sheet h3 {
   margin-top: 27px;
@@ -396,4 +398,49 @@
 .lp .performance-grid[data-active="false"] img,
 .lp .performance-grid[data-active="false"] .performance-chart-glint {
   animation-play-state: paused;
+}
+
+/* Les périodes, hypothèses et légendes restent lisibles sans zoom. */
+.lp
+  :is(
+    .performance-source,
+    .performance-metric,
+    .performance-period,
+    .performance-bottom > p,
+    .performance-keep p,
+    .retirement-example-label,
+    .retirement-result > p:first-child,
+    .retirement-result small,
+    .retirement-example-note,
+    .retirement-scene .discovery-flow li
+  ) {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.lp .retirement-sheet .retirement-details {
+  font-size: 13px;
+}
+.lp .performance-card-copy {
+  min-height: 220px;
+}
+.lp .independence-note {
+  font-size: 14px;
+}
+@media (max-width: 680px) {
+  .lp .retirement-scene {
+    padding: 24px 16px;
+  }
+  .lp .retirement-scene .retirement-sheet {
+    padding: 20px;
+  }
+  .lp .retirement-scene .discovery-flow {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .lp .retirement-scene .discovery-flow li {
+    flex: 1 1 80px;
+  }
+  .lp .performance-card-copy {
+    min-height: 0;
+  }
 }

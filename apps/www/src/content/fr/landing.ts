@@ -49,15 +49,15 @@ export const landing = {
   },
   discovery: {
     eyebrow: "01 / COMPRENDRE",
-    title: "Votre retraite.\nCombien faut-il vraiment ?",
+    title: "Votre retraite.\nCombien faut-il vraiment ?",
     description:
-      "Combien épargner chaque mois pour préserver votre niveau de vie ? Combien de temps faudrait-il avec votre stratégie actuelle ? Le rapport met des chiffres sur ces questions.",
+      "Combien épargner chaque mois pour préserver votre niveau de vie ? Combien de temps faudrait-il avec votre stratégie actuelle ? Le rapport met des chiffres sur ces questions.",
     items: [
       {
         number: "01",
         title: "Ce que votre épargne doit financer",
         description:
-          "Votre niveau de vie souhaité, vos rentes et vos avoirs : comprendre l’écart à couvrir, au-delà du seul contrat.",
+          "Votre niveau de vie souhaité, vos rentes et vos avoirs : comprendre l’écart à couvrir, au-delà du seul contrat.",
       },
       {
         number: "02",
@@ -69,7 +69,7 @@ export const landing = {
         number: "03",
         title: "Combien de temps il faudrait",
         description:
-          "Mesurer la durée nécessaire au rythme actuel et identifier les leviers à réexaminer : versements, stratégie ou objectif.",
+          "Mesurer la durée nécessaire au rythme actuel et identifier les leviers à réexaminer : versements, stratégie ou objectif.",
       },
     ],
     report: {
@@ -77,7 +77,7 @@ export const landing = {
       title: "Tout se précise.",
       status: "Exemple de lecture",
       labels: ["Votre stratégie", "Vos protections", "Vos frais"],
-      values: ["Où va votre épargne ?", "Qu’est-ce qui est couvert ?", "Quel coût dans le temps ?"],
+      values: ["Où va votre épargne ?", "Qu’est-ce qui est couvert ?", "Quel coût dans le temps ?"],
       bottom: "Données extraites · hypothèses · points à confirmer",
       conclusion: "Une information claire change la décision.",
       steps: ["Ajouter", "Comprendre", "Décider"],
@@ -106,22 +106,22 @@ export const landing = {
     disclaimer:
       "Illustration mathématique, pas prévision de rendement. Des rendements différents impliquent des risques différents. Le capital investi peut diminuer.",
     assumptions:
-      "Capital initial nul. Versements investis en fin de mois ; taux annuels effectifs constants supposés nets de frais, avant inflation et fiscalité au retrait. Une prime d’assurance n’est pas nécessairement investie en totalité.",
+      "Capital initial nul. Versements investis en fin de mois ; taux annuels effectifs constants supposés nets de frais, avant inflation et fiscalité au retrait. Une prime d’assurance n’est pas nécessairement investie en totalité.",
     details: "Les hypothèses de calcul",
-    early: "Le meilleur allié de votre épargne ? Le temps.",
+    early: "Le meilleur allié de votre épargne ? Le temps.",
   },
   inflation: {
     eyebrow: "03 / REGARDER AU-DELÀ DU SOLDE",
-    title: "Et demain,\nque vaudra\nvotre capital ?",
+    title: "Et demain,\nque vaudra\nvotre capital ?",
     description:
       "Votre objectif, c’est aussi ce que votre épargne vous permettra d’acheter. Faites varier l’inflation pour voir votre capital en pouvoir d’achat d’aujourd’hui.",
     capital: "Capital futur envisagé",
-    duration: "Dans combien d’années ?",
+    duration: "Dans combien d’années ?",
     rate: "Inflation annuelle testée",
     result: "EN POUVOIR D’ACHAT D’AUJOURD’HUI",
     future: "Capital futur",
     purchasing: "Pouvoir d’achat actuel",
-    note: "Scénario de test, pas une prévision de l’inflation suisse. Le solde nominal ne diminue pas : c’est son pouvoir d’achat qui change.",
+    note: "Scénario de test, pas une prévision de l’inflation suisse. Le solde nominal ne diminue pas : c’est son pouvoir d’achat qui change.",
     formula: "Capital futur ÷ (1 + inflation annuelle)ⁿ, avec n = durée en années.",
     detail:
       "Augmenter vos versements renforce votre épargne, mais ne revalorise pas à lui seul le capital déjà accumulé.",
@@ -145,7 +145,7 @@ export const landing = {
     eyebrow: "05 / UNE MÉTHODE, PAS UNE BOÎTE NOIRE",
     title: "Comprendre d’abord.\nDécider en confiance.",
     description:
-      "Nous partons de votre situation pour vous aider à comprendre vos options. Conserver, ajuster ou étudier une alternative : vous gardez la main sur la décision.",
+      "Nous partons de votre situation pour vous aider à comprendre vos options. Conserver, ajuster ou étudier une alternative : vous gardez la main sur la décision.",
     items: [
       {
         title: "Partir de votre réalité",
@@ -154,7 +154,7 @@ export const landing = {
       {
         title: "Éprouver les hypothèses",
         description:
-          "Des frais, une inflation ou des marchés moins favorables : regardez aussi l’autre côté du scénario.",
+          "Des frais, une inflation ou des marchés moins favorables : regardez aussi l’autre côté du scénario.",
       },
       {
         title: "Garder votre liberté",
@@ -190,7 +190,7 @@ export const landing = {
       {
         step: "Le point de départ",
         title: "Un contrat. Des questions.",
-        text: "La stratégie correspond-elle encore à l’objectif ? Les protections sont-elles utiles ?",
+        text: "La stratégie correspond-elle encore à l’objectif ? Les protections sont-elles utiles ?",
       },
       {
         step: "L’analyse",
@@ -209,7 +209,7 @@ export const landing = {
     eyebrow: "07 / VOIR PLUS LOIN",
     title: "Votre vie avance.\nVotre prévoyance aussi.",
     description:
-      "Un projet immobilier, une famille, la retraite qui approche : vos priorités évoluent. Nous vous accompagnons pour réexaminer votre stratégie et vos allocations au fil de ces étapes.",
+      "Un projet immobilier, une famille, la retraite qui approche : vos priorités évoluent. Nous vous accompagnons pour réexaminer votre stratégie et vos allocations au fil de ces étapes.",
     items: [
       {
         time: "Aujourd’hui",
@@ -249,32 +249,32 @@ export const landing = {
     title: "Les bonnes questions.\nDes réponses directes.",
     items: [
       {
-        question: "Puis-je commencer gratuitement et sans compte ?",
+        question: "Puis-je commencer gratuitement et sans compte ?",
         answer:
           "Oui. L’audit et les simulations sont gratuits et accessibles immédiatement, sans compte ni numéro de téléphone. Pour conserver vos documents et suivre vos contrats dans la durée, Wallet vous attend après connexion.",
       },
       {
-        question: "Je n’ai pas mon contrat. Est-ce un problème ?",
+        question: "Je n’ai pas mon contrat. Est-ce un problème ?",
         answer:
-          "Non. L’audit commence par quelques questions : votre prestataire, vos versements, l’année de début et votre année de naissance suffisent pour une première estimation. Si vous avez votre contrat en PDF, nous le lisons dans votre navigateur pour préremplir ces réponses.",
+          "Non. L’audit commence par quelques questions : votre prestataire, vos versements, l’année de début et votre année de naissance suffisent pour une première estimation. Si vous avez votre contrat en PDF, nous le lisons dans votre navigateur pour préremplir ces réponses.",
       },
       {
-        question: "L’analyse va-t-elle forcément me conseiller de changer ?",
+        question: "L’analyse va-t-elle forcément me conseiller de changer ?",
         answer:
           "Non. Un contrat adapté peut mériter d’être conservé. Dans certains cas, faire évoluer les fonds ou les versements suffit à réexaminer votre stratégie. Avant un éventuel remplacement, il faut aussi regarder les coûts de sortie et les garanties auxquelles vous renonceriez.",
       },
       {
-        question: "Les montants présentés sont-ils garantis ?",
+        question: "Les montants présentés sont-ils garantis ?",
         answer:
           "Non. Ils dépendent des hypothèses choisies. Les taux sont constants dans le modèle, alors que les marchés varient. Les résultats ne sont ni une promesse de rendement ni une recommandation d’investissement. Le capital investi peut diminuer.",
       },
       {
-        question: "Que deviennent mes données ?",
+        question: "Que deviennent mes données ?",
         answer:
-          "Vos réponses et vos paramètres restent dans votre navigateur ; un contrat déposé dans l’audit y est lu localement et n’est transmis à personne. Pour conserver vos documents, le dépôt passe par votre espace Wallet après connexion, avec les informations sur leur traitement.",
+          "Vos réponses et vos paramètres restent dans votre navigateur ; un contrat déposé dans l’audit y est lu localement et n’est transmis à personne. Pour conserver vos documents, le dépôt passe par votre espace Wallet après connexion, avec les informations sur leur traitement.",
       },
       {
-        question: "Comment connaître la rémunération de CoverView ?",
+        question: "Comment connaître la rémunération de CoverView ?",
         answer:
           "Les simulations sont gratuites. Pour un accompagnement, les conditions de rémunération applicables vous sont communiquées avant tout engagement, afin que vous puissiez décider en connaissance de cause.",
       },
