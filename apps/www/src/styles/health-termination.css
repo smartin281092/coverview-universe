@@ -1,0 +1,273 @@
+.termination-flow {
+  --termination-line: #dedede;
+}
+.termination-intro .contact-lead {
+  max-width: 650px;
+}
+.termination-scope {
+  margin-top: 42px;
+  max-width: 580px;
+  color: #5c6067;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.termination-flow .lsa-privacy {
+  margin-top: 16px;
+}
+.termination-flow .lsa-question {
+  margin-top: 38px;
+}
+.termination-flow .lsa-question h1 {
+  font-size: clamp(38px, 4.7vw, 62px);
+}
+.termination-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px 24px;
+  margin-top: 34px;
+}
+.termination-field {
+  min-width: 0;
+}
+.termination-field label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 14px;
+  color: #62656b;
+}
+.termination-field input,
+.termination-field select {
+  width: 100%;
+  min-height: 50px;
+  padding: 9px 0 13px;
+  border: 0;
+  border-bottom: 1px solid var(--termination-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 22px;
+}
+.termination-field input::placeholder {
+  color: #a1a3a7;
+}
+.termination-field input:focus,
+.termination-field select:focus {
+  outline: none;
+  border-bottom-color: #315b96;
+  box-shadow: 0 1px 0 #315b96;
+}
+.termination-field input[aria-invalid="true"] {
+  border-bottom-color: #ad403e;
+}
+.termination-field-fullName,
+.termination-field-street,
+.termination-field-email,
+.termination-field-insurerStreet,
+.termination-field-place {
+  grid-column: 1 / -1;
+}
+.termination-fields.is-name input {
+  font-size: clamp(28px, 4vw, 40px);
+  padding: 16px 0;
+}
+.termination-field .lsa-error {
+  margin-top: 8px;
+}
+.termination-date-controls {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  margin-top: 32px;
+}
+.termination-eligibility {
+  margin-top: 24px;
+  max-width: 650px;
+}
+.termination-note {
+  border-left: 3px solid #92979e;
+  padding-left: 17px;
+  margin-top: 24px;
+  color: #6b6e74;
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 680px;
+}
+.termination-warning {
+  color: #855d25;
+  padding: 14px 16px;
+  border: 1px solid #ddd2bf;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+.termination-signing {
+  padding-bottom: calc(var(--signature-height, 360px) + 40px);
+}
+.termination-signing .lsa-document-heading h1 {
+  font-size: clamp(36px, 4.5vw, 58px);
+}
+.termination-signing .lsa-document-heading button {
+  margin-top: 18px;
+}
+.termination-letter {
+  max-width: 820px;
+  padding: 62px 58px;
+  margin: auto;
+  border: 1px solid #dedede;
+  border-radius: 6px;
+  background: #fff;
+  color: #24272d;
+  box-shadow: 0 12px 42px #00000005;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.termination-addresses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 38px;
+  margin-bottom: 44px;
+}
+.termination-addresses address {
+  font-style: normal;
+  font-size: 14px;
+}
+.termination-addresses span {
+  display: block;
+}
+.termination-letter .termination-letter-date {
+  margin: 0 0 34px;
+}
+.termination-letter h2 {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+}
+.termination-letter p {
+  margin: 0 0 19px;
+}
+.termination-letter .termination-reference {
+  font-size: 13px;
+  color: #6c7077;
+  margin-bottom: 32px;
+}
+.termination-letter-signature {
+  height: 88px;
+  width: 220px;
+  max-width: 100%;
+}
+.termination-letter-signature svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.termination-letter .termination-signer {
+  margin: 0;
+}
+.termination-signing .lsa-signature-island {
+  border-radius: 12px;
+  background: #fffffff5;
+  backdrop-filter: blur(18px);
+  border-color: #ddd;
+  box-shadow: 0 12px 60px #00000014;
+}
+.termination-signing .lsa-signature-submit .lsa-button {
+  font-size: 15px;
+}
+.termination-result {
+  max-width: 740px;
+}
+.termination-download-status {
+  min-height: 22px;
+  font-size: 13px !important;
+  color: #69726d;
+  margin: 12px 0 0 !important;
+}
+.termination-delivery {
+  text-align: left;
+  background: #f5f5f5;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  padding: 28px;
+  margin: 24px 0;
+}
+.termination-delivery h2 {
+  font-weight: 500;
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+.termination-delivery p {
+  color: #62666d;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 12px 0;
+}
+.termination-delivery a {
+  display: inline-block;
+  font-size: 14px;
+  margin-top: 10px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.termination-noscript {
+  max-width: 820px;
+  margin: 30px auto;
+}
+@media (max-width: 720px) {
+  .termination-flow .lsa-question h1 {
+    font-size: 37px;
+  }
+  .termination-fields {
+    gap: 23px 18px;
+  }
+  .termination-field input,
+  .termination-field select {
+    font-size: 18px;
+  }
+  .termination-field-insurer,
+  .termination-field-policyNumber {
+    grid-column: 1 / -1;
+  }
+  .termination-field label {
+    font-size: 13px;
+  }
+  .termination-letter {
+    padding: 29px 24px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .termination-addresses {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+  .termination-addresses address {
+    font-size: 12px;
+  }
+  .termination-letter h2 {
+    font-size: 16px;
+  }
+  .termination-signing .lsa-signature-island {
+    border-radius: 12px 12px 0 0;
+  }
+  .termination-delivery {
+    padding: 22px;
+  }
+}
+@media (max-height: 600px) {
+  .termination-signing .lsa-signature-island {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    margin-top: 24px;
+  }
+  .termination-signing {
+    padding-bottom: 0;
+  }
+}

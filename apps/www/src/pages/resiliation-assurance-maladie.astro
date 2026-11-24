@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { healthTermination as copy } from '../content/fr/health-termination';
+import { HealthTerminationForm } from '../components/health-termination/HealthTerminationForm';
+import '../styles/contact-lsa45.css';
+import '../styles/health-termination.css';
+---
+<Layout title={copy.title} description={copy.description}>
+  <div class="lsa-page termination-page">
+    <HealthTerminationForm client:load />
+    <noscript><p class="termination-noscript">{copy.noscript} <a href={copy.officialUrl}>{copy.officialModel}</a></p></noscript>
+  </div>
+</Layout>

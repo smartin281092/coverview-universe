@@ -10,7 +10,8 @@
     "./insurance-requests": "./src/insurance-requests.ts",
     "./pension-searches": "./src/pension-searches.ts",
     "./health-recommendation": "./src/health-recommendation.ts",
-    "./partner": "./src/partner.ts"
+    "./partner": "./src/partner.ts",
+    "./health-termination": "./src/health-termination.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

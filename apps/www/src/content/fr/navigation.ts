@@ -81,6 +81,11 @@ export const navigation = {
           icon: "heart-pulse",
           label: "Assurance maladie",
         },
+        {
+          href: "/resiliation-assurance-maladie",
+          icon: "signature",
+          label: "Lettre de résiliation LAMal",
+        },
         { href: "/comparer", icon: "compare", label: "Comparer mes options" },
         { href: "/benchmark", icon: "chart", label: "Critères du benchmark" },
         { href: "/articles/lire-un-benchmark", icon: "book", label: "Lire un benchmark" },

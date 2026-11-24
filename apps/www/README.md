@@ -20,6 +20,11 @@ Direction artistique claire d’après la capture utilisateur : `landing-light.c
 Le grand bandeau reste bleu et la barre de navigation garde ses couleurs. Les documents
 financiers sources restent nets et intacts. [Décisions et vérifications](../../roadmap/plans/home-light-art-direction-2026-11-24.plan.md).
 
+Lettre de résiliation LAMal (24 novembre) : `/resiliation-assurance-maladie` reprend le parcours
+guidé, la relecture et le pad de signature. Le PDF est créé localement puis téléchargé ;
+le client se charge de l’envoi. Les données ne sont ni transmises ni persistées. Le menu
+Comparateur donne accès au formulaire. [Fonctionnement, dépendances et limites](src/components/health-termination/README.md).
+
 ## Résumé
 
 Site marketing en français pour la Suisse, construit autour de la compréhension des contrats, de la prévoyance et de l’objectif retraite. [ADR-0008](../../adr/0008-shadcn-geist-montech.md) gouverne le preset shadcn ; [ADR-0009](../../adr/0009-lausanne.md) définit la typographie Lausanne/Montech ; [ADR-0007](../../adr/0007-xai-design-reference.md) conserve la composition ouverte de la [référence xAI fournie](../../references/xai-style-reference.md). [ADR-0006](../../adr/0006-marketing-design-system.md) conserve la décision de partager les composants de présentation avec les apps. Le contenu public reste statique, lisible sans JavaScript et sans dépendance à l’API pour sa lecture. Les ledgers [S-010](../../roadmap/evidence/S-010.md) et [S-011](../../roadmap/evidence/S-011.md) conservent l’historique et les limites des versions antérieures ; ils ne valent pas validation de cette correction.

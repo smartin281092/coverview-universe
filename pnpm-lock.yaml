@@ -437,6 +437,9 @@ importers:
       '@astrojs/react':
         specifier: 6.0.5
         version: 6.0.5(@types/node@24.13.3)(@types/react-dom@19.2.7(@types/react@19.2.18))(@types/react@19.2.18)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@7.2.0)(tsx@4.23.13)(yaml@2.9.0)
+      '@cantoo/pdf-lib':
+        specifier: ^2.9.2
+        version: 2.9.2(html-entities@2.6.0)
       '@coverview/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
@@ -452,6 +455,9 @@ importers:
       astro:
         specifier: ^7.3.1
         version: 7.3.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(@types/node@24.13.3)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.0)
+      fontkit:
+        specifier: ^3.0.0
+        version: 3.0.0
       gsap:
         specifier: ^3.15.0
         version: 3.15.0
@@ -486,6 +492,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@8.2.2(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.0))
+      '@types/fontkit':
+        specifier: ^2.0.9
+        version: 2.0.9
       '@types/react':
         specifier: ^19.2.18
         version: 19.2.18
