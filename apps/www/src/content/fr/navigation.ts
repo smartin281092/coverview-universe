@@ -21,7 +21,7 @@ export type NavigationIcon =
 export type NavigationLink = { href: string; icon: NavigationIcon; label: string };
 type NavigationHighlight = NavigationLink & { description: string };
 export type NavigationMenu = {
-  id: "comparateur" | "audit";
+  id: "comparateur" | "audit" | "demarches";
   label: string;
   highlightsTitle: string;
   listTitle: string;
@@ -128,6 +128,46 @@ export const navigation = {
         { href: "/methode", icon: "route", label: "Notre méthode" },
         { href: "/signature", icon: "signature", label: "Procurations et signature" },
         { href: "/articles/pourquoi-conserver", icon: "book", label: "Changer de 3e pilier ?" },
+      ],
+    },
+    {
+      id: "demarches",
+      label: "Démarches",
+      highlightsTitle: "En quelques étapes",
+      listTitle: "Formulaires et documents",
+      highlights: [
+        {
+          href: "/lsa-45",
+          icon: "signature",
+          label: "Compléter le LSA 45",
+          description: "Lire et signer le document directement en ligne, sans créer de compte.",
+        },
+        {
+          href: "/resiliation-assurance-maladie",
+          icon: "file",
+          label: "Résilier mon assurance de base",
+          description: "Préparer, signer et télécharger votre lettre de résiliation LAMal.",
+        },
+        {
+          href: "/faire-signer",
+          icon: "signature",
+          label: "Faire signer un PDF",
+          description:
+            "Espace du responsable : préparer un document et partager son lien de signature.",
+        },
+      ],
+      links: [
+        { href: "/lsa-45", icon: "signature", label: "Compléter le LSA 45" },
+        {
+          href: "/resiliation-assurance-maladie",
+          icon: "file",
+          label: "Lettre de résiliation LAMal",
+        },
+        { href: "/faire-signer", icon: "signature", label: "Faire signer un PDF" },
+        { href: "/audit-3e-pilier", icon: "search-check", label: "Questionnaire 3e pilier" },
+        { href: "/retrouver-lpp", icon: "briefcase", label: "Retrouver mes avoirs LPP" },
+        { href: "/recuperer-contrats", icon: "folder", label: "Récupérer mes contrats" },
+        { href: "/contact", icon: "book", label: "Nous contacter" },
       ],
     },
   ] satisfies NavigationMenu[],

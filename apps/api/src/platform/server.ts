@@ -1,3 +1,4 @@
+import { registerSharedPdfs, SharedPdfError } from "../modules/shared-pdf/index.js";
 import { registerPartnerWorkspace, PartnerError } from "../modules/partner-workspace/index.js";
 import { randomUUID } from "node:crypto";
 import {
@@ -119,6 +120,7 @@ export async function buildServer(
       error instanceof RecommendationError ||
       error instanceof InsuranceRequestError ||
       error instanceof PensionSearchError ||
+      error instanceof SharedPdfError ||
       error instanceof Lsa45Error ||
       error instanceof IdentityError ||
       error instanceof DocumentError ||
@@ -136,6 +138,7 @@ export async function buildServer(
       error instanceof RecommendationError ||
       error instanceof InsuranceRequestError ||
       error instanceof PensionSearchError ||
+      error instanceof SharedPdfError ||
       error instanceof Lsa45Error ||
       error instanceof IdentityError ||
       error instanceof DocumentError ||
@@ -210,5 +213,6 @@ export async function buildServer(
   const partner = registerPartnerWorkspace(app, config, identity);
   await registerDocuments(app, config, identity, partner);
   await registerPublicLsa45(app, config, identity);
+  await registerSharedPdfs(app, config, identity);
   return app;
 }

@@ -1,0 +1,4 @@
+{
+  "subject": "Document signé : {name}",
+  "body": "Un document a été signé et archivé dans CoverView.\n\nDocument : {name}\nDate de signature : {date}\n\nLe PDF signé est joint à cet email.\nRetrouver les documents : {url}"
+}

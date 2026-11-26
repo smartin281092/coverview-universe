@@ -1,3 +1,4 @@
+export { scanDocument, ProcessingError } from "./document.antivirus.js";
 import type { FastifyInstance } from "fastify";
 import type { Environment } from "../../platform/config.js";
 import { createDatabase } from "../../platform/db/database.js";

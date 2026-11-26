@@ -33,7 +33,10 @@ const maxLengths: Record<TextField, number> = {
   place: 60,
 };
 
-export function HealthTerminationForm() {
+export function HealthTerminationForm({ apiUrl }: { apiUrl: string }) {
+  const [InsurerLookup, setInsurerLookup] = useState<
+    (typeof import("./InsurerLookup"))["InsurerLookup"] | null
+  >(null);
   const [today] = useState(() => swissToday());
   const year = Number(today.slice(0, 4));
   const [step, setStep] = useState(0);
@@ -132,6 +135,10 @@ export function HealthTerminationForm() {
       if (invalid) {
         root.current?.querySelector<HTMLInputElement>(`#termination-${invalid}`)?.focus();
         return;
+      }
+      if (step === 2) {
+        const lookup = await import("./InsurerLookup");
+        setInsurerLookup(() => lookup.InsurerLookup);
       }
       if (step === 4) {
         if (normalized.terminationDate <= swissToday()) {
@@ -341,7 +348,36 @@ export function HealthTerminationForm() {
               </>
             )}
             <div className={`termination-fields ${step === 1 ? "is-name" : ""}`}>
-              {(fieldsByStep[step] ?? []).map(field)}
+              {(fieldsByStep[step] ?? []).map((id) =>
+                id === "insurer" && InsurerLookup ? (
+                  <InsurerLookup
+                    key={id}
+                    apiUrl={apiUrl}
+                    value={values.insurer}
+                    onChange={(insurer) =>
+                      setValues((current) => ({
+                        ...current,
+                        insurer,
+                        insurerStreet: "",
+                        insurerPostalCode: "",
+                        insurerCity: "",
+                      }))
+                    }
+                    onSelect={(contact) => {
+                      setValues((current) => ({
+                        ...current,
+                        insurer: contact.name,
+                        insurerStreet: contact.street,
+                        insurerPostalCode: contact.postalCode,
+                        insurerCity: contact.city,
+                      }));
+                      setErrors({});
+                    }}
+                  />
+                ) : (
+                  field(id)
+                ),
+              )}
             </div>
             {error && (
               <p className="lsa-error" role="alert">

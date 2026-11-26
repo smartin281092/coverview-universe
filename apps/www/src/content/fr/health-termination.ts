@@ -27,7 +27,7 @@ export const healthTermination = {
     },
     {
       title: "À quelle assurance l’envoyer ?",
-      help: "Recopiez le nom exact, l’adresse de résiliation et votre numéro d’assuré depuis votre police ou le site de votre assureur.",
+      help: "Saisissez le nom de votre caisse : son adresse sera préremplie. Ajoutez ensuite votre numéro d’assuré, indiqué sur votre police.",
     },
     {
       title: "Pour quelle échéance ?",

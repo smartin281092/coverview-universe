@@ -7,7 +7,7 @@ import '../styles/health-termination.css';
 ---
 <Layout title={copy.title} description={copy.description}>
   <div class="lsa-page termination-page">
-    <HealthTerminationForm client:load />
+    <HealthTerminationForm client:load apiUrl={import.meta.env.PUBLIC_API_URL ?? "http://127.0.0.1:4100"} />
     <noscript><p class="termination-noscript">{copy.noscript} <a href={copy.officialUrl}>{copy.officialModel}</a></p></noscript>
   </div>
 </Layout>

@@ -38,6 +38,8 @@ const limits = { javascriptGzipBytes: 100 * 1024, lcpMs: 2500, cls: 0.1 };
 // measurePage.
 const siteChrome = { islands: ["SiteHeader@load", "consent@idle"], modules: ["Layout"] };
 const pageScripts = new Map([
+  ["/faire-signer", { islands: ["PdfSharing@load"], interactiveMain: true, privatePage: true }],
+  ["/signer-document", { islands: ["PdfSharing@load"], interactiveMain: true, privatePage: true }],
   ["/contact", { modules: ["contact-map"], interactiveMain: true }],
   ["/lsa-45", { islands: ["Lsa45Form@load"], interactiveMain: true }],
   [
@@ -269,9 +271,11 @@ const emittedName = (url) => new URL(url, "http://build").pathname.split("/").po
 
 function checkScripts(html, route, files) {
   const expected = pageScripts.get(route) ?? {};
-  const chromeIslands = expected.ownHeader
-    ? siteChrome.islands.filter((island) => !island.startsWith("SiteHeader@"))
-    : siteChrome.islands;
+  const chromeIslands = (
+    expected.ownHeader
+      ? siteChrome.islands.filter((island) => !island.startsWith("SiteHeader@"))
+      : siteChrome.islands
+  ).filter((island) => !expected.privatePage || island !== "consent@idle");
   assert.deepEqual(
     html.islands.map((island) => `${emittedName(island.component)}@${island.directive}`).sort(),
     [...chromeIslands, ...(expected.islands ?? [])].sort(),
@@ -586,8 +590,16 @@ async function checkHtml(browser, files, origin) {
           [...files].some(([path, body]) => /\.m?js$/.test(path) && body.includes(route)),
         `${route} : page du parcours de demande sans lien dans le JavaScript émis`,
       );
+    // Capability-only page: deliberately absent from public navigation. Its private
+    // link is returned by the authenticated API, never hardcoded in the website.
+    assert(pages.has("/signer-document"), "Private signing route missing");
     assert.deepEqual(
-      routes.filter((route) => !reachable.has(route) && !requestFlowPages.includes(route)),
+      routes.filter(
+        (route) =>
+          !reachable.has(route) &&
+          !requestFlowPages.includes(route) &&
+          route !== "/signer-document",
+      ),
       [],
       "Pages orphelines depuis l'accueil",
     );

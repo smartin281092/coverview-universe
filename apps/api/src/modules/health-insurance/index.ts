@@ -1,3 +1,4 @@
+import { terminationContactsSchema } from "@coverview/contracts/termination-contacts";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -34,6 +35,19 @@ export function registerHealthInsurance(
     app.log.warn({ dependency: "health_database" }, "Health catalogue unavailable"),
   );
   app.addHook("onClose", () => database.pool.end());
+  app.get(
+    "/health-insurance/termination-contacts",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: { response: { 200: terminationContactsSchema } },
+    },
+    async () => {
+      const rows = await database.pool.query<{ contact: unknown }>(
+        "select contact from health_termination_contacts order by contact->>'name' limit 100",
+      );
+      return terminationContactsSchema.parse({ contacts: rows.rows.map((row) => row.contact) });
+    },
+  );
   const repository = createHealthRepository(database.pool);
   const current = createHealthCurrentRepository(database.pool);
   registerRecommendations(server, database, identity);

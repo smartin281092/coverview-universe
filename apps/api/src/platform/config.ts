@@ -96,6 +96,12 @@ export const environmentSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((value) => value === "true"),
+    SHARED_PDF_ENABLED: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    SHARED_PDF_OWNER_EMAIL: z.email().default("sebastien@coverview.ch"),
+    SHARED_PDF_NOTIFY_EMAIL: z.email().default("sebastien@coverview.ch"),
     LSA45_OWNER_EMAIL: z.email().default("sebastien@coverview.ch"),
     LSA45_NOTIFY_EMAIL: z.email().default("sebastien@coverview.ch"),
     // Production email (16 October 2026): Resend, from a dedicated sending subdomain (MAIL-05).

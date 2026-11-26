@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PdfSharing } from '../components/shared-pdf/PdfSharing';
+import { sharedPdf as copy } from '../content/fr/shared-pdf';
+import '../styles/contact-lsa45.css';
+import '../styles/shared-pdf.css';
+---
+<Layout title={copy.title} description={copy.description} privatePage minimal>
+  <div class="pdf-page"><PdfSharing client:load mode="prepare" apiUrl={import.meta.env.PUBLIC_API_URL ?? "http://127.0.0.1:4100"} /></div>
+</Layout>

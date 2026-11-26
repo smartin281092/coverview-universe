@@ -185,3 +185,11 @@ Le comparateur propose désormais un panier familial et un parcours d’offre. L
 Le profil du comparateur permet de sélectionner son contrat 2026 par cartes de compagnies puis de modèles, au-dessus de « Plus de paramètres ». Le choix est accessible sans date de naissance ; le tarif personnel et les écarts sont affichés après sa saisie dans le profil. Les écarts de primes 2027 sont calculés côté serveur et affichés dans la liste ainsi que dans la fiche du modèle, avec la franchise/accident 2026 conservés séparément. Choix limité à la session ; sources, cas particuliers et recette bureau/mobile dans le [ledger du contrat actuel](../../roadmap/evidence/health-current-2026.md).
 
 La fiche propose les menus région/pays, franchise et accident avec recalcul du même modèle côté serveur. Les écarts annuels sont accompagnés de chevrons animés dans la fiche, la liste et la popup carte. L’année de la fiche reste 2027 ; [oracles et limites](../../roadmap/evidence/health-model-editing.md).
+
+## Démarches et documents — 26 novembre 2026
+
+Le menu commun bureau/mobile expose les questionnaires et formulaires dans Démarches : LSA 45, résiliation LAMal, préparation de PDF, audit 3e pilier, recherche LPP, récupération des contrats et contact. Le header bleu reste inchangé. /signer-document est une page destinataire à capacité privée, atteinte uniquement via son lien de partage.
+
+La résiliation interroge l’annuaire PostgreSQL de 34 assureurs de base : recherche par nom/alias, sélection explicite des entités d’un groupe, adresse modifiable. Seule l’adresse Helsana est qualifiée comme service de résiliation ; les autres sont les adresses officielles, sans promesse de département spécialisé. Sources et dates figurent dans chaque contact.
+
+Préparation des PDF et signature : [module serveur](../api/src/modules/shared-pdf/README.md). [Plan de publication](../../roadmap/plans/publication-forms-2026-11-26.plan.md).
