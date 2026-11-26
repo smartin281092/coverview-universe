@@ -13,7 +13,7 @@ Mise en ligne du comparateur : [deploy-comparator](../../roadmap/plans/deploy-co
 
 | Adresse | Service |
 |---|---|
-| `coverview.ch` | `www` : `/` → 302 vers `/comparateur-assurance-maladie-2027` (temporaire) |
+| `coverview.ch` | `www` : accueil complet à `/` ; comparateur et démarches accessibles depuis le menu |
 | `api.coverview.ch` | `api` : routes publiques santé et commandes horizon3 ; comptes si `AUTH_ENABLED=true` ; emails dès que `RESEND_API_KEY` est dans `api.env` ; documents si `DOCUMENTS_ENABLED=true` |
 | `wallet.`, `partner.`, `admin.coverview.ch` | `apps` si `COMPOSE_PROFILES=apps`, sinon `www` → 302 vers `https://coverview.ch/` |
 | anciens sous-domaines (`intelligence.`, préproduction) | `www` → 302 vers `https://coverview.ch/` |
@@ -75,7 +75,7 @@ sudo docker compose exec -T postgres pg_restore -U coverview -d coverview --data
 cd /opt/coverview-astra && sudo docker compose up -d
 ```
 
-- `https://coverview.ch/` répond 302 vers le comparateur, qui répond 200.
+- `https://coverview.ch/` répond 200 et sert l’accueil complet ; le comparateur reste accessible dans le menu.
 - `https://api.coverview.ch/health` répond `{"status":"ready"}`.
 - Pré-vol de `https://api.coverview.ch/api/public/h3/contact` depuis `https://horizon3.finance` : 204 avec cette origine.
 - Un ancien sous-domaine répond 302 vers `https://coverview.ch/`.
@@ -111,3 +111,11 @@ Depuis le 21 octobre 2026 ([plan](../../roadmap/plans/documents-production-2026-
 2. Version : `RELEASE=<version précédente>` dans `.env`, puis `sudo docker compose up -d`. Les migrations sont additives : la base reste lisible par la version précédente.
 3. Ancien produit : `cd /opt/coverview-astra && sudo docker compose down` (volumes conservés, pas de `-v`), puis `sudo docker start` des anciens conteneurs listés au [journal de mise en ligne](../../roadmap/plans/deploy-comparator.plan.md#journal-de-vérification). Traefik reprend leurs routes dès leur démarrage.
 4. Données : sauvegardes dans `/var/backups/coverview-astra` et chiffrées hors fournisseur ; celles de l’ancien produit dans `/var/backups/coverview-legacy`.
+
+## Formulaires publics — 26 novembre 2026
+
+Accueil, contact, LSA45, résiliation LAMal avec annuaire et PDF à faire signer publiés. Migrations 0085–0088 additives (89 au total), PUBLIC_LSA45_ENABLED et SHARED_PDF_ENABLED actifs dans api.env ; propriétaire et destinataire sebastien@coverview.ch. Rubrique Démarches commune bureau/mobile. La préparation de PDF exige le compte responsable ; la signature du lien partagé ne demande pas de compte.
+
+Sauvegarde avant publication : /var/backups/coverview-astra/20261126-before-7823f27, base et documents, configuration privée. Restauration isolée et migration à 89 vérifiées. Copie chiffrée hors serveur NON exécutée : validation automatique refuse cette exportation sans autorisation spécifique ; question utilisateur en attente. Les sauvegardes historiques hors serveur ne remplacent pas cette copie actuelle.
+
+Retour arrière prépublication : restaurer .env, api.env et www.Caddyfile depuis ce dossier, puis docker compose up -d --no-deps --wait api apps www. Ne pas effacer les tables additives ni les archives reçues. [Preuves](../../roadmap/evidence/publication-forms-2026-11-26.md).

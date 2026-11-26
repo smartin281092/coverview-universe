@@ -40,6 +40,7 @@ export function HealthTerminationForm({ apiUrl }: { apiUrl: string }) {
   const [today] = useState(() => swissToday());
   const year = Number(today.slice(0, 4));
   const [step, setStep] = useState(0);
+  const [ready, setReady] = useState(false);
   const [values, setValues] = useState<HealthTerminationDetails>({
     fullName: "",
     street: "",
@@ -74,6 +75,7 @@ export function HealthTerminationForm({ apiUrl }: { apiUrl: string }) {
   const deadline = `${values.terminationDate.slice(0, 4)}-${june ? "03-31" : "11-30"}`;
   useEffect(() => {
     mounted.current = true;
+    setReady(true);
     return () => {
       mounted.current = false;
     };
@@ -260,7 +262,12 @@ export function HealthTerminationForm({ apiUrl }: { apiUrl: string }) {
           <h1>{copy.heading}</h1>
           <p className="contact-lead">{copy.introduction}</p>
           <div className="lsa-actions">
-            <button type="button" className="lsa-button" onClick={() => setStep(1)}>
+            <button
+              type="button"
+              className="lsa-button"
+              disabled={!ready}
+              onClick={() => setStep(1)}
+            >
               {copy.start}
               <span aria-hidden="true">↗</span>
             </button>
