@@ -193,3 +193,5 @@ Le menu commun bureau/mobile expose les questionnaires et formulaires dans Déma
 La résiliation interroge l’annuaire PostgreSQL de 34 assureurs de base : recherche par nom/alias, sélection explicite des entités d’un groupe, adresse modifiable. Seule l’adresse Helsana est qualifiée comme service de résiliation ; les autres sont les adresses officielles, sans promesse de département spécialisé. Sources et dates figurent dans chaque contact.
 
 Préparation des PDF et signature : [module serveur](../api/src/modules/shared-pdf/README.md). [Plan de publication](../../roadmap/plans/publication-forms-2026-11-26.plan.md).
+
+Les nouvelles pages de formulaires et questionnaires doivent recevoir un lien dans la navigation commune, conformément à la demande du 26 novembre ; les liens destinataires privés restent exclus.

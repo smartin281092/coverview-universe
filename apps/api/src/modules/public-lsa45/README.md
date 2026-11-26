@@ -62,7 +62,7 @@ droits sont relus après le chargement S3 avant le téléchargement. Les listes 
 Implémenté et vérifié localement ; [preuves, limites et activation](../../../../../roadmap/evidence/contact-lsa45-2026-11-24.md).
 PostgreSQL, Redis, S3/MinIO et Mailpit réels ; aucune soumission cliente réelle effectuée.
 L’identité WorkOS est un double explicite dans les tests HTTP, pas une connexion réelle.
-Pas de déploiement ni d’envoi Resend de cette fonctionnalité dans cette session.
+Publié le 26 novembre 2026 : signature publique et archivage vérifiés sur coverview.ch, email technique accepté par Resend. La session réelle du responsable reste non vérifiée ; [preuves de production](../../../../../roadmap/evidence/publication-forms-2026-11-26.md).
 
 Activation : migration additive `0086`, `PUBLIC_LSA45_ENABLED=true`, `LSA45_OWNER_EMAIL`
 et `LSA45_NOTIFY_EMAIL`, stockage documentaire et adaptateur d’email opérationnels. Le

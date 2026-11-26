@@ -20,3 +20,7 @@ Publier le site préparé (accueil bleu conservé, contact, LSA 45, lettre LAMal
 Conserver images et configuration antérieures (version observée 18a678a). Remettre leur RELEASE et leur Caddyfile, désactiver nouveaux flags, relancer api/www/apps seulement. Conserver les tables additives et documents reçus ; aucune migration destructive. Sauvegardes dans le répertoire privé de la pile.
 
 Preuves : roadmap/evidence/publication-forms-2026-11-26.md. Session Codex principale, aucun sous-agent ; réglage exact du modèle/effort non observable.
+
+## État de livraison
+
+Publié le 26 novembre : api/apps 7823f27, site 69c81eb. Retour arrière préparé et sauvegarde restaurée. Preuves et limites du compte propriétaire et de la copie hors serveur dans le ledger ; aucune clôture globale de roadmap déduite de cette publication.
