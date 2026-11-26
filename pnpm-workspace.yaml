@@ -21,3 +21,4 @@ verifyDepsBeforeRun: error
 # Le remplacement reste borné à ce parent ; génération/migration vérifiées.
 overrides:
   "@esbuild-kit/core-utils>esbuild": 0.28.2
+  "proxy-addr": 2.0.8

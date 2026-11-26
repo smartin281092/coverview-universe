@@ -17,3 +17,7 @@ Audit initial : 86 avis, dont un critique proxy-addr 2.0.7 dans le CLI shadcn (n
 ## Non vérifié à ce stade
 
 Déploiement, migration de production, livraison Resend et session réelle du créateur encore à exécuter. Node local 24.13.1 inférieur à la contrainte 24.20+ ; les images utilisent Node 24. Aucun sous-agent ; réglage exact modèle/effort non observable.
+
+## Correctifs de dépendances — vérifiés
+
+Correctif ciblé séparé : proxy-addr 2.0.8 (override) supprime l’avis critique ; Zod 4.6.6 est aligné sur les six consommateurs directs, sans migration majeure ni modification manuelle du lockfile. Audit après correction : zéro critique, 27 élevés, 44 modérés et 14 faibles préexistants (dont Zod transitif du CLI shadcn). Ces avis ne sont pas déclarés résolus ; leur traitement global reste séparé. Types API, 21 tests et build/check-www repassent avec les versions corrigées. Aucun nouvel outil ou fournisseur.
