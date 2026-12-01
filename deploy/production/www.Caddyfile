@@ -21,6 +21,9 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
 		-Server
 	}
+	# Revalider les pages après déploiement ; seuls les assets versionnés sont immuables.
+	@pages not path /_astro/* /terrain/* /map/*
+	header @pages Cache-Control "no-cache"
 	@assets path /_astro/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 	# Relief et objets de la carte 3D : fichiers versionnés dans le chemin (/terrain/v1,

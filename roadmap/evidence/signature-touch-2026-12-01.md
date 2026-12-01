@@ -21,3 +21,11 @@ UI tsc et lint ciblé réussis. Vérification Wallet/Astro, téléchargement PDF
 - Incident outillage : l’installation du WebKit du CLI a nettoyé l’ancien cache Chromium ; navigateur attendu par le dépôt réinstallé avec PLAYWRIGHT_SKIP_BROWSER_GC=1, check-www ensuite réussi. Aucun changement de dépendances.
 
 Publication encore à exécuter, images de retour arrière www:69c81eb / apps:7823f27 ; API et base inchangées.
+
+## Production — 1 décembre
+
+Frontends www/apps eec5f4a construits sur serveur, sept services sains ; API reste 7823f27, aucune migration. RELEASE=eec5f4a, ancienne configuration conservée dans /var/backups/coverview-astra/20261201-before-eec5f4a/release.env. Tag apps:69c81eb manquant détecté avant mutation, recréé depuis l’image active 7823f27 pour rendre le retour arrière cohérent.
+
+Premier contrôle navigateur : ancienne page encore en cache heuristique (ancien SVG et CSS CoVzvGF0). Le serveur sert bien le nouveau HTML et CSS BNq6Ikl4, confirmé par GET neuf avec paramètre de version. Correction complémentaire : Cache-Control:no-cache sur les documents non versionnés du site ; Wallet possède déjà ce réglage. Cette modification Caddy est déployée séparément comme configuration montée, sans nouvelle version applicative.
+
+Sur le nouveau site public : oracle tactile Chromium réussi (303 touchmove trusted), envoi réel du LSA45 lsa_4e11b067-d8d2-41e0-9a1f-0db026f5eb0e marqué TEST TECHNIQUE SIGNATURE MOBILE - SANS VALEUR CLIENT ; état terminé conservé après rechargement. Email et métadonnées d’archive à confirmer ci-dessous.
