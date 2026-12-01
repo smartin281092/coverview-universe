@@ -29,3 +29,14 @@ Frontends www/apps eec5f4a construits sur serveur, sept services sains ; API res
 Premier contrôle navigateur : ancienne page encore en cache heuristique (ancien SVG et CSS CoVzvGF0). Le serveur sert bien le nouveau HTML et CSS BNq6Ikl4, confirmé par GET neuf avec paramètre de version. Correction complémentaire : Cache-Control:no-cache sur les documents non versionnés du site ; Wallet possède déjà ce réglage. Cette modification Caddy est déployée séparément comme configuration montée, sans nouvelle version applicative.
 
 Sur le nouveau site public : oracle tactile Chromium réussi (303 touchmove trusted), envoi réel du LSA45 lsa_4e11b067-d8d2-41e0-9a1f-0db026f5eb0e marqué TEST TECHNIQUE SIGNATURE MOBILE - SANS VALEUR CLIENT ; état terminé conservé après rechargement. Email et métadonnées d’archive à confirmer ci-dessous.
+
+## Livraison confirmée
+
+- Configuration Caddy 56aee1a validée avant activation. HTTPS /lsa-45 renvoie Cache-Control:no-cache ; chunk SignaturePad.DamosxM6.js conserve public,max-age=31536000,immutable. Ancien Caddyfile sauvegardé avec release.env. Aucun changement du proxy partagé, du DNS, de l’API ou des données existantes.
+- Reçu technique unique lsa_4e11b067-d8d2-41e0-9a1f-0db026f5eb0e : completed, email_state=sent vers sebastien@coverview.ch, un trait de 21 points ; archive 146 836 octets, SHA-256 d0e11cbb33e3ab4bee5038015cb74a1c944604291d0c4dee85007cd55ea73601. L’état sent prouve l’acceptation par le fournisseur, pas la lecture dans la boîte mail.
+- Session WebKit neuve sur l’URL publique sans paramètre : oracle conservé réussi, 304 mouvements DOM, effacement/reprise, seconde touche, annulation, capture réelle souris et clavier. Console : zéro erreur, zéro avertissement. Oracle Chromium tactile réel CDP également réussi sur le site publié avant l’envoi.
+- Frontières dependency-cruiser : zéro erreur, six avertissements historiques Astro. Aucun package ajouté. Checkout principal non modifié ; artefacts techniques non versionnés dans son output/playwright et .preview.
+
+Limites : pas d’iPhone physique connecté, gestes WebKit injectés explicitement distingués du tactile Chromium piloté par le moteur. Pas de nouvelle validation de connexion WorkOS du propriétaire ni de parcours Wallet authentifié ; le composant commun est inclus dans l’image apps eec5f4a, compilée et saine. Aucun envoi à un assureur. Un seul email technique vers le propriétaire.
+
+Retour arrière : restaurer release.env et www.Caddyfile de /var/backups/coverview-astra/20261201-before-eec5f4a dans /opt/coverview-astra, puis recréer seulement www/apps avec docker compose up -d --no-deps --wait. Les anciens tags sont conservés ; aucune restauration de base requise.

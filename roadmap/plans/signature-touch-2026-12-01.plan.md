@@ -10,3 +10,7 @@ Mandat : corriger la saisie intermittente sur Chrome iPhone ; publication déjà
 Oracle conservé : scripts/browser/verify-signature-pad.js, à exécuter via playwright-cli run-code --filename après affichage du pad. Ce script ne transmet aucune signature. Preuves : ../evidence/signature-touch-2026-12-01.md.
 
 G-18 : aucun iPhone physique disponible ; ne pas assimiler WebKit Windows ou Chromium mobile à une validation matérielle iOS. Session principale seule, modèle/effort exact non observable.
+
+## État final
+
+Livré le 1 décembre 2026 : www/apps eec5f4a, configuration de cache 56aee1a. Gestes et reprise vérifiés sur la publication ; document technique archivé et email accepté. Limite de validation matérielle iPhone conservée dans le ledger.
