@@ -12,7 +12,7 @@ Les [packs des assurances complémentaires](src/supplementary-products/README.md
 
 ## Périmètre et consommation
 
-`SignatureEvidence` présente des faits déjà autorisés et un tracé reçu, sans décision métier. `formatZurichDateTime` et `parseZurichDateTime` partagent la conversion civile Europe/Zurich, à la minute ou à la seconde pour les constats post-signature ; le parseur refuse les heures ambiguës/inexistantes. Le pad Wallet dispose de commandes clavier en plus du pointeur et du tactile.
+`SignatureEvidence` présente des faits déjà autorisés et un tracé reçu, sans décision métier. `formatZurichDateTime` et `parseZurichDateTime` partagent la conversion civile Europe/Zurich, à la minute ou à la seconde pour les constats post-signature ; le parseur refuse les heures ambiguës/inexistantes. Le pad commun utilise une surface HTML au ratio 3:1, des gestes tactiles natifs non passifs (un doigt suivi par identifiant) et la capture du pointeur pour souris/stylet. Les interruptions libèrent la saisie ; le bouton Effacer reste hors du tracé. Les coordonnées normalisées et limites restent compatibles avec les PDF. Il dispose aussi de commandes clavier.
 
 `parseZurichDateTime` convertit un champ civil `datetime-local` en instant pour les échéances explicites d'orientation. Indépendant du fuseau du navigateur, il refuse les heures inexistantes ou ambiguës au changement d'heure ; les contraintes métier et la validation finale restent dans les contrats/API. Son oracle DST est exécuté depuis Wallet.
 

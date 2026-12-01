@@ -40,8 +40,19 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
   const field = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const signing = useRef<HTMLDivElement>(null);
   const [zoomPage, setZoomPage] = useState(1);
   const current = copy.steps[step - 1];
+  useEffect(() => {
+    const root = signing.current;
+    const island = root?.querySelector<HTMLElement>(".lsa-signature-island");
+    if (!root || !island) return;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--signature-height", island.getBoundingClientRect().height + "px");
+    });
+    observer.observe(island);
+    return () => observer.disconnect();
+  }, [step, status?.state]);
   useEffect(() => {
     const controller = new AbortController();
     try {
@@ -323,7 +334,7 @@ export function Lsa45Form({ apiUrl }: { apiUrl: string }) {
           <p className="lsa-privacy">{copy.privacy}</p>
         </div>
       ) : (
-        <div className="lsa-signing">
+        <div className="lsa-signing" ref={signing}>
           <header className="lsa-document-heading">
             <p className="stage-label">{copy.document}</p>
             <h1 ref={heading} tabIndex={-1}>

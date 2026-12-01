@@ -393,13 +393,10 @@
     justify-content: center;
   }
   .pdf-recipient .lsa-signature-island {
-    padding: 14px 18px;
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
   }
   .pdf-recipient .lsa-signature-pad {
     width: 100%;
-  }
-  .pdf-recipient .lsa-signature-pad svg {
-    max-height: 120px;
   }
   .pdf-signature-actions .lsa-consent {
     font-size: 11px;
