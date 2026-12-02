@@ -1,5 +1,7 @@
 export const content = {
   brand: "CoverView",
+  socialImageAlt:
+    "CoverView — Advanced Insurance Solutions. Logo blanc sur une nébuleuse discrète bleu nuit et violet.",
   skip: "Aller au contenu",
   navigation: "Navigation principale",
   home: "Accueil",
