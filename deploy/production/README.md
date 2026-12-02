@@ -119,3 +119,9 @@ Accueil, contact, LSA45, résiliation LAMal avec annuaire et PDF à faire signer
 Sauvegarde avant publication : /var/backups/coverview-astra/20261126-before-7823f27, base et documents, configuration privée. Restauration isolée et migration à 89 vérifiées. Copie chiffrée hors serveur NON exécutée : validation automatique refuse cette exportation sans autorisation spécifique ; question utilisateur en attente. Les sauvegardes historiques hors serveur ne remplacent pas cette copie actuelle.
 
 Retour arrière prépublication : restaurer .env, api.env et www.Caddyfile depuis ce dossier, puis docker compose up -d --no-deps --wait api apps www. Ne pas effacer les tables additives ni les archives reçues. [Preuves](../../roadmap/evidence/publication-forms-2026-11-26.md).
+
+## Comparateur des complémentaires et zone de signature — 2 décembre 2026
+
+Release b528c54 (API, apps, www) puis www 13eade9. Migration 0089 additive (90 au total). Les tables `supplementary_catalogs` et `supplementary_premiums` se chargent comme les données santé : import CLI sur une base locale migrée (`supplementary.import.ts`), `pg_dump --data-only -Fc -t supplementary_catalogs -t supplementary_premiums`, puis `pg_restore --data-only --single-transaction` dans le conteneur `postgres`. Un nouveau relevé crée un nouveau catalogue servi automatiquement (relu toutes les 30 s), sans purge des anciens.
+
+Sauvegarde : /var/backups/coverview-astra/20261202T1720Z-before-b528c54 (base, documents, configuration). Retour arrière et preuves : [release-2026-12-02](../../roadmap/evidence/release-2026-12-02.md).

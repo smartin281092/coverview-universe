@@ -68,7 +68,7 @@ Transaction unique sous verrou consultatif, insertion des primes par lots de 4 0
 
 ## État réel
 
-Fonctionnel localement (19 novembre 2026) : import du relevé complet, migration appliquée sur base vierge, catalogue, devis, assistant par règles et commandes avec avis envoyé par l’adaptateur local ; tests du module sur PostgreSQL réel. Interprétation OpenAI vérifiée seulement avec une réponse simulée (aucune clé dans l’environnement de recette). Pas d’import en production ni de déploiement.
+Fonctionnel localement (19 novembre 2026) : import du relevé complet, migration appliquée sur base vierge, catalogue, devis, assistant par règles et commandes avec avis envoyé par l’adaptateur local ; tests du module sur PostgreSQL réel. Interprétation OpenAI vérifiée seulement avec une réponse simulée (aucune clé dans l’environnement de recette). En production depuis le 2 décembre 2026 (release b528c54, migration 0089) : catalogue `slc_2027_3d1031cebd182e20b1d2c715` restauré depuis un import local en données seules ; catalogue, devis et assistant (moteur OpenAI, clé de production) vérifiés en ligne ; aucune commande de test envoyée. Preuves : [release-2026-12-02](../../../../../roadmap/evidence/release-2026-12-02.md).
 
 Limites : six localités de référence (pas de zones par NPA) ; prix d’Atupri absents (pare-feu) ; rattachement des variantes du calculateur par mots, imparfait quand le calculateur décrit un autre axe (sommes assurées) — ces prix valent alors pour toutes les variantes ; prestations limitées aux accidents repérées par leur libellé seulement ; plafond d’appels OpenAI par instance, pas global.
 
