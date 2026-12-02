@@ -96,7 +96,7 @@ L'objectif n'est jamais de maximiser le nombre de fichiers, classes, couches, pa
 - **G-14 — Timeout sur toute opération externe, borne sur toute liste.**
 - **G-15 — Toute convention vérifiable mécaniquement DOIT être imposée par l'outillage.** Le référentiel documente le pourquoi, l'outillage impose le quoi.
 - **G-16 — Toute dépendance ajoutée** = besoin justifié + checklist `dependencies.md` + déclaration dans le compte rendu.
-- **G-17 — Aucun changement significatif sans plan persisté validé.** Un plan de slice (`roadmap/plans/S-xxx.plan.md`) DOIT être écrit, soumis et explicitement approuvé (« GO S-xxx ») avant exécution (`program.md` — origine HRN-P-011, HRN-INTAKE).
+- **G-17 — Aucun changement significatif sans plan persisté.** Le plan de la fonctionnalité (`roadmap/plans/S-xxx.plan.md`) DOIT être écrit ou complété au démarrage, avec ses décisions par défaut consignées, puis exécuté sans attendre d'approbation (`program.md` PROG-24, décision du 2026-11-20 ; origine HRN-P-011, HRN-INTAKE).
 - **G-18 — Ledger de livraison.** Chaque élément du compte rendu porte un statut **vérifié / fait non vérifié / supposé**. « Vérifié » exige un oracle passé — jamais une déclaration. Un élément « supposé » DOIT nommer l'hypothèse et son **rayon d'impact** : ce qu'il faudrait changer si elle est fausse (origine HRN-DLV-003/006).
 
 ## 4. Résolution de conflits
@@ -168,13 +168,13 @@ Charger uniquement les fichiers pertinents pour la tâche, plus le `README.md` d
 - **Standard** (comportement modifié dans un module) : implémentations existantes, conventions du module, consommateurs, permissions et événements concernés.
 - **Significatif** (nouveau parcours, contrat, schéma, permission) : checklist complète — fonctionnalités similaires, tous les consommateurs, tous les frontends, permissions, événements, rooms, jobs, migrations, doublons.
 
-### 6.2 Plan persisté et validé (changement significatif — G-17)
+### 6.2 Plan persisté (changement significatif — G-17)
 
-Créer `roadmap/plans/S-xxx.plan.md` depuis `templates/slice.plan.md` : **questions bloquantes en tête** (PROG-15, format fermé avec défaut proposé), objectif, hypothèses posées (réversibles uniquement), inconnues réversibles restantes (→ ≤ 3 questions bornées, G-01), DoD avec oracles, modules et apps concernés, permissions, données, événements, satellites à charger (et exclusions), risques, hors-périmètre. Soumettre le plan et **attendre l'approbation explicite** avant d'exécuter. Un plan portant des questions bloquantes NE DOIT PAS être approuvé par un « GO » nu : l'approbation porte les réponses (« GO S-xxx · 1a 2b », ou « GO S-xxx · défauts »). Déviation majeure en cours d'exécution ⇒ retour en revue de plan, jamais de dérive silencieuse (origine HRN-INTAKE-004). Les tâches triviales ou standards se contentent d'un plan conversationnel court — la proportionnalité s'applique.
+Créer `roadmap/plans/S-xxx.plan.md` depuis `templates/slice.plan.md` : **questions bloquantes en tête** (PROG-15, format fermé avec défaut proposé), objectif, hypothèses posées (réversibles uniquement), inconnues réversibles restantes (→ ≤ 3 questions bornées, G-01), DoD avec oracles, modules et apps concernés, permissions, données, événements, satellites à charger (et exclusions), risques, hors-périmètre. Depuis PROG-24, **aucune attente d'approbation** : trancher chaque question par le meilleur défaut, l'enregistrer `{ref, question, answer, evidence}`, puis exécuter. Un élargissement ou une déviation est consigné dans le plan (diff), jamais silencieux, sans retour en revue (origine HRN-INTAKE-004). Les actes irréversibles ou externes restent préparés puis exécutés sur demande. Les tâches triviales ou standards se contentent d'un plan conversationnel court — la proportionnalité s'applique.
 
 ### 6.3 Implémenter le plus petit changement cohérent
 
-Complet pour le parcours ciblé, limité au besoin, cohérent avec l'architecture, sans refactoring non lié (G-13). Une seule slice en cours à la fois (PROG-04) — sauf voie rapide, qui n'ouvre pas de slice (PROG-19). **Après une compaction de contexte**, relire le plan et son journal de vérification avant de reprendre : le contexte est un cache, l'état vit dans les artefacts, et reprendre de mémoire est la façon la plus courante de perdre une décision déjà prise ou de refaire une tentative déjà échouée.
+Complet pour le parcours ciblé, limité au besoin, cohérent avec l'architecture, sans refactoring non lié (G-13). Plusieurs fonctionnalités peuvent être en cours en parallèle, chacune dans sa branche et son worktree, avec les règles d'isolation de PROG-24 (migrations, base/ports, packages partagés, `main` vert). **Après une compaction de contexte**, relire le plan et son journal de vérification avant de reprendre : le contexte est un cache, l'état vit dans les artefacts, et reprendre de mémoire est la façon la plus courante de perdre une décision déjà prise ou de refaire une tentative déjà échouée.
 
 ### 6.4 Vérifications proportionnées — échelle d'oracles
 

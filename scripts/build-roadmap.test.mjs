@@ -135,5 +135,24 @@ test('un mandat désactivé ou incomplet ne déclenche pas un relais autorisé',
   const f=fixture(t,{state:{schema_version:1,execution,slices:{}}});build(f.root);
   assert.match(readFileSync(f.local('roadmap/prompts/S-001.prompt.md'),'utf8'),/Répondre « GO S-001/);
   f.putJSON('roadmap/state.json',{schema_version:1,execution:{...execution,active:true,evidence:''},slices:{}});
-  assert.throws(()=>build(f.root),/Mandat d’exécution séquentielle incomplet/);
+  assert.throws(()=>build(f.root),/Mandat d’exécution incomplet/);
+});
+
+test('mandat parallèle (PROG-24) : plusieurs fonctionnalités running, dépendances non bloquantes',t=>{
+  const execution={active:true,mode:'parallel-features',authorization:'Fonctionnalités parallèles.',evidence:'Message de test.'};
+  const f=fixture(t,{state:{schema_version:1,execution,slices:{}}});
+  const specs=JSON.parse(readFileSync(f.local('roadmap/specs/test.json'),'utf8'));
+  specs.push({...specs[0],id:'S-002',title:'Relire un document lié',depends_on:['S-001'],priority:2});
+  f.putJSON('roadmap/specs/test.json',specs);
+  const q=specs[0].questions[0],decision={ref:q.ref,question:q.question,answer:'défaut',evidence:'Choix délégué consigné.'};
+  const running={status:'running',approval:'Mandat PROG-24',decisions:[decision]};
+  const slices={'S-001':running,'S-002':running};
+  f.putJSON('roadmap/state.json',{schema_version:1,execution,slices});
+  build(f.root);
+  const prompt=readFileSync(f.local('roadmap/prompts/S-002.prompt.md'),'utf8');
+  assert.match(prompt,/PROG-24/);
+  assert.ok(!prompt.includes('Répondre « GO S-002'));
+  assert.ok(!prompt.includes('créer immédiatement la tâche suivante'));
+  f.putJSON('roadmap/state.json',{schema_version:1,execution:{...execution,mode:'sequential-fresh-tasks'},slices});
+  assert.throws(()=>build(f.root),/dépendances non terminées|Plusieurs slices running/);
 });

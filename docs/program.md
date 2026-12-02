@@ -1,6 +1,6 @@
 # Programme, slices et livraison
 
-Pour la séquence CoverView autorisée le 2026-09-05, **PROG-23** s'applique aux gates, décisions et relais décrits ci-dessous : aucun GO redondant ni arrêt systématique après une slice vérifiée.
+> **Depuis le 2026-11-20, [PROG-24](#prog-24--fonctionnalités-parallèles-et-non-bloquantes-décision-du-2026-11-20) prime** : fonctionnalités parallèles, aucun GO ni validation préalable, dépendances non bloquantes. Les règles ci-dessous sur le WIP = 1, les dépendances `done`, l'attente du GO et le relais séquentiel sont remplacées ; le reste s'applique.
 
 > **Résumé** : la planification vit dans des artefacts versionnés (`ROADMAP.md`, `roadmap/backlog.yaml`), jamais en tête ni en conversation. L'unité de travail est la vertical slice, une seule en cours à la fois, avec plan persisté validé avant exécution et livraison classée vérifié / fait non vérifié / supposé.
 
@@ -16,11 +16,11 @@ Chaque entrée du backlog est par défaut une slice verticale (ARCH-01) : livrab
 
 `idea → specified → ready → running → review → done`. Une slice significative ne passe `ready` que lorsque son plan est approuvé (G-17). `review` = compte rendu livré, en attente de validation humaine. `done` = définition de terminé (CLAUDE.md §7) satisfaite.
 
-## PROG-04 — WIP = 1
+## PROG-04 — WIP = 1 *(remplacé par PROG-24)*
 
 Une seule slice en `running` à la fois. Le focus est l'arme du solo : terminer avant d'ouvrir. Toute idée surgissant en cours de route va dans le backlog en `idea` — jamais en exécution immédiate.
 
-## PROG-05 — Dépendances explicites (origine HRN-PROG-003)
+## PROG-05 — Dépendances explicites (origine HRN-PROG-003) *(non bloquantes depuis PROG-24)*
 
 `depends_on` renseigné ; ne jamais lancer une slice dont les dépendances ne sont pas `done`.
 
@@ -194,7 +194,35 @@ La roadmap détaillée applique DOC-10 avec des sources de rédaction dans `road
 
 Le statut par défaut est `specified`, sans approbation. Une autorisation et les réponses aux questions du plan sont nécessaires avant `ready` ; leur présence structurelle est contrôlée, leur vérité doit être vérifiée par l'agent. Une preuve de décision déjà acquise s'applique sans nouvelle demande utilisateur. Le [mode d'emploi](../roadmap/README.md) décrit le format de l'état, les liens complémentaires à la source et les vérifications. La couverture complète reste une preuve documentaire, distincte des résultats d'implémentation de PROG-08.
 
-## PROG-23 — Séquence autorisée et décisions déléguées
+## PROG-23 — Séquence autorisée et décisions déléguées *(séquence remplacée par PROG-24 ; décisions déléguées maintenues)*
 
 Le [mandat utilisateur et protocole de relais](../roadmap/execution-policy.md) autorise le lancement de S-000a puis l'enchaînement des slices dans de nouvelles tâches Astra Ultra, avec choix documenté des meilleurs défauts. Ce document est la source unique de cette exception à PROG-03/07/08/15/16/17/22 et aux procédures associées. Consigner l'autorisation et les réponses effectives au début de chaque slice, garder WIP=1, les dépendances done et les oracles. Une preuve métier ou externe manquante n'est jamais remplacée par un défaut choisi.
 
+## PROG-24 — Fonctionnalités parallèles et non bloquantes (décision du 2026-11-20)
+
+Décision utilisateur du 2026-11-20 : « Les slices ne doivent plus être bloquantes. Le développement doit pouvoir être fluide et s'enchaîner sans attendre la revue et la validation […] Plus parler de fonctionnalité que de slice et qu'elles peuvent donc toutes être potentiellement lancées en même temps. » Cette règle **remplace** PROG-03 (gate `ready`), PROG-04 (WIP = 1), PROG-05 (dépendances `done`), l'attente du « GO » de PROG-07/PROG-16, l'étape 4 de PROG-08 et le relais séquentiel de PROG-23. Son état machine est `execution.mode: parallel-features` dans `roadmap/state.json`.
+
+**Vocabulaire.** On parle de **fonctionnalité**. Les identifiants `S-xxx` restent les clés stables des plans, preuves et états : aucune renumérotation, aucun renommage de fichier.
+
+**Lancer sans attendre.**
+
+- Aucune approbation humaine préalable. Une fonctionnalité significative écrit ou complète son plan au démarrage, puis s'exécute immédiatement.
+- Les questions du plan sont tranchées par l'agent : meilleur défaut pour le projet, enregistré `{ref, question, answer, evidence}` dans l'état. L'utilisateur relit après coup et peut renverser un choix ; ce renversement devient une modification, pas un blocage rétroactif.
+- Le périmètre peut s'élargir quand des fonctionnalités se recoupent : consigner l'élargissement dans le plan (diff), sans retour en revue. Réutiliser et étendre l'existant plutôt que dupliquer.
+- `review` n'est plus une attente : l'agent clôt (`done`) quand ses oracles et la revue produit de `execution-policy.md` sont passés. Un oracle qui exige réellement un avis humain (V5) reste « non vérifié » au ledger sans empêcher la clôture du reste.
+
+**Paralléliser.**
+
+- Plusieurs fonctionnalités peuvent être `running` en même temps ; l'utilisateur peut passer de l'une à l'autre à tout moment. L'état de reprise vit dans le plan, son journal et la branche, jamais dans la conversation.
+- `depends_on` devient un **contexte** : lire l'état des fonctionnalités liées. Si une brique manque, construire le minimum nécessaire ou poser un contrat explicite, le noter dans les deux plans ; la fonctionnalité propriétaire le reprend sans doublon.
+
+**Le prix du parallélisme — obligatoire.**
+
+1. Une branche et un worktree par fonctionnalité ; jamais deux fonctionnalités dans le même checkout.
+2. Migrations Drizzle : générées dans la branche, régénérées ou renumérotées lors de l'intégration sur `main` après rebase. Jamais deux migrations au même numéro sur `main` ; ne pas modifier une table qu'une autre branche en cours fait évoluer sans lire cette branche.
+3. Base locale, ports et services propres à chaque worktree (ou schéma distinct) ; ne jamais arrêter ni migrer les services d'un autre worktree.
+4. `packages/contracts`, `packages/api-client` et `packages/ui` : changements additifs en parallèle. Un changement cassant s'intègre seul et en premier.
+5. Rebase sur `main` à chaque reprise ; `main` reste vert (typecheck, lint, tests, `boundaries`, `check:roadmap`).
+6. Une fonctionnalité incomplète déployée reste derrière un flag ou une route non exposée.
+
+**Inchangé.** Ledger G-18 et oracles (PROG-10), aucune preuve externe ni validation inventée, aucune donnée réelle fictive, pas de commit sur `main`, push ou déploiement sans demande, protections Infomaniak de PROJECT. Les actes irréversibles ou externes — envoi réel à un client ou un assureur, migration de données de production, engagement juridique ou financier — sont préparés complètement puis exécutés seulement sur demande. La voie rapide (PROG-19) reste valable.

@@ -1,6 +1,18 @@
-# Exécution séquentielle autorisée
+# Exécution autorisée
 
-## Pilotage courant — décision du 4 octobre 2026
+## Pilotage courant — décision du 20 novembre 2026
+
+Message utilisateur du 2026-11-20 (claude.ai) : « Les slices ne doivent plus être bloquantes. Le développement doit pouvoir être fluide et s'enchaîner sans attendre la revue et la validation car beaucoup se mêlent entre elles aussi finalement et leur scope s'élargit. Plus parler de fonctionnalité que de slice et qu'elles peuvent donc toutes être potentiellement lancées en même temps. Surtout que je suis tout seul sur le projet et que parfois je peux avoir besoin de passer sur le dev d'une autre fonctionnalité. »
+
+Règle applicable : [PROG-24](../docs/program.md#prog-24--fonctionnalités-parallèles-et-non-bloquantes-décision-du-2026-11-20). État machine : `execution.mode: parallel-features`.
+
+- Plusieurs fonctionnalités `running` simultanément, chacune dans sa branche et son worktree. Pas de relais séquentiel obligatoire, pas de tâche successeur imposée.
+- Aucun GO, aucune attente de revue humaine : décisions par défaut consignées, clôture par l'agent sur oracles et revue produit (section « Revue produit » ci-dessous, toujours valable).
+- Dépendances non bloquantes : construire le minimum manquant ou poser un contrat explicite, sans doublon.
+- Remplacé : « un seul auteur actif », « une seule slice `running` », « dépendances réellement done », le relais « Nouvelle tâche, nouveau contexte » et les réglages de modèle imposés par tâche. Maintenus : aucune preuve externe inventée, pas de commit sur `main`, push ou déploiement sans demande, sauvegarde `pg_dump` avant migration d'une base locale, protections Infomaniak, interdiction des fixtures et tests de surface comme travail de livraison.
+
+
+## Pilotage antérieur — décision du 4 octobre 2026
 
 Réponse utilisateur « 1a 2a 3b » au bilan du lot 4. Le programme Partner continue dans **Claude Code**, sur la branche `claude/partner-integration`. Aucun nouveau relais Codex n'est créé pour ce mandat.
 

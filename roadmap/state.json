@@ -797,10 +797,14 @@
   },
   "execution": {
     "active": true,
-    "mode": "sequential-fresh-tasks",
-    "authorized_at": "2026-09-05",
-    "authorization": "Autonomie complète réaffirmée le 2026-09-06 : enchaîner la roadmap, une nouvelle tâche gpt-6-astra / ultra par slice, avec revue critique produit, améliorations et seconde revue avant validation selon roadmap/execution-policy.md.",
-    "evidence": "Message utilisateur 01a0734f-fd18-76a0-a2e5-d0cf7ddd7c78 dans la tâche 01a072f8-6263-7ed0-8b49-0b384c54bf9d ; roadmap/execution-policy.md ; message utilisateur de la tâche 01a077bc-b0f8-7630-a4fe-861eec6e71f4 après inscription Authenticator, 2026-09-06.",
-    "policy": "roadmap/execution-policy.md"
+    "mode": "parallel-features",
+    "authorized_at": "2026-11-20",
+    "authorization": "Fonctionnalités parallèles et non bloquantes (PROG-24) : aucun GO ni validation préalable, plusieurs fonctionnalités running, dépendances comme contexte, défauts consignés par l’agent.",
+    "evidence": "Message utilisateur du 2026-11-20 dans claude.ai ; docs/program.md PROG-24 ; roadmap/execution-policy.md (pilotage courant).",
+    "policy": "roadmap/execution-policy.md",
+    "previous": {
+      "mode": "sequential-fresh-tasks",
+      "authorized_at": "2026-09-05"
+    }
   }
 }

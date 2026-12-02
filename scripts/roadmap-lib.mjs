@@ -57,7 +57,8 @@ export function validateModel(slices, units, state, questionText, root) {
   }
   const order=sortSlices(slices);
   if (!state||state.schema_version!==1||typeof state.slices!=='object'||Array.isArray(state.slices)) fail('État de programme invalide.');
-  if (state.execution && (typeof state.execution.active!=='boolean'||state.execution.mode!=='sequential-fresh-tasks'||!state.execution.authorization?.trim()||!state.execution.evidence?.trim())) fail('Mandat d’exécution séquentielle incomplet.');
+  if (state.execution && (typeof state.execution.active!=='boolean'||!['sequential-fresh-tasks','parallel-features'].includes(state.execution.mode)||!state.execution.authorization?.trim()||!state.execution.evidence?.trim())) fail('Mandat d’exécution incomplet.');
+  const parallel=state.execution?.active===true&&state.execution.mode==='parallel-features';
   let running=0;
   for (const [id,v] of Object.entries(state.slices)) {
     if (!ids.has(id)||!['idea','specified','ready','running','review','done'].includes(v.status)) fail(`État de slice inconnu/invalide : ${id}`);
@@ -66,9 +67,9 @@ export function validateModel(slices, units, state, questionText, root) {
     if (['ready','running','review','done'].includes(v.status)) for (const q of slices.find(s=>s.id===id).questions) {
       if(!v.decisions?.some(d=>d.ref===q.ref&&d.question===q.question&&d.answer?.trim()&&d.evidence?.trim())) fail(`${id} : réponse et preuve absentes pour ${q.ref} — ${q.question}`);
     }
-    if(v.status==='running'&&!slices.find(s=>s.id===id).depends_on.every(d=>state.slices[d]?.status==='done')) fail(`${id} : dépendances non terminées`);
+    if(!parallel&&v.status==='running'&&!slices.find(s=>s.id===id).depends_on.every(d=>state.slices[d]?.status==='done')) fail(`${id} : dépendances non terminées`);
   }
-  if(running>1) fail('Plusieurs slices running.');
+  if(!parallel&&running>1) fail('Plusieurs slices running.');
   return order;
 }
 export function compileCoverage(slices, inventory, extraLinks, context) {
