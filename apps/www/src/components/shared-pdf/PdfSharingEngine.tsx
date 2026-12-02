@@ -134,12 +134,11 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
     const poll = async () => {
       try {
         const result = await api.item(document.id);
+        // Load the preview before the state changes: leaving "checking" ends this effect.
+        const data = result.state === "draft" ? await api.ownerPdf(result.id, "source") : null;
         if (disposed) return;
+        if (data) setBytes(data);
         setDocument(result);
-        if (result.state === "draft") {
-          const data = await api.ownerPdf(result.id, "source");
-          if (!disposed) setBytes(data);
-        }
       } catch (cause) {
         if (!disposed) setError(errorText(cause));
       } finally {
