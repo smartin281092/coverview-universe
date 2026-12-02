@@ -243,9 +243,14 @@
   position: absolute;
   inset: 0;
 }
+/* The page still scrolls under a finger; only the zone and its handles capture touch. */
 .pdf-sheet-edit .pdf-overlay {
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   cursor: crosshair;
+}
+.pdf-sheet-edit .pdf-overlay:focus-visible {
+  outline: 3px solid #5a769b;
+  outline-offset: -3px;
 }
 .pdf-signature-zone {
   position: absolute;
@@ -259,6 +264,64 @@
   font-size: clamp(9px, 1.4vw, 12px);
   pointer-events: none;
 }
+.pdf-signature-zone > span:first-child {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+  pointer-events: none;
+}
+.pdf-signature-zone[data-editable] {
+  overflow: visible;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: move;
+  background: #799cc32e;
+}
+.pdf-zone-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border: 2px solid #5a769b;
+  border-radius: 3px;
+  touch-action: none;
+}
+/* A 34px target around each visible handle. */
+.pdf-zone-handle::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+.pdf-zone-handle[data-corner="nw"] {
+  left: -8px;
+  top: -8px;
+  cursor: nwse-resize;
+}
+.pdf-zone-handle[data-corner="ne"] {
+  right: -8px;
+  top: -8px;
+  cursor: nesw-resize;
+}
+.pdf-zone-handle[data-corner="sw"] {
+  left: -8px;
+  bottom: -8px;
+  cursor: nesw-resize;
+}
+.pdf-zone-handle[data-corner="se"] {
+  right: -8px;
+  bottom: -8px;
+  cursor: nwse-resize;
+}
+.pdf-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .pdf-placement-controls {
   display: flex;
   flex-direction: column;
@@ -267,34 +330,20 @@
   margin: 28px auto;
   max-width: 790px;
 }
-.pdf-placement-controls fieldset {
-  border: 0;
-  padding: 0;
-  width: 100%;
-}
-.pdf-placement-controls legend {
+.pdf-zone-summary {
   font-size: 13px;
   color: #747a83;
-  margin-bottom: 12px;
+  margin: 0;
 }
-.pdf-coordinate-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-}
-.pdf-coordinate-grid label {
-  font-size: 12px;
-  color: #686d77;
-}
-.pdf-coordinate-grid input {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d7dbe0;
-  border-radius: 5px;
-  margin-top: 8px;
-  background: #fafafa;
-  color: #202736;
+.pdf-text-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: #2f5b8f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .pdf-recipient-signing {
   padding-bottom: calc(var(--signature-height, 300px) + 36px);
@@ -380,9 +429,6 @@
   }
   .pdf-document-list button > span:last-child {
     margin-left: auto;
-  }
-  .pdf-coordinate-grid {
-    grid-template-columns: 1fr 1fr;
   }
   .pdf-signature-actions {
     gap: 12px;
