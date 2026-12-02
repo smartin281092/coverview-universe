@@ -624,6 +624,13 @@
       "when": 1795621365664,
       "tag": "0088_shared_pdf_upload_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796226521826,
+      "tag": "0089_supplementary_insurance",
+      "breakpoints": true
     }
   ]
 }

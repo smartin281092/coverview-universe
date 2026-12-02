@@ -28,6 +28,7 @@ export function SelectField({
   name,
   value,
   defaultValue = "",
+  defaultOpen = false,
   onValueChange,
   options,
   placeholder,
@@ -44,6 +45,7 @@ export function SelectField({
   name?: string | undefined;
   value?: string | undefined;
   defaultValue?: string;
+  defaultOpen?: boolean | undefined;
   onValueChange?: ((value: string) => void) | undefined;
   options: (SelectFieldOption | SelectFieldGroup)[];
   placeholder?: string | undefined;
@@ -72,6 +74,7 @@ export function SelectField({
   return (
     <>
       <Select
+        defaultOpen={defaultOpen}
         value={current === "" && !hasEmpty ? "" : inner(current)}
         onValueChange={(next) => {
           const result = outer(next);

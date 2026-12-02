@@ -13,7 +13,8 @@
     "./partner": "./src/partner.ts",
     "./health-termination": "./src/health-termination.ts",
     "./termination-contacts": "./src/termination-contacts.ts",
-    "./shared-pdf": "./src/shared-pdf.ts"
+    "./shared-pdf": "./src/shared-pdf.ts",
+    "./supplementary-insurance": "./src/supplementary-insurance.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

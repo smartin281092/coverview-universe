@@ -9,10 +9,13 @@ import { ConsentBanner } from '@coverview/ui/consent';
 import { SiteHeader } from '../components/site/SiteHeader';
 import { siteLinks } from '../components/site/site-links';
 // ownHeader: the page shows the site header itself (home page, comparator).
-interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; privatePage?: boolean; minimal?: boolean; ownHeader?: boolean; }
-const { title, description, markdown, structuredData, privatePage = false, minimal = false, ownHeader = false } = Astro.props;
+interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; privatePage?: boolean; minimal?: boolean; ownHeader?: boolean; ogImage?: string; ogType?: 'website' | 'article'; }
+const socialImage = '/og/coverview-social-nebula-2026-12.jpg';
+const { title, description, markdown, structuredData, privatePage = false, minimal = false, ownHeader = false, ogImage = socialImage, ogType = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const image = new URL('/og/coverview-social-nebula-2026-12.jpg', Astro.site);
+const image = new URL(ogImage, Astro.site);
+const imageType = ogImage.endsWith('.png') ? 'image/png' : ogImage.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
+const imageAlt = ogImage === socialImage ? content.socialImageAlt : title;
 const links = siteLinks(Astro.site?.origin ?? Astro.url.origin);
 ---
 <!doctype html>
@@ -28,23 +31,23 @@ const links = siteLinks(Astro.site?.origin ?? Astro.url.origin);
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
     {structuredData && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />}
     <link rel="icon" type="image/svg+xml" href={icon} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="CoverView" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
     <meta property="og:image:secure_url" content={image} />
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:type" content={imageType} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={content.socialImageAlt} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content="fr_CH" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
-    <meta name="twitter:image:alt" content={content.socialImageAlt} />
+    <meta name="twitter:image:alt" content={imageAlt} />
   </head>
   <body class:list={{ 'landing-page': minimal }}>
     <a href="#main" class="skip-link">{content.skip}</a>

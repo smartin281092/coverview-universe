@@ -1,0 +1,120 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EditorialTable from './EditorialTable.astro';
+import { editorials, editorialIndexes, editorialAnchor, structuredEditorial, type Editorial } from '../content/editorial';
+import { editorialCopy } from '../content/fr/editorial-interface';
+import { guideCopy as copy } from '../content/fr/guides';
+interface Props { entry: Editorial; }
+const { entry } = Astro.props;
+const { data, Content, headings, body } = entry;
+const guide = data.guide!;
+const canonical = new URL(`/${data.slug}`, Astro.site).href;
+const listing = editorialIndexes.find((index) => index.entries.some((item) => item.data.slug === data.slug))!;
+const indexUrl = `/${listing.slug}#${editorialAnchor(data.slug)}`;
+const related = editorials.find((item) => item.data.guide && item.data.slug !== data.slug);
+const formatDate = (value: string) => new Intl.DateTimeFormat('fr-CH', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+const readingMinutes = new Intl.NumberFormat('fr-CH').format(Math.max(1, Math.ceil(body.split(/\s+/).length / 200)));
+---
+<Layout title={data.title} description={data.description} markdown={`/${data.slug}.md`} structuredData={structuredEditorial(entry, canonical)} ogImage={data.ogImage} ogType="article">
+  <section class="guide-shell">
+    <nav class="guide-breadcrumb" aria-label={copy.breadcrumb}>
+      <a href={indexUrl}>← {copy.home}</a><span aria-hidden="true">/</span><span>{guide.category}</span>
+    </nav>
+    <div class="guide-kicker"><span>{copy.format}</span><span>{guide.jurisdiction}</span><span>{guide.edition}</span></div>
+    <article class="guide-grid">
+      <div class="guide-body" data-editorial-body><Content components={{ table: EditorialTable }} /></div>
+      <aside class="guide-sidebar">
+        <div class="guide-sidebar-inner">
+          <div class="guide-author"><span class="guide-avatar" aria-hidden="true">CV</span><div><strong>{copy.by}</strong><span>{copy.updated} <time datetime={data.updatedAt}>{formatDate(data.updatedAt)}</time></span><span>{readingMinutes} {copy.reading}</span></div></div>
+          <nav class="guide-toc" aria-label={copy.contents}>
+            <p>{copy.contents}</p>
+            <ol>{headings.filter((heading) => heading.depth === 2).map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+          </nav>
+          <div class="guide-edition"><span>{copy.edition}</span><strong>{guide.edition}<span>{guide.pillar}</span></strong><p>{guide.jurisdiction}</p></div>
+          <a class="guide-markdown" href={`/${data.slug}.md`}>{editorialCopy.markdown} ↗</a>
+        </div>
+      </aside>
+    </article>
+    {related && <section class="guide-related" aria-label={copy.related}><div><span>{copy.related}</span><h2><a href={`/${related.data.slug}`}>{related.headings[0]?.text}</a></h2><p>{related.data.description}</p></div><a href={`/${related.data.slug}`} class="guide-related-link">{copy.view} <span aria-hidden="true">↗</span></a></section>}
+    <a class="guide-back" href={indexUrl}>← {copy.all}</a>
+  </section>
+</Layout>
+<style>
+  .guide-shell { max-width: 1184px; margin: auto; padding: 56px 32px 88px; }
+  .guide-breadcrumb { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 14px; color: var(--muted-foreground); margin-bottom: 36px; }
+  .guide-breadcrumb a:hover, .guide-back:hover { color: var(--foreground); text-decoration: underline; }
+  .guide-kicker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; font-size: 12px; font-weight: 500; }
+  .guide-kicker span { border: 1px solid var(--border); border-radius: 100px; padding: 6px 12px; background: var(--background); }
+  .guide-kicker span:first-child { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+  .guide-grid { display: grid; grid-template-columns: minmax(0, 740px) minmax(240px, 300px); column-gap: 64px; align-items: start; }
+  .guide-body { display: contents; }
+  .guide-body :global(> *) { grid-column: 1; min-width: 0; }
+  .guide-body :global(> h1) { grid-column: 1 / -1; max-width: 1000px; font-size: clamp(40px, 5.3vw, 68px); letter-spacing: -0.045em; line-height: 1.08; font-weight: 500; margin: 0 0 26px; }
+  .guide-body :global(> h1 + p) { grid-column: 1 / -1; max-width: 820px; font-size: 21px; line-height: 1.6; margin-bottom: 58px; color: var(--muted-foreground); }
+  .guide-body :global(p), .guide-body :global(ul), .guide-body :global(ol) { font-size: 16px; line-height: 1.85; margin: 0 0 22px; color: var(--muted-foreground); }
+  .guide-body :global(strong) { color: var(--foreground); font-weight: 500; }
+  .guide-body :global(h2) { margin: 24px 0 20px; font-size: 28px; letter-spacing: -0.025em; line-height: 1.3; font-weight: 500; scroll-margin-top: 110px; }
+  .guide-body :global(h1 + p + h2) { margin-top: 0; }
+  .guide-body :global(ul), .guide-body :global(ol) { padding-left: 22px; }
+  .guide-body :global(li) { margin-bottom: 10px; padding-left: 4px; }
+  .guide-body :global(a) { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--foreground) 30%, transparent); text-underline-offset: 4px; overflow-wrap: anywhere; }
+  .guide-body :global(a:hover) { text-decoration-color: currentColor; }
+  .guide-body :global(blockquote) { margin: 0 0 24px; padding: 24px 26px; background: var(--muted); border: 1px solid var(--border); border-left: 3px solid var(--foreground); border-radius: 4px 16px 16px 4px; }
+  .guide-body :global(blockquote p) { margin: 0; color: var(--foreground); }
+  .guide-body :global(.table-hint) { font-size: 12px; line-height: 1.5; margin: 0 0 10px; }
+  .guide-body :global(.table-region) { overflow: auto; border: 1px solid var(--border); border-radius: 16px; background: white; margin-bottom: 28px; }
+  .guide-body :global(table) { width: 100%; min-width: 0; border-collapse: collapse; font-size: 15px; }
+  .guide-body :global(th), .guide-body :global(td) { padding: 19px 21px; text-align: left; line-height: 1.6; border-bottom: 1px solid var(--border); }
+  .guide-body :global(th) { background: var(--muted); font-weight: 500; font-size: 13px; }
+  .guide-body :global(td:last-child) { min-width: 140px; text-align: right; font-variant-numeric: tabular-nums; }
+  .guide-body :global(tr:last-child td) { border-bottom: 0; }
+  .guide-body :global(td strong) { white-space: nowrap; }
+  .guide-sidebar { grid-column: 2; grid-row: 3 / 100; align-self: stretch; min-width: 0; }
+  .guide-sidebar-inner { position: sticky; top: 116px; }
+  .guide-author { display: flex; gap: 12px; align-items: flex-start; padding-bottom: 24px; font-size: 12px; }
+  .guide-avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--foreground); color: var(--background); flex: none; font-size: 11px; }
+  .guide-author div { display: grid; gap: 5px; color: var(--muted-foreground); }
+  .guide-author strong { color: var(--foreground); font-size: 13px; font-weight: 500; }
+  .guide-toc { border: 1px solid var(--border); border-radius: 18px; background: white; overflow: hidden; }
+  .guide-toc p { padding: 19px 20px; font-weight: 500; font-size: 14px; }
+  .guide-toc ol { list-style: none; padding: 0; margin: 0; counter-reset: sections; }
+  .guide-toc li { border-top: 1px solid var(--border); counter-increment: sections; }
+  .guide-toc a { display: flex; gap: 12px; padding: 15px 20px; font-size: 13px; line-height: 1.5; }
+  .guide-toc a::before { content: counter(sections, decimal-leading-zero); font-size: 11px; padding-top: 2px; color: var(--muted-foreground); }
+  .guide-toc a:hover { background: var(--muted); }
+  .guide-toc a:focus-visible { outline-offset: -3px; }
+  .guide-edition { background: var(--muted); border-radius: 18px; padding: 22px; margin-top: 20px; }
+  .guide-edition > span, .guide-edition p { font-size: 12px; color: var(--muted-foreground); }
+  .guide-edition strong { display: flex; justify-content: space-between; align-items: center; font-size: 42px; letter-spacing: -0.06em; font-weight: 400; margin: 10px 0; }
+  .guide-edition strong span { font-size: 16px; letter-spacing: 0; border: 1px solid var(--border); border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; background: white; }
+  .guide-markdown { display: block; color: var(--muted-foreground); font-size: 12px; padding: 20px 0; text-align: center; }
+  .guide-related { display: flex; align-items: center; justify-content: space-between; gap: 36px; margin-top: 48px; padding: 36px; border: 1px solid var(--border); border-radius: 24px; background: var(--muted); }
+  .guide-related div { max-width: 720px; }
+  .guide-related div > span { font-size: 12px; color: var(--muted-foreground); }
+  .guide-related h2 { font-size: 26px; font-weight: 500; letter-spacing: -.025em; margin: 12px 0; line-height: 1.25; }
+  .guide-related p { font-size: 14px; color: var(--muted-foreground); line-height: 1.7; }
+  .guide-related-link { flex: none; font-size: 13px; background: var(--foreground); color: var(--background); padding: 12px 18px; border-radius: 100px; }
+  .guide-related-link span { margin-left: 10px; }
+  .guide-back { display: inline-block; margin-top: 32px; font-size: 14px; }
+  @media (max-width: 900px) {
+    .guide-grid { grid-template-columns: minmax(0, 1fr) 240px; column-gap: 32px; }
+    .guide-shell { padding-inline: 24px; }
+  }
+  @media (max-width: 700px) {
+    .guide-shell { padding: 32px 20px 56px; }
+    .guide-breadcrumb { font-size: 12px; gap: 8px; margin-bottom: 24px; }
+    .guide-grid { display: flex; flex-direction: column; }
+    .guide-body :global(> *) { width: 100%; }
+    .guide-body :global(> h1) { order: -3; font-size: 42px; margin-bottom: 20px; }
+    .guide-body :global(> h1 + p) { order: -2; font-size: 18px; margin-bottom: 28px; }
+    .guide-sidebar { order: -1; width: 100%; margin-bottom: 32px; }
+    .guide-sidebar-inner { position: static; }
+    .guide-author { padding-bottom: 20px; }
+    .guide-toc a { padding-block: 12px; }
+    .guide-edition, .guide-markdown { display: none; }
+    .guide-body :global(h2) { font-size: 25px; }
+    .guide-body :global(th), .guide-body :global(td) { padding: 14px; }
+    .guide-body :global(td:last-child) { min-width: 120px; }
+    .guide-related { flex-direction: column; align-items: flex-start; padding: 24px; gap: 24px; }
+  }
+</style>

@@ -20,9 +20,9 @@ export const editorialCopy = {
   indexes: {
     articles: {
       title: "Guides et réponses sur la prévoyance en Suisse | CoverView",
-      heading: "Les repères pour mieux comprendre.",
+      heading: "Les guides CoverView.",
       description:
-        "Contrat de 3e pilier, comparaison, choix à préparer : des articles et des réponses pour avancer dans votre réflexion, à votre rythme.",
+        "Fiscalité, 3e pilier et prévoyance : des guides pratiques pour comprendre les chiffres, retrouver les sources et préparer vos décisions.",
       kinds: ["article", "faq"],
     },
     "etudes-de-cas": {

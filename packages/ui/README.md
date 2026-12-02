@@ -8,7 +8,7 @@ Ces composants ne décident d’aucun droit. [Module propriétaire](../../apps/a
 
 Source commune des tokens et primitives de présentation de Wallet, de l’espace équipe et du site Astro. [ADR-0008](../../adr/0008-shadcn-geist-montech.md) gouverne le preset shadcn ; [ADR-0009](../../adr/0009-lausanne.md) remplace sa police principale par Lausanne, en conservant Montech. La composition ouverte d’[ADR-0007](../../adr/0007-xai-design-reference.md) et le partage statique avec Astro d’[ADR-0006](../../adr/0006-marketing-design-system.md) restent applicables.
 
-Les [packs des assurances complémentaires](src/supplementary-products/README.md) proposent un WebP par clé du catalogue consolidé 2027, dans la famille visuelle des assurances de base. Leur galerie locale, manifeste et prompts sont conservés avec les actifs ; ils ne sont pas encore branchés à une interface commerciale LCA.
+Les [packs des assurances complémentaires](src/supplementary-products/README.md) proposent un WebP par clé du catalogue consolidé 2027, dans la famille visuelle des assurances de base. `@coverview/ui/supplementary-product-images` expose `supplementaryProductImage(productKey)`, une URL d’actif ou `undefined`. WWW les affiche dans les cards, fiches, lignes du tableau et sélecteur de comparaison ; galerie locale, manifeste et prompts restent conservés avec les actifs.
 
 ## Périmètre et consommation
 
@@ -21,6 +21,8 @@ Les [packs des assurances complémentaires](src/supplementary-products/README.md
 `@coverview/ui/pixel-field` porte les pixels blancs qui scintillent de la page d’offre du Wallet (8 octobre 2026), déplacés ici le 4 novembre 2026 pour la page Hyperion du site : `mountPixelField(canvas)` anime un canvas quelconque et rend sa fonction d’arrêt (le module de page du site l’appelle sur chaque `canvas[data-pixel-field]`) ; `PixelField` est le même effet en élément React. Décoratif seulement : immobile sous `prefers-reduced-motion`, en pause hors écran ; aucun état ni donnée.
 
 Les trois frontends importent `@coverview/ui/styles.css`, qui branche Tailwind et le thème commun. Dans `apps/www/src/styles/global.css`, la directive `@source "../../../../packages/ui/src"` permet à Astro de compiler les utilitaires des composants partagés. Importer uniquement `theme.css` ne suffit pas à leur rendu complet. Les assets et tokens historiques de `assets/brand` sont conservés mais ne sont plus importés par ce package.
+
+`SelectField` prend en charge les choix vides explicites et le conteneur de portail. Son booléen optionnel `defaultOpen`, faux par défaut, permet l’ouverture dès le montage ; WWW l’utilise pour charger le menu Wallet seulement à la première activation du contrôle. Les consommateurs existants gardent leur comportement initial.
 
 `src/theme.css` charge les WOFF2 locaux Lausanne pour les titres et le corps, ainsi que les OTF locaux MONTECH V.02 Regular et Medium pour les usages auparavant attribués à Geist Mono. Les variantes et la provenance de Lausanne sont décrites dans le [README Lausanne](src/fonts/lausanne/README.md). L’alias `--cv-font-mono` reste compatible avec les consommateurs ; Montech n’est toutefois pas une fonte à chasse fixe. Les fichiers, graisses 400/500, métadonnées et provenance sont décrits dans le [README Montech](src/fonts/montech/README.md).
 
