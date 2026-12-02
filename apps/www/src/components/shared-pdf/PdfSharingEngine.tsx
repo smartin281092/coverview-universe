@@ -296,7 +296,7 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
           )}
           {document.state === "rejected" && (
             <p className="lsa-error" role="alert">
-              {copy.uploadDetail}
+              {copy.rejectedHelp}
             </p>
           )}
           {document.state === "shared" && document.shareUrl && (

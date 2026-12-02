@@ -15,9 +15,11 @@ export const sharedPdf = {
   login: "Se connecter",
   noAccess: "Ce compte n’a pas accès à la préparation des documents.",
   upload: "Choisir un PDF",
-  uploadHelp: "PDF statique · 10 Mo maximum · 30 pages maximum",
+  uploadHelp: "PDF · 10 Mo maximum · 30 pages maximum",
   uploadDetail:
-    "Le PDF est vérifié avant le partage. Les formulaires interactifs et les PDF déjà signés doivent d’abord être exportés en PDF statique. Les liens et commentaires ne sont pas conservés dans la version à signer.",
+    "Le PDF est vérifié avant le partage. Les formulaires remplis sont figés avec leurs réponses. Une signature numérique déjà présente reste visible, mais n’est plus vérifiable. Les liens et les notes ne sont pas conservés dans la version à signer.",
+  rejectedHelp:
+    "Ce PDF n’a pas pu être préparé automatiquement. Ouvrez-le, imprimez-le avec « Enregistrer au format PDF », puis déposez le nouveau fichier.",
   uploading: "Vérification et enregistrement du PDF…",
   processing: "Enregistrement de votre signature…",
   busyHelp:
@@ -72,7 +74,7 @@ export const sharedPdf = {
     "Votre signature a bien été reçue, mais la préparation du PDF demande une intervention de CoverView. Ne signez pas une deuxième fois.",
   status: {
     checking: "Vérification du PDF",
-    rejected: "PDF non validé · déposer une version statique",
+    rejected: "PDF non validé · l’imprimer en PDF puis le déposer à nouveau",
     draft: "À préparer",
     shared: "En attente de signature",
     received: "Signature reçue",
@@ -84,7 +86,7 @@ export const sharedPdf = {
   errors: {
     PDF_INVALID: "Choisissez un PDF valide, non protégé, de 10 Mo et 30 pages maximum.",
     PDF_ACTIVE_CONTENT:
-      "Ce PDF contient des champs interactifs, du contenu actif ou une signature numérique. Exportez-en une version PDF statique avant de le déposer.",
+      "Ce PDF n’a pas pu être préparé automatiquement. Imprimez-le avec « Enregistrer au format PDF », puis déposez le nouveau fichier.",
     PDF_SCAN_FAILED:
       "Le document n’a pas pu être validé par le contrôle de sécurité. Vérifiez le fichier ou réessayez plus tard.",
     PDF_ACCESS_DENIED: "Ce compte n’a pas accès à cet espace.",
