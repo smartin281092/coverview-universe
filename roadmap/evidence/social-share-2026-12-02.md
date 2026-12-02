@@ -12,3 +12,9 @@ Plan : [social-share](../plans/social-share-2026-12-02.plan.md). Source et promp
 ## Publication et limites
 
 Vérification HTTPS et publication encore à exécuter. Les contrôles user-agent vérifieront l’accès des robots et les métadonnées, pas le rendu réel de WhatsApp ni l’invalidation de son cache. Aucun message réseau social envoyé.
+
+## Actualisation de la base avant activation
+
+Le site est passé de eec5f4a à 1177035 pendant la construction. L’assertion de version de la procédure d’activation a refusé la publication avant toute mutation. Intégration de 1177035 dans la branche de livraison pour conserver le changement PDF déjà actif ; API non reconstruite. Le diff final par rapport au site actif reste limité aux sept fichiers de l’aperçu social. Aucun des deux premiers candidats construits n’a été activé.
+
+Contrôle du cadrage final : groupe blanc principal entre les colonnes 351 et 854 du JPEG ; le carré centré couvre 285 à 915, donc logo et nom restent à l’intérieur. Le fichier final mesure 35 839 octets, SHA-256 c3a4804e6551b44fe98a39399ccb53c147fef3e10fc933cca8f2eb0730c88492. Les 51 fichiers HTML générés, dont la 404, déclarent la même URL, le même format et les alternatives textuelles.
