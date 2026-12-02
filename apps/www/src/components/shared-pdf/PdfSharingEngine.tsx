@@ -168,15 +168,6 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
         </div>
       </section>
     );
-  const updateZone = (key: "x" | "y" | "width" | "height", value: number) => {
-    if (!zone || !Number.isFinite(value)) return;
-    const next = { ...zone, [key]: value / 100 };
-    next.width = Math.max(0.05, Math.min(1, next.width));
-    next.height = Math.max(0.025, Math.min(1, next.height));
-    next.x = Math.max(0, Math.min(1 - next.width, next.x));
-    next.y = Math.max(0, Math.min(1 - next.height, next.y));
-    setZone(next);
-  };
   return (
     <div className="pdf-workspace" aria-busy={!!busy}>
       {busy && (
@@ -385,26 +376,21 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
                 {copy.defaultZone}
               </button>
               {zone && (
-                <fieldset>
-                  <legend>
-                    {copy.zone} · {copy.page} {zone.page}
-                  </legend>
-                  <div className="pdf-coordinate-grid">
-                    {(["x", "y", "width", "height"] as const).map((key) => (
-                      <label key={key}>
-                        {copy[key]}
-                        <input
-                          type="number"
-                          min={key === "width" ? 5 : key === "height" ? 2.5 : 0}
-                          max={100}
-                          step={0.5}
-                          value={Number((zone[key] * 100).toFixed(1))}
-                          onChange={(event) => updateZone(key, Number(event.target.value))}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+                <p className="pdf-zone-summary">
+                  {copy.zonePlaced.replace("{page}", String(zone.page))}
+                  {zone.page !== page && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className="pdf-text-button"
+                        onClick={() => setPage(zone.page)}
+                      >
+                        {copy.zoneShow}
+                      </button>
+                    </>
+                  )}
+                </p>
               )}
               <button
                 className="lsa-button"
