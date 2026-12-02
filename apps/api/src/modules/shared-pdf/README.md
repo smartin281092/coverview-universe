@@ -6,7 +6,7 @@ Parcours du 25 novembre 2026 : /faire-signer permet au responsable authentifié 
 
 Table shared_pdfs, migrations additives 0087/0088. Propriétaire configuré par SHARED_PDF_OWNER_EMAIL, contrôle de session et propriété SQL à chaque lecture, CSRF/origine et clé UUID pour les mutations. Les destinataires ne peuvent ni lister les documents ni choisir le destinataire email. Le lien est révocable avant signature. Le document signé reste privé.
 
-PDF de 10 Mo et trente pages maximum. Le dépôt reste checking jusqu’à l’analyse ClamAV et la préparation des pages statiques. PDF chiffrés, contenus actifs, formulaires et signatures numériques existantes refusés. Stockage privé chiffré par le service documentaire existant, vérification SHA-256 avant toute transition. Le pad utilise des coordonnées normalisées ; recadrage et rotations 0/90/180/270 conservés.
+PDF de 10 Mo et trente pages maximum. Le dépôt reste checking jusqu’à l’analyse ClamAV et la préparation des pages statiques. Depuis le 2 décembre 2026, formulaires, annotations visibles et signatures numériques existantes sont aplatis dans la page (apparence conservée, signature cryptographique non vérifiable) ; scripts, actions, pièces jointes, liens et notes sont retirés, et la copie est relue avant acceptation. Restent refusés : PDF chiffrés, XFA dynamique, apparence impossible à dessiner. Le motif figure dans le log `SHARED_PDF_REJECTED`. Stockage privé chiffré par le service documentaire existant, vérification SHA-256 avant toute transition. Le pad utilise des coordonnées normalisées ; recadrage et rotations 0/90/180/270 conservés.
 
 ## Traitement et reprise
 

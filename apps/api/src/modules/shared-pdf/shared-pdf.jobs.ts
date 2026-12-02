@@ -117,7 +117,16 @@ async function processSharedPdfs(
         [row.id, lease],
       );
       logger?.warn(
-        { code: "SHARED_PDF_REJECTED", documentId: row.id },
+        {
+          code: "SHARED_PDF_REJECTED",
+          documentId: row.id,
+          reason:
+            error instanceof SharedPdfError
+              ? error.code
+              : error instanceof ProcessingError && !error.retryable
+                ? "PDF_SCAN_FAILED"
+                : "PDF_RETRIES_EXHAUSTED",
+        },
         "Uploaded PDF could not be validated",
       );
       return true;
