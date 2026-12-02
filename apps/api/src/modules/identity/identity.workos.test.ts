@@ -194,7 +194,7 @@ describe("official WorkOS SDK protocol with local HTTP responses only", () => {
       vi.fn((url: string | URL | Request, options?: RequestInit) => {
         const target = url instanceof Request ? url.url : url.toString();
         expect(typeof options?.body).toBe("string");
-        const body = JSON.parse(options!.body as string);
+        const body = JSON.parse(options!.body as string) as { email?: unknown };
         expect(body.email).toBe("user@example.test");
         if (target.endsWith("/magic_auth"))
           return Promise.resolve(
