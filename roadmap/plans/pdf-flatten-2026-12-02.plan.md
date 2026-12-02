@@ -28,3 +28,7 @@ Un questionnaire rempli, fusionné ou signé se dépose tel quel. La copie prép
 - V0/V1 : typecheck et lint de l'API ; build www et `scripts/check-www.mjs` pour les textes.
 
 Règles : G-01, G-06, G-13, G-17, G-18, SEC-08, PROG-24.
+
+## État final
+
+Livré le 2 décembre 2026 : API `1177035` en production, textes www inclus dans `1177035` puis dans la publication sociale `1f8681d`. Preuves et retour arrière : [ledger](../evidence/pdf-flatten-2026-12-02.md#production--2-décembre-2026). Reste à rejouer : dépôt d'un vrai questionnaire par le responsable connecté.
