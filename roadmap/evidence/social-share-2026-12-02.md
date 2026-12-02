@@ -18,3 +18,11 @@ Vérification HTTPS et publication encore à exécuter. Les contrôles user-agen
 Le site est passé de eec5f4a à 1177035 pendant la construction. L’assertion de version de la procédure d’activation a refusé la publication avant toute mutation. Intégration de 1177035 dans la branche de livraison pour conserver le changement PDF déjà actif ; API non reconstruite. Le diff final par rapport au site actif reste limité aux sept fichiers de l’aperçu social. Aucun des deux premiers candidats construits n’a été activé.
 
 Contrôle du cadrage final : groupe blanc principal entre les colonnes 351 et 854 du JPEG ; le carré centré couvre 285 à 915, donc logo et nom restent à l’intérieur. Le fichier final mesure 35 839 octets, SHA-256 c3a4804e6551b44fe98a39399ccb53c147fef3e10fc933cca8f2eb0730c88492. Les 51 fichiers HTML générés, dont la 404, déclarent la même URL, le même format et les alternatives textuelles.
+
+## Livraison vérifiée
+
+- Site public activé en version 1f8681d ; sept services sains. API 1177035 et apps eec5f4a conservées : identités des images et des conteneurs identiques avant/après, aucun redémarrage applicatif. Aucun changement de base, de DNS ou du proxy partagé.
+- Build et check-www repassés après intégration de la version PDF active. Source d’image seule ajoutée aux assets ; aucune dépendance ni JavaScript de page supplémentaire.
+- URL publique : https://coverview.ch/og/coverview-social-nebula-2026-12.jpg. GET HTTPS anonyme réussi avec WhatsApp/2.0, facebookexternalhit/1.1 et Twitterbot/1.0 : page 200 avec nouvelle og:image, image 200 image/jpeg, 35 839 octets et SHA-256 strictement identique au build local.
+- Sauvegarde de configuration /var/backups/coverview-astra/20261202-before-social-1f8681d/release.env. Ancienne image www:1177035 conservée ; retour arrière limité à www, sans restauration de données.
+- Limite : pas d’envoi dans une conversation WhatsApp, pas de contrôle du cache distant ni de promesse de rafraîchissement des anciens messages. Les user-agents prouvent l’accessibilité du contenu, pas l’exécution des applications tierces.
