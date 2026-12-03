@@ -29,7 +29,7 @@ Plan : [pdf-zone-live](../plans/pdf-zone-live-2026-12-03.plan.md). Module : [REA
 
 ## Fait, non vérifié
 
-- Route `/zone` et soumission avec zone sur l’API réelle, session WorkOS du responsable, stockage et antivirus réels : non rejouées en local (connexion WorkOS et antivirus indisponibles hors production). Couvert par parties : SQL réel, schémas du contrat, fonctions PDF réelles, route calquée sur la publication.
+- Route `/zone` et soumission avec zone sur l’API réelle, session WorkOS du responsable, stockage et antivirus réels : non rejouées en local (connexion WorkOS et antivirus indisponibles hors production). Couvert par parties : SQL réel, schémas du contrat, fonctions PDF réelles, route calquée sur la publication. Ce qui a pu être contrôlé en ligne figure sous Publication.
 - Toucher réel sur téléphone : le parcours mobile a été rejoué à la souris dans une fenêtre de 375 × 812.
 
 ## Supposé
@@ -52,4 +52,13 @@ Plan : [pdf-zone-live](../plans/pdf-zone-live-2026-12-03.plan.md). Module : [REA
 - `/faire-signer` et `/signer-document` : 200, nouveau script d’îlot, code du tracé en direct et du déplacement présent dans les fichiers servis ; l’ancien script répond 404.
 - Journal de l’API depuis la relance : un seul avertissement, celui de la sonde sans session.
 - Retour arrière : `release-9669c2d.env` dans `/var/backups/coverview-astra/20261203-before-1e2f1da`, puis `docker compose up -d --no-deps --wait www` et ensuite `api`, dans cet ordre.
-- Non vérifié en ligne : le parcours connecté du responsable (dépôt, déplacement enregistré) et une signature réelle. Ils demandent sa session et créent un document dans sa liste.
+
+`4b3a435`, le même jour, site seul (avis de nouvelle version corrigé).
+
+- Image du site `f6739388a08a` construite sur le serveur depuis `git archive` (SHA-256 `c4f7e976…05c2`, identique en local et sur le serveur) ; API et apps réétiquetées sans reconstruction, l’API en service reste l’image `6ae4ddf2698d`.
+- Site relancé à 14:04 UTC, sain en 17 s ; 7 services sains ; `/health` prêt ; mêmes réponses des sondes ; depuis la relance de l’API, ses seuls avertissements sont ceux des deux sondes sans session.
+- `/faire-signer` et `/signer-document` : 200, script d’îlot `PdfSharing.mPRYbS6K.js`, comparaison des scripts présente dans le fichier servi ; les scripts des deux versions précédentes répondent 404. Accueil, comparateurs, contact, LSA 45 et `sitemap.xml` en 200.
+- Pré-vol navigateur depuis `https://coverview.ch` : la route `/zone` répond comme `/publish` (204, identifiants autorisés, en-têtes `X-CSRF-Token` et `Idempotency-Key`).
+- Dans le navigateur du responsable, session ouverte, en lecture seule (aucun clic qui écrit ; ni contenu, ni nom, ni lien de document relevé) : la page charge la nouvelle version, sans avis ni erreur de console ; le document en attente de signature s’ouvre avec son aperçu (4 pages), sa zone en mode déplaçable (quatre poignées) et le texte d’aide ; un brouillon rouvert affiche « Où faut-il signer ? » avec son aperçu.
+- Retour arrière : `release-1e2f1da.env` dans `/var/backups/coverview-astra/20261203-before-4b3a435`, puis `docker compose up -d --no-deps --wait www`.
+- Non vérifié en ligne : l’enregistrement d’un déplacement, un dépôt et une signature réels, donc le tracé en direct chez le destinataire. Ils écrivent dans le compte du responsable ou engagent un document réel.
