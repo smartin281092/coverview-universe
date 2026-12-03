@@ -7,6 +7,7 @@ import {
   type SignatureZone,
 } from "@coverview/api-client/shared-pdf";
 import { SignaturePad } from "@coverview/ui/signature-pad";
+import { pageOutdated, pageScripts } from "./page-version";
 import { PdfViewer } from "./PdfViewer";
 import { sameZone } from "./zone-geometry";
 import { sharedPdf as copy } from "../../content/fr/shared-pdf";
@@ -37,27 +38,29 @@ function download(bytes: ArrayBuffer, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-// A tab left open across a release keeps running the page it loaded: ask the site, each time the
-// tab comes back, whether that page has changed since.
+// A tab left open across a release, or one the browser rebuilt from its cache, keeps running the
+// page it loaded: ask the site, when the page starts and each time the tab comes back, whether it
+// still serves the scripts this page runs.
 function useNewVersion() {
   const [outdated, setOutdated] = useState(false);
   useEffect(() => {
-    let loaded: string | null = null,
-      checkedAt = 0,
+    const loaded = Array.from(
+      document.querySelectorAll("astro-island[component-url]"),
+      (island) => island.getAttribute("component-url") ?? "",
+    );
+    let checkedAt = 0,
       disposed = false;
     const check = async () => {
       if (Date.now() - checkedAt < 60000) return;
       checkedAt = Date.now();
       try {
         const response = await fetch(window.location.pathname, {
-          method: "HEAD",
           cache: "no-store",
           signal: AbortSignal.timeout(10000),
         });
-        const version = response.headers.get("etag") ?? response.headers.get("last-modified");
-        if (disposed || !response.ok || !version) return;
-        if (loaded === null) loaded = version;
-        else if (loaded !== version) setOutdated(true);
+        if (!response.ok) return;
+        const online = pageScripts(await response.text());
+        if (!disposed && pageOutdated(loaded, online)) setOutdated(true);
       } catch {
         /* Offline: asked again the next time the tab comes back. */
       }

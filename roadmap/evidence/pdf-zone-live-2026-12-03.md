@@ -4,7 +4,7 @@ Plan : [pdf-zone-live](../plans/pdf-zone-live-2026-12-03.plan.md). Module : [REA
 
 ## Ce qui change
 
-- /faire-signer : l’aperçu se charge dès que le document a une copie préparée, quel que soit le chemin qui y mène ; la zone reste modifiable après la création du lien (clic, glisser, coins, clavier, autre page) avec « Enregistrer le nouvel emplacement » ; un document signé affiche ses pages signées ; un avis propose de recharger quand une nouvelle version de la page est en ligne.
+- /faire-signer : l’aperçu se charge dès que le document a une copie préparée, quel que soit le chemin qui y mène ; la zone reste modifiable après la création du lien (clic, glisser, coins, clavier, autre page) avec « Enregistrer le nouvel emplacement » ; un document signé affiche ses pages signées ; un avis propose de recharger quand une nouvelle version de la page est en ligne, dès le chargement et à chaque retour sur l’onglet.
 - /signer-document : le tracé du pad se dessine en même temps dans la zone du document ; la page de la zone s’affiche et se place au-dessus du pad dès le premier trait.
 - API : `POST /wallet/shared-pdfs/:id/zone` ; la soumission de signature porte la zone affichée et est refusée si la zone a bougé entre-temps.
 - Aucune migration, aucune dépendance, aucune variable d’environnement.
@@ -13,7 +13,7 @@ Plan : [pdf-zone-live](../plans/pdf-zone-live-2026-12-03.plan.md). Module : [REA
 
 - Placement partagé : `placeSignature` donne les valeurs attendues (zone 240 × 80 pt, marge de 8 %, tracé centré) ; un trait inachevé reste fini et dans la zone ; les segments écrits dans le PDF signé sont ceux du placement attendu pour les quatre rotations. Avant retrait de la comparaison : PDF signés identiques à l’octet près avec l’ancien code sur 32 cas (4 rotations × 4 zones × 2 tracés).
 - Dépôt SQL sur PostgreSQL réel (Testcontainers, 90 migrations) : déplacement avec même lien et même échéance ; refus pour une page absente, une autre empreinte, un autre compte, un brouillon, un lien désactivé, une signature reçue ou en échec ; signature acceptée pour la zone affichée, refusée pour une zone déplacée depuis puis acceptée pour la nouvelle, acceptée sans zone (page antérieure), rejouée avec la même clé, refusée une seconde fois. Une valeur non ronde (0,1 + 0,2) revient identique de la base.
-- Vitest : 16 fichiers, 108 tests (module PDF, site, client d’API). Typecheck contrats, client, API ; `astro check` 0 erreur, 5 hints historiques ; ESLint sans remarque sur les fichiers modifiés ; Prettier conforme.
+- Vitest : 17 fichiers, 111 tests (module PDF, site, client d’API). Typecheck contrats, client, API ; `astro check` 0 erreur, 5 hints historiques ; ESLint sans remarque sur les fichiers modifiés ; Prettier conforme.
 - Build du site et `check-www` réussis : 55 pages, 0 orphelin, budgets conservés.
 - Parcours navigateur sur le site construit, avec une API locale de substitution qui valide les requêtes par les schémas du contrat et prépare/signe les PDF par les fonctions du module (document fictif de trois pages : portrait, paysage recadré, page pivotée de 90°) :
   - dépôt → vérification → « Où faut-il signer ? » avec l’aperçu affiché ;
@@ -24,7 +24,7 @@ Plan : [pdf-zone-live](../plans/pdf-zone-live-2026-12-03.plan.md). Module : [REA
   - zone déplacée pendant que la page du destinataire est ouverte : signature refusée, message, nouvel emplacement affiché, confirmation à refaire, tracé conservé ; seconde confirmation acceptée ; « C’est signé » ;
   - responsable après signature : déplacement refusé (« déjà signé »), document affiché signé avec ses pages signées ;
   - téléchargement de l’aperçu en échec : message et « Réessayer », puis aperçu ;
-  - fichier de la page modifié côté serveur : au retour de l’onglet, avis « nouvelle version » ;
+  - avis de nouvelle version, sur un serveur local qui sert une publication suivante : aucun avis sur la version courante ; page reconstruite depuis le cache par un retour arrière (navigation `back_forward`, aucune requête au site, scripts de la version précédente) : avis dès le chargement ; « Recharger la page » : la page repart sur la nouvelle version, sans avis ; onglet resté ouvert pendant la publication : rien dans la minute, avis au retour sur l’onglet après une minute ;
   - 375 × 812 : même comportement, zone visible entre l’en-tête et le pad ; 800 × 560 (pad dans la page) : aucun changement de page ni défilement pendant le tracé, « Afficher cette page » montre le tracé.
 
 ## Fait, non vérifié
@@ -34,13 +34,22 @@ Plan : [pdf-zone-live](../plans/pdf-zone-live-2026-12-03.plan.md). Module : [REA
 
 ## Supposé
 
-- Cause du constat du 3 décembre (étape « Où faut-il signer ? » sans aperçu en production) : page chargée avant f76518d et restée ouverte, ou restaurée depuis le cache du navigateur. Le code alors en ligne ne produit pas cet écran ; celui d’avant le produit, avec la même suite de requêtes que celle du journal de l’API. Aucun journal d’accès du site ne permet de le prouver. Rayon d’impact si c’est faux : l’aperçu dépend désormais du seul état du document, donc une autre cause côté navigateur (téléchargement interrompu, erreur de rendu) afficherait le message d’erreur et « Réessayer » au lieu d’un écran sans aperçu ; il faudrait alors repartir de ce message.
+- Cause du constat du 3 décembre (étape « Où faut-il signer ? » sans aperçu en production) : page chargée avant f76518d et restée ouverte, ou restaurée depuis le cache du navigateur. Le code alors en ligne ne produit pas cet écran ; celui d’avant le produit, avec la même suite de requêtes que celle du journal de l’API. Aucun journal d’accès du site ne permet de le prouver. Le mécanisme, lui, est reproduit : au retour arrière, le navigateur reconstruit la page depuis son cache sans interroger le site, bien qu’elle soit servie en `no-cache`. Rayon d’impact si c’est faux : l’aperçu dépend désormais du seul état du document, donc une autre cause côté navigateur (téléchargement interrompu, erreur de rendu) afficherait le message d’erreur et « Réessayer » au lieu d’un écran sans aperçu ; il faudrait alors repartir de ce message.
 
 ## Interprétations à signaler
 
 - `placeSignature` vit dans `packages/contracts` : c’est la définition de l’endroit où tombent les coordonnées normalisées du pad, sans entrée-sortie, appelée par l’API et par l’aperçu (G-11). CTR-04 ne cite pas ce type de contenu ; le paquet contient déjà sept fonctions pures de cette nature.
-- L’avis de nouvelle version compare l’ETag de la page, qui change à chaque publication du site, que cette page ait changé ou non.
+- L’avis de nouvelle version compare les scripts d’îlot nommés par la page (`component-url`) à ceux que le site sert : il n’apparaît que si le code de la page a changé, pas à chaque publication ; une publication qui ne change que le style ne le déclenche pas. Il n’existe que sur l’outil du responsable : une page du destinataire restée sur une version précédente reste acceptée par l’API.
+- Première version de l’avis (`1e2f1da`) : elle comparait deux réponses du site entre elles et ne voyait donc pas une page reconstruite depuis le cache. Corrigée dans la publication suivante, après reproduction du cas.
 
 ## Publication
 
-À exécuter : API puis site, vérifications en ligne. Le parcours connecté du responsable en production reste à rejouer par lui.
+`1e2f1da`, le 3 décembre 2026, API puis site (une page qui envoie la zone est refusée par l’API précédente).
+
+- Images construites sur le serveur depuis `git archive` (SHA-256 `9fce74c9…38d6`, identique en local et sur le serveur) : API `6ae4ddf2698d`, site `6b7715cf2067` avec les paramètres de build de la version en ligne ; apps réétiquetée sans reconstruction. Aucune migration.
+- API relancée à 13:42 UTC, saine en 7 s ; site à 13:43 UTC, sain en 17 s ; 7 services sains.
+- Sondes avant et après, identifiants fictifs : `POST /wallet/shared-pdfs/:id/zone` sans session, 404 puis 403 `IDENTITY_CSRF_INVALID` (400 pour un corps invalide) ; signature avec zone sur un lien inconnu, 400 puis 404 `PDF_LINK_UNAVAILABLE` ; signature sans zone, 404 avant comme après ; `/health` prêt.
+- `/faire-signer` et `/signer-document` : 200, nouveau script d’îlot, code du tracé en direct et du déplacement présent dans les fichiers servis ; l’ancien script répond 404.
+- Journal de l’API depuis la relance : un seul avertissement, celui de la sonde sans session.
+- Retour arrière : `release-9669c2d.env` dans `/var/backups/coverview-astra/20261203-before-1e2f1da`, puis `docker compose up -d --no-deps --wait www` et ensuite `api`, dans cet ordre.
+- Non vérifié en ligne : le parcours connecté du responsable (dépôt, déplacement enregistré) et une signature réelle. Ils demandent sa session et créent un document dans sa liste.
