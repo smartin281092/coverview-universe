@@ -16,6 +16,7 @@ export type {
   SharedPdfPublic,
   SignatureZone,
 } from "@coverview/contracts/shared-pdf";
+export { placeSignature } from "@coverview/contracts/shared-pdf";
 export class SharedPdfApiError extends Error {
   constructor(
     readonly code: string,
@@ -87,6 +88,17 @@ export function createSharedPdfClient(baseUrl: string) {
         await (
           await request(
             `/wallet/shared-pdfs/${z.uuid().parse(id)}/publish`,
+            sharedPdfPublishSchema.parse({ zone, sourceHash }),
+            csrf,
+            crypto.randomUUID(),
+          )
+        ).json(),
+      ),
+    moveZone: async (id: string, zone: SignatureZone, sourceHash: string, csrf: string) =>
+      sharedPdfInfoSchema.parse(
+        await (
+          await request(
+            `/wallet/shared-pdfs/${z.uuid().parse(id)}/zone`,
             sharedPdfPublishSchema.parse({ zone, sourceHash }),
             csrf,
             crypto.randomUUID(),

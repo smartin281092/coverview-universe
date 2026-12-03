@@ -66,12 +66,52 @@ export const sharedPdfSubmitSchema = sharedPdfAccessSchema
     sourceHash: z.string().regex(/^[a-f0-9]{64}$/),
     drawing: authorizationDrawingSchema,
     accepted: z.literal(true),
+    // The zone the signer was shown. Optional: pages loaded before 3 December 2026 do not send it.
+    zone: signatureZoneSchema.optional(),
   })
   .strict();
 export const sharedPdfPublicSchema = sharedPdfInfoSchema
   .omit({ shareUrl: true, emailState: true, createdAt: true })
   .extend({ ownerLabel: z.string().max(100) });
 export const sharedPdfOwnerSchema = z.object({ csrfToken: z.string().min(1).max(512) });
+/**
+ * Where a drawn signature lands on its page: the bounding box of the strokes is scaled to fit the
+ * zone, centred, with an 8 % inset. Pad coordinates are 0–1 on a pad three times wider than tall.
+ * `page` is the displayed page size in PDF points; strokes come back as fractions of that page
+ * (origin top-left) and `thickness` in points. The signed PDF and the live preview both use it.
+ */
+export function placeSignature(
+  zone: SignatureZone,
+  page: { width: number; height: number },
+  drawing: readonly (readonly [number, number])[][],
+) {
+  const points = drawing.flat(),
+    xs = points.map((p) => p[0] * 3),
+    ys = points.map((p) => p[1]);
+  const spanX = Math.max(...xs) - Math.min(...xs),
+    spanY = Math.max(...ys) - Math.min(...ys);
+  // An accepted signature is always larger than these floors: they only keep an unfinished
+  // stroke of the live preview finite and centred.
+  const width = Math.max(spanX, 0.12),
+    height = Math.max(spanY, 0.02),
+    left = Math.min(...xs) - (width - spanX) / 2,
+    top = Math.min(...ys) - (height - spanY) / 2;
+  const zoneWidth = zone.width * page.width,
+    zoneHeight = zone.height * page.height,
+    inset = Math.min(zoneWidth, zoneHeight) * 0.08;
+  const scale = Math.min((zoneWidth - 2 * inset) / width, (zoneHeight - 2 * inset) / height);
+  const ox = zone.x * page.width + (zoneWidth - width * scale) / 2,
+    oy = zone.y * page.height + (zoneHeight - height * scale) / 2;
+  return {
+    thickness: Math.max(0.55, Math.min(1.5, scale * 0.012)),
+    strokes: drawing.map((stroke) =>
+      stroke.map((p): [number, number] => [
+        (ox + (p[0] * 3 - left) * scale) / page.width,
+        (oy + (p[1] - top) * scale) / page.height,
+      ]),
+    ),
+  };
+}
 export type SignatureZone = z.infer<typeof signatureZoneSchema>;
 export type SharedPdfInfo = z.infer<typeof sharedPdfInfoSchema>;
 export type SharedPdfPublic = z.infer<typeof sharedPdfPublicSchema>;

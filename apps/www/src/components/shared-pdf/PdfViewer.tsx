@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { SignatureZone } from "@coverview/api-client/shared-pdf";
+import { placeSignature, type SignatureZone } from "@coverview/api-client/shared-pdf";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { sharedPdf as copy } from "../../content/fr/shared-pdf";
 import {
@@ -30,19 +30,28 @@ export function PdfViewer({
   onPage,
   zone,
   onZone,
+  drawing,
+  follow,
 }: {
   bytes: ArrayBuffer;
   page: number;
   onPage: (page: number) => void;
   zone: SignatureZone | null;
   onZone?: ((zone: SignatureZone) => void) | undefined;
+  // The signature being drawn: shown in the zone as the signed PDF will place it.
+  drawing?: [number, number][][] | undefined;
+  // Brings the zone into view, and again each time it changes.
+  follow?: boolean | undefined;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     area = useRef<HTMLDivElement>(null),
+    zoneBox = useRef<HTMLDivElement>(null),
     gesture = useRef<Gesture | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null),
     [error, setError] = useState(false),
-    [ready, setReady] = useState(false);
+    [ready, setReady] = useState(false),
+    // Displayed page size in PDF points, the unit the signed PDF is drawn in.
+    [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [draft, setDraft] = useState<SignatureZone | null>(null);
   useEffect(() => {
     let disposed = false;
@@ -90,7 +99,9 @@ export function PdfViewer({
         target.height = view.height;
         task = sheet.render({ canvas: target, viewport: view });
         await task.promise;
-        if (!disposed) setReady(true);
+        if (disposed) return;
+        setSize({ width: viewport.width, height: viewport.height });
+        setReady(true);
       })
       .catch(() => {
         if (!disposed) setError(true);
@@ -102,6 +113,16 @@ export function PdfViewer({
   }, [pdf, page]);
   const current = zone?.page === page ? zone : null,
     displayed = draft ?? current;
+  const ink =
+      drawing?.length && ready && current && size ? placeSignature(current, size, drawing) : null,
+    shown = ready ? current : null;
+  useEffect(() => {
+    if (!follow || !shown) return;
+    zoneBox.current?.scrollIntoView({
+      block: "nearest",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [follow, shown]);
   function position(event: React.PointerEvent) {
     const box = area.current!.getBoundingClientRect();
     return {
@@ -291,8 +312,10 @@ export function PdfViewer({
           >
             {displayed && (
               <div
+                ref={zoneBox}
                 className="pdf-signature-zone"
                 data-editable={onZone ? "" : undefined}
+                data-signed={ink ? "" : undefined}
                 style={{
                   left: `${displayed.x * 100}%`,
                   top: `${displayed.y * 100}%`,
@@ -300,7 +323,7 @@ export function PdfViewer({
                   height: `${displayed.height * 100}%`,
                 }}
               >
-                <span>{copy.zone}</span>
+                {!ink && <span>{copy.zone}</span>}
                 {onZone &&
                   corners.map((corner) => (
                     <span
@@ -311,6 +334,24 @@ export function PdfViewer({
                     />
                   ))}
               </div>
+            )}
+            {ink && size && (
+              <svg
+                className="pdf-signature-ink"
+                viewBox={`0 0 ${size.width} ${size.height}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {ink.strokes.map((stroke, index) => (
+                  <polyline
+                    key={index}
+                    points={stroke
+                      .map(([u, v]) => `${u * size.width},${v * size.height}`)
+                      .join(" ")}
+                    strokeWidth={ink.thickness}
+                  />
+                ))}
+              </svg>
             )}
           </div>
         )}

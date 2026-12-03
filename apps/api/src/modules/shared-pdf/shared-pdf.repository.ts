@@ -212,6 +212,26 @@ export function createSharedPdfRepository(pool: Pool, secret: Buffer, wwwOrigin:
       if (!updated) throw new SharedPdfError("PDF_ALREADY_PUBLISHED", 409);
       return updated;
     },
+    // The zone can still move while the link waits for its signature: same link, same expiry.
+    async moveZone(id: string, ownerId: string, zone: SignatureZone, sourceHash: string) {
+      const row = await owner(id, ownerId);
+      if (row.source_hash !== sourceHash || zone.page > row.pages)
+        throw new SharedPdfError("PDF_REVISION_CHANGED", 409);
+      const updated = (
+        await pool.query<SharedPdfRow>(
+          "update shared_pdfs set zone=$3 where id=$1 and owner_id=$2 and state='shared' returning *",
+          [id, ownerId, zone],
+        )
+      ).rows[0];
+      if (updated) return updated;
+      const current = await owner(id, ownerId);
+      throw new SharedPdfError(
+        ["received", "completed", "failed"].includes(current.state)
+          ? "PDF_ALREADY_SIGNED"
+          : "PDF_LINK_UNAVAILABLE",
+        409,
+      );
+    },
     async revoke(id: string, ownerId: string) {
       await owner(id, ownerId);
       const row = (
@@ -235,16 +255,28 @@ export function createSharedPdfRepository(pool: Pool, secret: Buffer, wwwOrigin:
       if (row.source_hash !== input.sourceHash)
         throw new SharedPdfError("PDF_REVISION_CHANGED", 409);
       if (row.submit_key === key && row.submit_hash === hash) return row;
+      // The signer agrees to the place shown: a zone moved since their page loaded is refused in
+      // the same statement, so no move can slip between the check and the signature.
       const updated = (
         await pool.query<SharedPdfRow>(
-          "update shared_pdfs set state='received',drawing=$3,submit_key=$4,submit_hash=$5,signed_at=now() where id=$1 and token_hash=$2 and expires_at>now() and state='shared' returning *",
-          [row.id, digest(input.token), JSON.stringify(input.drawing), key, hash],
+          "update shared_pdfs set state='received',drawing=$3,submit_key=$4,submit_hash=$5,signed_at=now() where id=$1 and token_hash=$2 and expires_at>now() and state='shared' and ($6::jsonb is null or zone=$6::jsonb) returning *",
+          [
+            row.id,
+            digest(input.token),
+            JSON.stringify(input.drawing),
+            key,
+            hash,
+            input.zone ? JSON.stringify(input.zone) : null,
+          ],
         )
       ).rows[0];
       if (updated) return updated;
       const current = await access(input.token);
       if (current.submit_key === key && current.submit_hash === hash) return current;
-      throw new SharedPdfError("PDF_ALREADY_SIGNED", 409);
+      throw new SharedPdfError(
+        current.state === "shared" ? "PDF_REVISION_CHANGED" : "PDF_ALREADY_SIGNED",
+        409,
+      );
     },
   };
 }

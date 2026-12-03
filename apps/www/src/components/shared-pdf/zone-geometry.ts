@@ -9,6 +9,16 @@ export type Corner = "nw" | "ne" | "sw" | "se";
 export const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
+export const sameZone = (a: SignatureZone | null, b: SignatureZone | null) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.page === b.page &&
+    a.x === b.x &&
+    a.y === b.y &&
+    a.width === b.width &&
+    a.height === b.height);
+
 // Keeps a zone at least the minimum size and entirely inside its page.
 export function fitZone(zone: SignatureZone): SignatureZone {
   const width = clamp(zone.width, MIN_WIDTH, 1),

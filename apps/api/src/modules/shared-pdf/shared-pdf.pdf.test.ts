@@ -6,9 +6,11 @@ import {
   PDFRawStream,
   PDFString,
   decodePDFRawStream,
+  degrees,
   type PDFPage,
 } from "@cantoo/pdf-lib";
-import { prepareSharedPdf } from "./shared-pdf.pdf.js";
+import { placeSignature } from "@coverview/contracts/shared-pdf";
+import { prepareSharedPdf, signSharedPdf } from "./shared-pdf.pdf.js";
 
 async function save(doc: PDFDocument, updateFieldAppearances = true) {
   return Buffer.from(await doc.save({ useObjectStreams: false, updateFieldAppearances }));
@@ -239,5 +241,74 @@ describe("prepareSharedPdf", () => {
 
     expectStatic(prepared.bytes);
     expect(await streams(prepared.bytes)).toContain(hex("Police 123"));
+  });
+});
+
+describe("signSharedPdf", () => {
+  const zone = { page: 1, x: 0.2, y: 0.7, width: 0.4, height: 0.1 };
+  // A rectangle drawn in the pad, which is three times wider than tall: 0.6 by 0.2 once unfolded.
+  const drawing: [number, number][][] = [
+    [
+      [0.2, 0.3],
+      [0.4, 0.3],
+      [0.4, 0.5],
+      [0.2, 0.5],
+      [0.2, 0.3],
+    ],
+  ];
+
+  it("fits the drawing into the zone, centred, with an 8 % inset", () => {
+    // On a 600 × 800 page the zone is 240 × 80 at (120, 560): its height limits the scale to 336.
+    const placed = placeSignature(zone, { width: 600, height: 800 }, drawing);
+    const xs = placed.strokes.flat().map(([u]) => u * 600),
+      ys = placed.strokes.flat().map(([, v]) => v * 800);
+
+    expect(Math.min(...xs)).toBeCloseTo(139.2, 8);
+    expect(Math.max(...xs)).toBeCloseTo(340.8, 8);
+    expect(Math.min(...ys)).toBeCloseTo(566.4, 8);
+    expect(Math.max(...ys)).toBeCloseTo(633.6, 8);
+    expect(placed.thickness).toBe(1.5);
+  });
+
+  it("keeps an unfinished stroke of the live preview finite and inside the zone", () => {
+    const placed = placeSignature(zone, { width: 600, height: 800 }, [[[0.5, 0.5]]]);
+
+    expect(placed.strokes).toEqual([[[expect.closeTo(0.4, 8), expect.closeTo(0.75, 8)]]]);
+    expect(Number.isFinite(placed.thickness)).toBe(true);
+  });
+
+  it("draws the strokes where the preview shows them, on every page rotation", async () => {
+    // From PDF coordinates back to fractions of the displayed page, per rotation.
+    const displayed: Record<number, (x: number, y: number) => [number, number]> = {
+      0: (x, y) => [x / 600, 1 - y / 800],
+      90: (x, y) => [y / 800, x / 600],
+      180: (x, y) => [1 - x / 600, y / 800],
+      270: (x, y) => [1 - y / 800, 1 - x / 600],
+    };
+    for (const rotation of [0, 90, 180, 270]) {
+      const doc = await PDFDocument.create();
+      doc.addPage([600, 800]).setRotation(degrees(rotation));
+      const signed = await signSharedPdf(await save(doc), zone, drawing, new Date(0));
+      // Each segment ends with "x y m", then "x y l": where it starts and where it ends.
+      const segments = [
+        ...(await streams(signed)).matchAll(/([\d.]+) ([\d.]+) m\n([\d.]+) ([\d.]+) l\n/gu),
+      ].map((match) => [
+        displayed[rotation]!(Number(match[1]), Number(match[2])),
+        displayed[rotation]!(Number(match[3]), Number(match[4])),
+      ]);
+      const expected = placeSignature(
+        zone,
+        rotation % 180 ? { width: 800, height: 600 } : { width: 600, height: 800 },
+        drawing,
+      ).strokes[0]!;
+
+      expect(segments).toHaveLength(4);
+      for (const [index, [start, end]] of segments.entries()) {
+        expect(start![0]).toBeCloseTo(expected[index]![0], 6);
+        expect(start![1]).toBeCloseTo(expected[index]![1], 6);
+        expect(end![0]).toBeCloseTo(expected[index + 1]![0], 6);
+        expect(end![1]).toBeCloseTo(expected[index + 1]![1], 6);
+      }
+    }
   });
 });

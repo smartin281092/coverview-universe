@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centreZone, fitZone, MIN_HEIGHT, MIN_WIDTH, resizeZone } from "./zone-geometry";
+import { centreZone, fitZone, MIN_HEIGHT, MIN_WIDTH, resizeZone, sameZone } from "./zone-geometry";
 
 const zone = { page: 1, x: 0.2, y: 0.3, width: 0.4, height: 0.1 };
 const edges = (z: typeof zone) => ({ right: z.x + z.width, bottom: z.y + z.height });
@@ -53,5 +53,13 @@ describe("géométrie de la zone de signature", () => {
 
     const flipped = resizeZone(zone, "se", { x: 0, y: 0 });
     expect(flipped).toMatchObject({ x: 0.2, y: 0.3, width: MIN_WIDTH, height: MIN_HEIGHT });
+  });
+
+  it("reconnaît une zone inchangée, quel que soit l’ordre de ses champs", () => {
+    expect(sameZone(zone, { height: 0.1, width: 0.4, y: 0.3, x: 0.2, page: 1 })).toBe(true);
+    expect(sameZone(zone, { ...zone, page: 2 })).toBe(false);
+    expect(sameZone(zone, { ...zone, x: 0.21 })).toBe(false);
+    expect(sameZone(null, null)).toBe(true);
+    expect(sameZone(zone, null)).toBe(false);
   });
 });

@@ -17,7 +17,11 @@ import {
   rgb,
   type PDFPage,
 } from "@cantoo/pdf-lib";
-import type { SignatureZone, SharedPdfSubmit } from "@coverview/contracts/shared-pdf";
+import {
+  placeSignature,
+  type SignatureZone,
+  type SharedPdfSubmit,
+} from "@coverview/contracts/shared-pdf";
 import { SharedPdfError } from "./shared-pdf.repository.js";
 
 // The prepared copy never carries scripts, automatic actions, attachments, forms,
@@ -256,25 +260,16 @@ export async function signSharedPdf(
   const page = doc.getPage(zone.page - 1),
     crop = page.getCropBox(),
     rotation = ((page.getRotation().angle % 360) + 360) % 360;
-  const dw = rotation % 180 ? crop.height : crop.width,
-    dh = rotation % 180 ? crop.width : crop.height;
-  const points = drawing.flat(),
-    xs = points.map((p) => p[0] * 3),
-    ys = points.map((p) => p[1]);
-  const left = Math.min(...xs),
-    top = Math.min(...ys),
-    width = Math.max(...xs) - left,
-    height = Math.max(...ys) - top;
-  const inset = Math.min(zone.width * dw, zone.height * dh) * 0.08;
-  const scale = Math.min(
-    (zone.width * dw - 2 * inset) / width,
-    (zone.height * dh - 2 * inset) / height,
+  // The signer's page previews the same placement: one shared function decides it.
+  const placed = placeSignature(
+    zone,
+    {
+      width: rotation % 180 ? crop.height : crop.width,
+      height: rotation % 180 ? crop.width : crop.height,
+    },
+    drawing,
   );
-  const ox = zone.x * dw + (zone.width * dw - width * scale) / 2,
-    oy = zone.y * dh + (zone.height * dh - height * scale) / 2;
-  function point(p: [number, number]) {
-    const u = (ox + (p[0] * 3 - left) * scale) / dw,
-      v = (oy + (p[1] - top) * scale) / dh;
+  function point([u, v]: [number, number]) {
     const [x, y] =
       rotation === 90
         ? [crop.x + v * crop.width, crop.y + u * crop.height]
@@ -285,12 +280,12 @@ export async function signSharedPdf(
             : [crop.x + u * crop.width, crop.y + (1 - v) * crop.height];
     return { x, y };
   }
-  for (const stroke of drawing)
+  for (const stroke of placed.strokes)
     for (let i = 1; i < stroke.length; i++)
       page.drawLine({
         start: point(stroke[i - 1]!),
         end: point(stroke[i]!),
-        thickness: Math.max(0.55, Math.min(1.5, scale * 0.012)),
+        thickness: placed.thickness,
         color: rgb(0.09, 0.16, 0.25),
         lineCap: 1,
       });

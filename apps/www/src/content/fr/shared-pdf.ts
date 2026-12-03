@@ -39,6 +39,18 @@ export const sharedPdf = {
     "Zone de signature en page {page} : {x} % depuis la gauche, {y} % depuis le haut, {width} % de large, {height} % de haut.",
   zonePlaced: "Zone de signature placée en page {page}.",
   zoneShow: "Afficher cette page",
+  moveHelp:
+    "Tant que le document n’est pas signé, la zone peut encore bouger : cliquez ailleurs sur la page, faites-la glisser ou tirez ses coins, puis enregistrez. Le lien reste le même.",
+  zoneChanged: "Emplacement modifié, pas encore enregistré.",
+  zoneSave: "Enregistrer le nouvel emplacement",
+  zoneSaving: "Enregistrement de l’emplacement…",
+  zoneCancel: "Annuler",
+  zoneSaved: "Nouvel emplacement enregistré. Le lien de signature ne change pas.",
+  zoneMoved:
+    "L’emplacement de la signature vient d’être modifié. Vérifiez-le sur le document, puis confirmez à nouveau.",
+  signerZone: "La signature se place en page {page}.",
+  newVersion: "Une nouvelle version de cette page est en ligne. Rechargez-la pour l’utiliser.",
+  reload: "Recharger la page",
   defaultZone: "Placer une zone au bas de la page",
   publish: "Créer le lien de signature",
   publishing: "Création du lien…",
@@ -102,7 +114,8 @@ export const sharedPdf = {
     signature: "Dessinez votre signature et confirmez avoir lu le document.",
   },
   pad: {
-    drawHelp: "Signez ici avec le doigt ou la souris.",
+    drawHelp:
+      "Signez ici avec le doigt ou la souris : votre signature apparaît en même temps sur le document.",
     keyboardHelp:
       "Au clavier : flèches pour déplacer le stylo, Espace pour tracer ou lever le stylo.",
     drawLabel: "Zone de signature",

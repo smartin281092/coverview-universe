@@ -152,6 +152,27 @@ export async function registerSharedPdfs(
     },
   );
   app.post(
+    "/wallet/shared-pdfs/:id/zone",
+    {
+      config: limited,
+      schema: { params, body: sharedPdfPublishSchema, response: { 200: sharedPdfInfoSchema } },
+    },
+    async (request) => {
+      const actor = await owner(request, true);
+      const row = await repository.moveZone(
+        request.params.id,
+        actor.userId,
+        request.body.zone,
+        request.body.sourceHash,
+      );
+      app.log.info(
+        { documentId: row.id, actorId: actor.userId, action: "pdf-zone" },
+        "Shared PDF audit",
+      );
+      return repository.info(row);
+    },
+  );
+  app.post(
     "/wallet/shared-pdfs/:id/revoke",
     {
       config: limited,

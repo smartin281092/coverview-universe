@@ -8,6 +8,7 @@ import {
 } from "@coverview/api-client/shared-pdf";
 import { SignaturePad } from "@coverview/ui/signature-pad";
 import { PdfViewer } from "./PdfViewer";
+import { sameZone } from "./zone-geometry";
 import { sharedPdf as copy } from "../../content/fr/shared-pdf";
 const date = (value: string) =>
   new Intl.DateTimeFormat("fr-CH", { dateStyle: "medium", timeZone: "Europe/Zurich" }).format(
@@ -36,6 +37,46 @@ function download(bytes: ArrayBuffer, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// A tab left open across a release keeps running the page it loaded: ask the site, each time the
+// tab comes back, whether that page has changed since.
+function useNewVersion() {
+  const [outdated, setOutdated] = useState(false);
+  useEffect(() => {
+    let loaded: string | null = null,
+      checkedAt = 0,
+      disposed = false;
+    const check = async () => {
+      if (Date.now() - checkedAt < 60000) return;
+      checkedAt = Date.now();
+      try {
+        const response = await fetch(window.location.pathname, {
+          method: "HEAD",
+          cache: "no-store",
+          signal: AbortSignal.timeout(10000),
+        });
+        const version = response.headers.get("etag") ?? response.headers.get("last-modified");
+        if (disposed || !response.ok || !version) return;
+        if (loaded === null) loaded = version;
+        else if (loaded !== version) setOutdated(true);
+      } catch {
+        /* Offline: asked again the next time the tab comes back. */
+      }
+    };
+    const back = () => {
+      if (document.visibilityState === "visible") void check();
+    };
+    void check();
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("focus", back);
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("focus", back);
+    };
+  }, []);
+  return outdated;
+}
+
 export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
   const api = useMemo(() => createSharedPdfClient(apiUrl), [apiUrl]);
   const [csrf, setCsrf] = useState(""),
@@ -48,7 +89,11 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
     [zone, setZone] = useState<SignatureZone | null>(null);
   const [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
-    [copied, setCopied] = useState(false);
+    [copied, setCopied] = useState(false),
+    [saved, setSaved] = useState(false);
+  const [previewError, setPreviewError] = useState(false),
+    [attempt, setAttempt] = useState(0);
+  const outdated = useNewVersion();
   const lock = useRef(false),
     uploadCommand = useRef<{ file: File; key: string } | null>(null),
     mounted = useRef(true);
@@ -90,17 +135,16 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
       lock.current = false;
     }
   }
+  function show(item: SharedPdfInfo) {
+    setDocument(item);
+    setPage(item.zone?.page ?? 1);
+    setZone(item.zone);
+    setCopied(false);
+    setSaved(false);
+  }
   async function open(item: SharedPdfInfo) {
-    await action(async () => {
-      const result = ["checking", "rejected"].includes(item.state)
-        ? null
-        : await api.ownerPdf(item.id, "source");
-      setDocument(item);
-      setBytes(result);
-      setPage(item.zone?.page ?? 1);
-      setZone(item.zone);
-      setCopied(false);
-    });
+    // The list may be minutes old: open the document as it is now.
+    await action(async () => show(await api.item(item.id)));
   }
   async function uploadFile(file: File) {
     if (file.size > 10 * 1024 * 1024 || !file.name.toLowerCase().endsWith(".pdf")) {
@@ -117,16 +161,36 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
           resolve((typeof reader.result === "string" ? reader.result : "").split(",")[1] ?? "");
         reader.readAsDataURL(file);
       });
-      const result = await api.upload(file.name, content, csrf, uploadCommand.current!.key);
-      const data = result.state === "checking" ? null : await api.ownerPdf(result.id, "source");
-      setDocument(result);
-      setBytes(data);
-      setZone(null);
-      setPage(1);
+      show(await api.upload(file.name, content, csrf, uploadCommand.current!.key));
       uploadCommand.current = null;
       await refresh();
     }, copy.uploading);
   }
+  // The preview follows the document: as soon as it has a prepared copy, its pages load,
+  // whichever way the document got there (upload, list, replayed request).
+  const sourceId =
+      document && document.state !== "checking" && document.state !== "rejected"
+        ? document.id
+        : null,
+    // Once signed, the pages shown are the signed ones.
+    version = document?.state === "completed" ? "signed" : "source";
+  useEffect(() => {
+    setBytes(null);
+    setPreviewError(false);
+    if (!sourceId) return;
+    let disposed = false;
+    api.ownerPdf(sourceId, version).then(
+      (data) => {
+        if (!disposed) setBytes(data);
+      },
+      () => {
+        if (!disposed) setPreviewError(true);
+      },
+    );
+    return () => {
+      disposed = true;
+    };
+  }, [api, sourceId, version, attempt]);
   useEffect(() => {
     if (document?.state !== "checking" && document?.state !== "received") return;
     let disposed = false;
@@ -134,11 +198,7 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
     const poll = async () => {
       try {
         const result = await api.item(document.id);
-        // Load the preview before the state changes: leaving "checking" ends this effect.
-        const data = result.state === "draft" ? await api.ownerPdf(result.id, "source") : null;
-        if (disposed) return;
-        if (data) setBytes(data);
-        setDocument(result);
+        if (!disposed) setDocument(result);
       } catch (cause) {
         if (!disposed) setError(errorText(cause));
       } finally {
@@ -151,6 +211,20 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
       clearTimeout(timer);
     };
   }, [api, document?.id, document?.state]);
+  const moved = document?.state === "shared" && !sameZone(zone, document.zone);
+  const summary = zone && (
+    <p className="pdf-zone-summary">
+      {copy.zonePlaced.replace("{page}", String(zone.page))}
+      {zone.page !== page && (
+        <>
+          {" "}
+          <button type="button" className="pdf-text-button" onClick={() => setPage(zone.page)}>
+            {copy.zoneShow}
+          </button>
+        </>
+      )}
+    </p>
+  );
   if (auth === "loading") return <p role="status">{copy.loading}</p>;
   if (auth !== "ready")
     return (
@@ -169,6 +243,14 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
     );
   return (
     <div className="pdf-workspace" aria-busy={!!busy}>
+      {outdated && (
+        <div className="pdf-notice" role="status">
+          <p>{copy.newVersion}</p>
+          <button className="lsa-button-secondary" onClick={() => window.location.reload()}>
+            {copy.reload}
+          </button>
+        </div>
+      )}
       {busy && (
         <div className="pdf-progress" role="status">
           <Dots />
@@ -268,7 +350,6 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
             disabled={!!busy}
             onClick={() => {
               setDocument(null);
-              setBytes(null);
               void refresh();
             }}
           >
@@ -356,14 +437,79 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
               </button>
             </div>
           )}
+          {document.state === "shared" && <p className="pdf-move-help">{copy.moveHelp}</p>}
+          {sourceId && !bytes && !previewError && (
+            <p className="pdf-preview-status" role="status">
+              {copy.previewLoading}
+            </p>
+          )}
+          {previewError && (
+            <div className="lsa-error" role="alert">
+              <p>{copy.previewError}</p>
+              <button className="lsa-button-secondary" onClick={() => setAttempt(attempt + 1)}>
+                {copy.retry}
+              </button>
+            </div>
+          )}
           {bytes && (
             <PdfViewer
               bytes={bytes}
               page={page}
               onPage={setPage}
-              zone={zone}
-              onZone={document.state === "draft" ? setZone : undefined}
+              zone={document.state === "completed" ? null : zone}
+              onZone={
+                document.state === "draft" || document.state === "shared"
+                  ? (next) => {
+                      setZone(next);
+                      setSaved(false);
+                    }
+                  : undefined
+              }
             />
+          )}
+          {document.state === "shared" && zone && (
+            <div className="pdf-placement-controls">
+              {summary}
+              {saved && !moved && (
+                <p className="pdf-zone-summary" role="status">
+                  {copy.zoneSaved}
+                </p>
+              )}
+            </div>
+          )}
+          {moved && zone && (
+            <div className="pdf-zone-actions">
+              <p role="status">{copy.zoneChanged}</p>
+              <button
+                className="lsa-button"
+                disabled={!!busy}
+                onClick={() =>
+                  void action(async () => {
+                    try {
+                      show(await api.moveZone(document.id, zone, document.sourceHash, csrf));
+                      setSaved(true);
+                    } catch (cause) {
+                      // Signed or deactivated meanwhile: show what the document has become.
+                      const current = await api.item(document.id).catch(() => null);
+                      if (current) show(current);
+                      throw cause;
+                    }
+                  }, copy.zoneSaving)
+                }
+              >
+                {copy.zoneSave} ↗
+              </button>
+              <button
+                className="lsa-button-secondary"
+                disabled={!!busy}
+                onClick={() => {
+                  setZone(document.zone);
+                  if (document.zone) setPage(document.zone.page);
+                }}
+              >
+                {copy.zoneCancel}
+              </button>
+            </div>
           )}
           {document.state === "draft" && (
             <div className="pdf-placement-controls">
@@ -374,23 +520,7 @@ export function PdfSharingEngine({ apiUrl }: { apiUrl: string }) {
               >
                 {copy.defaultZone}
               </button>
-              {zone && (
-                <p className="pdf-zone-summary">
-                  {copy.zonePlaced.replace("{page}", String(zone.page))}
-                  {zone.page !== page && (
-                    <>
-                      {" "}
-                      <button
-                        type="button"
-                        className="pdf-text-button"
-                        onClick={() => setPage(zone.page)}
-                      >
-                        {copy.zoneShow}
-                      </button>
-                    </>
-                  )}
-                </p>
-              )}
+              {summary}
               <button
                 className="lsa-button"
                 disabled={!!busy || !zone}
@@ -497,6 +627,7 @@ export function PdfSignerEngine({ apiUrl }: { apiUrl: string }) {
             sourceHash: document.sourceHash,
             drawing: command.current.drawing,
             accepted: true,
+            ...(document.zone ? { zone: document.zone } : {}),
           },
           command.current.key,
         ),
@@ -506,6 +637,13 @@ export function PdfSignerEngine({ apiUrl }: { apiUrl: string }) {
       try {
         const status = await api.status(token);
         if (status.state !== "shared") setDocument(status);
+        else if (cause instanceof SharedPdfApiError && cause.code === "PDF_REVISION_CHANGED") {
+          // The zone moved while this page was open: show the new place, ask to confirm again.
+          setDocument(status);
+          setAccepted(false);
+          command.current = null;
+          setError(copy.zoneMoved);
+        }
       } catch {
         /* A retry retains the same command and signature. */
       }
@@ -514,7 +652,18 @@ export function PdfSignerEngine({ apiUrl }: { apiUrl: string }) {
       setBusy(false);
     }
   }
-  const state = document?.state;
+  const state = document?.state,
+    zonePage = document?.zone?.page,
+    signing = drawing.length > 0;
+  // The first stroke shows the zone: its page, then the zone itself. Only while the pad stays
+  // fixed at the bottom of the screen: a pad laid out in the page must never move under the pen.
+  const [follow, setFollow] = useState(false);
+  useEffect(() => {
+    const island = root.current?.querySelector(".lsa-signature-island");
+    const fixed = signing && !!island && getComputedStyle(island).position === "fixed";
+    setFollow(fixed);
+    if (fixed && zonePage) setPage(zonePage);
+  }, [signing, zonePage]);
   return (
     <div
       ref={root}
@@ -568,7 +717,33 @@ export function PdfSignerEngine({ apiUrl }: { apiUrl: string }) {
             {document.name} · {document.pages} {copy.page.toLowerCase()}
             {document.pages > 1 ? "s" : ""}
           </p>
-          {bytes && <PdfViewer bytes={bytes} page={page} onPage={setPage} zone={document.zone} />}
+          {document.zone && document.pages > 1 && (
+            <p className="pdf-recipient-name">
+              {copy.signerZone.replace("{page}", String(document.zone.page))}
+              {document.zone.page !== page && (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    className="pdf-text-button"
+                    onClick={() => setPage(document.zone!.page)}
+                  >
+                    {copy.zoneShow}
+                  </button>
+                </>
+              )}
+            </p>
+          )}
+          {bytes && (
+            <PdfViewer
+              bytes={bytes}
+              page={page}
+              onPage={setPage}
+              zone={document.zone}
+              drawing={drawing}
+              follow={follow}
+            />
+          )}
           {ready && (
             <div className="lsa-signature-island">
               <div className="lsa-signature-pad">
