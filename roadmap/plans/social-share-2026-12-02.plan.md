@@ -10,3 +10,5 @@ Mandat utilisateur : créer un visuel simple et épuré inspiré du favicon néb
 Isolation : branche codex/social-share-image initialement depuis 58ac375. La version PDF 1177035 a été publiée concurremment pendant la préparation ; le garde-fou a arrêté l’activation avant toute mutation. Cette version est désormais intégrée comme base pour préserver le site actif. Le diff par rapport à 1177035 ne contient que l’image sociale, ses métadonnées et leurs documents. API et apps actives à préserver par identité d’image, sans redémarrage. Source et prompt : assets/social/README.md. Preuves : ../evidence/social-share-2026-12-02.md.
 
 Livré le 2 décembre 2026, www:1f8681d. Image et métadonnées vérifiées sur le domaine public ; limites du cache et des applications tierces dans le ledger.
+
+Déviation du 3 décembre 2026 (choix utilisateur) : première version ImageGen retenue à la place de la version réduite, nouvelle URL versionnée `coverview-social-nebula-2026-12-03.jpg`, ancien JPEG retiré. Publication de www seul, API et apps réétiquetées sans redémarrage. Preuves dans le même fichier.

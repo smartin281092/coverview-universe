@@ -10,7 +10,7 @@ import { SiteHeader } from '../components/site/SiteHeader';
 import { siteLinks } from '../components/site/site-links';
 // ownHeader: the page shows the site header itself (home page, comparator).
 interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; privatePage?: boolean; minimal?: boolean; ownHeader?: boolean; ogImage?: string; ogType?: 'website' | 'article'; }
-const socialImage = '/og/coverview-social-nebula-2026-12.jpg';
+const socialImage = '/og/coverview-social-nebula-2026-12-03.jpg';
 const { title, description, markdown, structuredData, privatePage = false, minimal = false, ownHeader = false, ogImage = socialImage, ogType = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(ogImage, Astro.site);

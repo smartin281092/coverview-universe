@@ -26,3 +26,11 @@ Contrôle du cadrage final : groupe blanc principal entre les colonnes 351 et 85
 - URL publique : https://coverview.ch/og/coverview-social-nebula-2026-12.jpg. GET HTTPS anonyme réussi avec WhatsApp/2.0, facebookexternalhit/1.1 et Twitterbot/1.0 : page 200 avec nouvelle og:image, image 200 image/jpeg, 35 839 octets et SHA-256 strictement identique au build local.
 - Sauvegarde de configuration /var/backups/coverview-astra/20261202-before-social-1f8681d/release.env. Ancienne image www:1177035 conservée ; retour arrière limité à www, sans restauration de données.
 - Limite : pas d’envoi dans une conversation WhatsApp, pas de contrôle du cache distant ni de promesse de rafraîchissement des anciens messages. Les user-agents prouvent l’accessibilité du contenu, pas l’exécution des applications tierces.
+
+## 3 décembre 2026 — retour à la première version
+
+Choix de l’utilisateur : garder la première version ImageGen (logo plus grand) plutôt que la version réduite. Source remplacée par cette première version (1733 × 908, SHA-256 `5e526816…6d32`).
+
+- Réglage d’encodage retrouvé et vérifié : Sharp `resize(1200, 630)` puis `jpeg({ quality: 94, mozjpeg: true })` redonne exactement le JPEG du 2 décembre (SHA-256 `c3a4804e…8492`) depuis sa source.
+- Nouveau JPEG 1200 × 630, 44 490 octets, SHA-256 `083883440cbbea3894154cff208d5271f0456df7571927aa07a0635de18d94a0`, publié sous une nouvelle URL versionnée `/og/coverview-social-nebula-2026-12-03.jpg`. Un réseau qui a mis en cache l’ancienne image ne la réutilise donc pas pour la nouvelle URL. L’ancien JPEG est retiré du site.
+- Cadrage : groupe blanc entre les colonnes 258 et 948 (contre 349 à 856 pour la version réduite). Le carré centré couvre 285 à 915 : environ 27 px rognés à gauche (emblème) et 33 px à droite (fin du mot et de la signature) dans un aperçu carré. Conséquence acceptée par l’utilisateur.
