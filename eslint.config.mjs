@@ -43,6 +43,10 @@ export default tseslint.config(
   { languageOptions: { globals: globals.node } },
   { files: ["tests/e2e/**/*.mjs"], languageOptions: { globals: globals.browser } },
   {
+    files: ["output/accueil-coverview/assets/**/*.js"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     // Premium collectors run part of their code inside the calculator's page.
     files: ["data/supplementary-insurance/**/collectors/*.mjs"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
