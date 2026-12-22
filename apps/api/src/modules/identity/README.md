@@ -6,6 +6,12 @@ Le module porte l’identité canonique CoverView et la session serveur commune 
 
 ## Périmètre
 
+### Entrée Mon Wallet
+
+Le menu et le pied de page Nitro utilisent `GET /auth/login?surface=wallet`. Pour une entrée simple, l’API vérifie la session locale et son état WorkOS avec `authenticate`. Une session active mène directement à `/account` sur l’origine Wallet configurée. Une session absente, expirée ou révoquée déclenche la connexion hébergée et le retour habituel vers ce même accueil. Une indisponibilité du fournisseur pendant la vérification conserve le refus temporaire. Les reprises de profil et d’activation, les demandes de réauthentification et les autres surfaces conservent leur parcours explicite. La réponse de redirection ne doit pas être mise en cache.
+
+### Responsabilités du module
+
 **Géré ici** : transactions de connexion, association de l’identité WorkOS à un utilisateur et profil uniques, appareils et révocations, preuve MFA de session et audit de sécurité. Le module est propriétaire de cette capacité transverse pour les applications consommatrices.
 
 **Non géré ici** : organisations et partage foyer (slices propriétaires), rattachement des objets métier anonymes (S-013), règles d’effacement/export et conservation définitives (S-130/S-131). Le brouillon de profil est géré par S-013a. Les personas `platform` restent des fixtures techniques sans habilitation.
