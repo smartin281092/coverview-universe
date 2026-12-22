@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  href?: string;
+  open?: string;
+  primary?: boolean;
+  tool?: string;
+}
+const { label, href, open, primary, tool } = Astro.props;
+const style = primary ? "button primary" : "text-link";
+---
+{href
+  ? <a class={style} href={href} data-tool={tool}>{label} <span class="arrow" aria-hidden="true">↗</span></a>
+  : <button type="button" class={style} data-open={open}>{label} <span class="arrow" aria-hidden="true">↗</span></button>
+}

@@ -1,0 +1,46 @@
+---
+import { nitro as c } from '../../content/fr/nitro';
+import { phone, mail } from './links';
+import Action from './Action.astro';
+const { compagnies, photos, 'rendez-vous': book, sinistre, prevoyance } = c.dialogs;
+---
+{Object.entries(c.dialogs).map(([id, dialog]) => (
+  <dialog id={id} aria-labelledby={`d-${id}`}>
+    <div class="dialog-top">
+      <span>CoverView</span>
+      <button type="button" data-close>{c.close} <span aria-hidden="true">×</span></button>
+    </div>
+    <h2 id={`d-${id}`}>{dialog.title}</h2>
+    {id === 'compagnies' && <>
+      <ul class="brand-group" aria-label={dialog.title}>
+        {c.partners.map(item => (
+          <li class={`brand brand-${item.id}`}><img src={item.src} alt={item.name} /></li>
+        ))}
+      </ul>
+      <p>{compagnies.text[0]}</p>
+      <Action href={phone} label={c.call} primary />
+    </>}
+    {id === 'photos' && <>
+      <p>{photos.text[0]}</p>
+      <Action href={mail('photos')} label={photos.actions[0]} primary />
+      <p>{photos.text[1]} <Action href={phone} label={c.call} /></p>
+    </>}
+    {id === 'rendez-vous' && <>
+      <p>{book.text[0]}</p>
+      <Action href={mail('book')} label={book.actions[0]} primary />
+      <p>{book.text[1]} <Action href={phone} label={c.phone} />.</p>
+    </>}
+    {id === 'sinistre' && <>
+      {sinistre.text.map(text => <p>{text}</p>)}
+      <Action href={phone} label={c.call} primary />
+      <Action href={mail('claim')} label={sinistre.actions[1]} />
+    </>}
+    {id === 'prevoyance' && <>
+      {prevoyance.headings.map((heading, i) => <><h3>{heading}</h3><p>{prevoyance.text[i]}</p></>)}
+      <div class="actions">
+        <Action href={c.retirement.tool} tool="independant" label={prevoyance.actions[0]} primary />
+        <Action href={mail('activity')} label={prevoyance.actions[1]} />
+      </div>
+    </>}
+  </dialog>
+))}

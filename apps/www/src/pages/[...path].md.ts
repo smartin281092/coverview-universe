@@ -11,7 +11,7 @@ export const getStaticPaths: GetStaticPaths = () =>
 export const GET: APIRoute = ({ props }) => {
   const { data, body } = (props as { entry: Editorial }).entry;
   return new Response(
-    `${metadataMarkdown(data)}\n\nURL canonique : https://coverview.ch/${data.slug}\n\n${body}\n\n${copy.sources}\n\n- [${copy.start}](https://coverview.ch/#comprendre)\n- [${copy.approach}](https://coverview.ch/sources)\n- [${copy.markdown}](https://coverview.ch/${data.slug}.md)\n`,
+    `${metadataMarkdown(data)}\n\nURL canonique : https://coverview.ch/${data.slug}\n\n${body}\n\n${copy.sources}\n\n- [${copy.start}](https://coverview.ch/bilan-3e-pilier#comprendre)\n- [${copy.approach}](https://coverview.ch/sources)\n- [${copy.markdown}](https://coverview.ch/${data.slug}.md)\n`,
     {
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",

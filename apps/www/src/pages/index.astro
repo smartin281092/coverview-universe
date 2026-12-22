@@ -1,14 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Landing from '../components/landing/Landing.astro';
-import { landing as copy } from '../content/fr/landing';
+import NitroHeader from '../components/nitro/NitroHeader.astro';
+import NitroHome from '../components/nitro/NitroHome.astro';
+import NitroFooter from '../components/nitro/NitroFooter.astro';
+import NitroDialogs from '../components/nitro/NitroDialogs.astro';
+import { nitro as copy } from '../content/fr/nitro';
+import { siteLinks } from '../components/site/site-links';
+import '../styles/nitro.css';
+const { loginUrl } = siteLinks(Astro.site?.origin ?? Astro.url.origin);
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'Organization', '@id': 'https://coverview.ch/#organization', name: 'CoverView', url: Astro.site?.href },
     { '@type': 'WebSite', name: 'CoverView', url: Astro.site?.href, inLanguage: 'fr-CH', description: copy.seo.description, publisher: { '@id': 'https://coverview.ch/#organization' } },
-    { '@type': 'FAQPage', mainEntity: copy.faq.items.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) },
+    { '@type': 'FAQPage', mainEntity: copy.faq.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) },
   ],
 };
 ---
-<Layout title={copy.seo.title} description={copy.seo.description} structuredData={schema} minimal ownHeader><Landing /></Layout>
+<Layout title={copy.seo.title} description={copy.seo.description} structuredData={schema} minimal ownHeader nitro>
+  <NitroHeader loginUrl={loginUrl} />
+  <NitroHome />
+  <Fragment slot="afterMain">
+    <NitroFooter loginUrl={loginUrl} />
+    <NitroDialogs />
+  </Fragment>
+</Layout>

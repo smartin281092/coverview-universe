@@ -12,6 +12,7 @@ import { chromium } from "@playwright/test";
 const dist = fileURLToPath(new URL("../apps/www/dist/", import.meta.url));
 const representatives = [
   "/",
+  "/bilan-3e-pilier",
   "/overview",
   "/analyser-3p",
   "/explorer",
@@ -37,9 +38,9 @@ const limits = { javascriptGzipBytes: 100 * 1024, lcpMs: 2500, cls: 0.1 };
 // measurePage.
 const siteChrome = { islands: ["SiteHeader@load", "consent@idle"], modules: ["Layout"] };
 const pageScripts = new Map([
-  // Accueil interactif : un module local pour les simulateurs et le mouvement. La landing rend
-  // l'en-tête dans son contenu, avec le bouton de pause des animations.
-  ["/", { modules: ["Landing"], interactiveMain: true }],
+  // Nitro rend sa propre navigation statique. Le bilan conserve l'en-tête React et ses outils.
+  ["/", { modules: ["NitroHome"], ownHeader: true, interactiveMain: true }],
+  ["/bilan-3e-pilier", { modules: ["Landing"], interactiveMain: true }],
   // Le comparateur rend l'en-tête dans son propre îlot, avec son vrai panier.
   [
     "/comparateur-assurance-maladie-2027",
@@ -404,6 +405,12 @@ async function serve(files) {
 }
 
 async function checkHtml(browser, files, origin) {
+  assert(
+    ![...files.keys()].some((path) =>
+      /\/(?:editeur[.-]|editor-preview\.|catalogue-composants\.|polices\/catalogue\.)/.test(path),
+    ),
+    "La bibliothèque d’édition doit rester sur le serveur de développement",
+  );
   const sources = await editorialSources();
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
@@ -733,6 +740,31 @@ async function measurePage(browser, origin, route, files) {
       `${route} : budget JavaScript chargé ${javascriptGzipBytes} octets gzip`,
     );
     if (route === "/") {
+      assert.equal(await page.locator(".n-profile-card").count(), 3);
+      assert.equal(await page.locator("#partenaires .cv-insurer img").count(), 14);
+      assert.equal(
+        await page.locator("#cv-editeur, [data-site-editor], script[src*=editeur]").count(),
+        0,
+      );
+      const entry = await page
+        .getByRole("link", { name: "Mon Wallet", exact: true })
+        .getAttribute("href");
+      assert.match(entry, /\/auth\/login\?surface=wallet$/);
+      assert.equal(await page.locator('footer a[href*="/auth/login"]').getAttribute("href"), entry);
+      await page.locator("#mensuel").fill("25.50");
+      await page.locator("#annuel").fill("100");
+      assert.equal(await page.locator("#total").innerText(), "406 CHF");
+      await page.locator(".n-bar [data-open]").click();
+      const dialog = page.getByRole("dialog", { name: "30 minutes avec Sébastien" });
+      assert(await dialog.isVisible());
+      await page.keyboard.press("Escape");
+      assert.equal(await dialog.count(), 0);
+    }
+    if (route === "/bilan-3e-pilier") {
+      assert.match(
+        await page.locator(".wallet-section .lp-button").getAttribute("href"),
+        /\/auth\/login\?surface=wallet$/,
+      );
       // Régression observée : une animation d’ouverture gelée à opacity:0
       // rendait le dialogue invisible après activation du bouton pause. Depuis le 4 novembre
       // 2026, le CTA mène à la page d'audit ; le dialogue des résultats clients sert de témoin.

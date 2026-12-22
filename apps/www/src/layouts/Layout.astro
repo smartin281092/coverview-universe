@@ -8,9 +8,10 @@ import { marketing as copy } from '../content/fr/marketing';
 import { ConsentBanner } from '@coverview/ui/consent';
 import { SiteHeader } from '../components/site/SiteHeader';
 import { siteLinks } from '../components/site/site-links';
+import DevEditor from '../components/site/DevEditor.astro';
 // ownHeader: the page shows the site header itself (home page, comparator).
-interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; minimal?: boolean; ownHeader?: boolean; }
-const { title, description, markdown, structuredData, minimal = false, ownHeader = false } = Astro.props;
+interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; minimal?: boolean; ownHeader?: boolean; nitro?: boolean; }
+const { title, description, markdown, structuredData, minimal = false, ownHeader = false, nitro = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL('/og.png', Astro.site);
 const links = siteLinks(Astro.site?.origin ?? Astro.url.origin);
@@ -40,11 +41,14 @@ const links = siteLinks(Astro.site?.origin ?? Astro.url.origin);
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
+    {import.meta.env.DEV && <DevEditor />}
   </head>
-  <body class:list={{ 'landing-page': minimal }}>
+  <body class:list={{ 'landing-page': minimal && !nitro, 'maree nitro': nitro }}
+    data-variant={nitro ? 'nitro-coverview' : undefined} data-site-editor={import.meta.env.DEV || undefined}>
     <a href="#main" class="skip-link">{content.skip}</a>
     {!ownHeader && <SiteHeader client:load pathname={Astro.url.pathname} {...links} />}
     <main id="main" tabindex="-1"><slot /></main>
+    <slot name="afterMain" />
     {!minimal && <footer class="site-footer">
       <Container>
         <div class="footer-main">

@@ -6,7 +6,21 @@ Site marketing en français pour la Suisse, construit autour de la compréhensio
 
 ## Périmètre
 
-L’accueil suit depuis le 19 septembre 2026 le [brief et plan de landing 3a](../../roadmap/plans/landing-3a-premium.plan.md), demandé explicitement avec une direction Ramp/Awesomic, illustrations en mouvement et carte Wallet en perspective. `src/content/fr/landing.ts` porte son contenu ; `components/landing` et `styles/landing.css` portent les compositions, simulateurs et animations. Les autres routes conservent `marketing.ts` et leur présentation. La typographie Lausanne/Montech et les assets fournis restent communs ; aucun thème applicatif n’est modifié.
+### Accueil Nitro en développement local
+
+La route `/` intègre [Nitro](../../roadmap/plans/accueil-nitro-wallet.plan.md) dans Astro. Le contenu et la FAQ structurée utilisent `src/content/fr/nitro.ts`. Les composants de navigation, les dialogues, les profils animés et les partenaires se trouvent dans `src/components/nitro/`. La page charge sa propre feuille `src/styles/nitro.css`. Le menu et le pied de page partagent la destination Wallet de `siteLinks`.
+
+En développement, le bouton **Éditer** utilise la bibliothèque locale de `output/accueil-coverview/assets/`, servie par `dev/local-editor.mjs`. Conserver ce répertoire pour les essais graphiques. Les modifications restent dans le navigateur, séparées par origine et chemin. Pour reprendre un essai de la maquette fichier, exporter les réglages puis les importer dans l’éditeur du site. Le paramètre `?apercu` permet de regarder la page sans le panneau. La construction statique exclut les scripts et le catalogue d’édition. La fonte d’exploration Waldenburg reste locale, avec Inter en repli. Vérifier les droits de diffusion des ressources de la maquette avant publication.
+
+Après `node scripts/preview.mjs start --require-auth`, `node scripts/check-www-editor.mjs` vérifie le panneau et les brouillons dans un navigateur isolé. Après le build, `node scripts/check-www.mjs` vérifie notamment les deux pages et leurs interactions.
+
+La sauvegarde Git contient l’accueil Nitro, les scripts de l’éditeur et ses aperçus. Les fontes privées et les démonstrations audio et vidéo des études restent sur le poste de travail. Sur une nouvelle installation, les titres utilisent Inter si Waldenburg est absente. Le catalogue conserve les noms des variantes pour retrouver les essais locaux.
+
+Les [sources des logos ajoutés](../../output/accueil-coverview/assets/nitro/partenaires/sources.json) et la [licence d’Inter](public/assets/nitro/inter-LICENSE.txt) accompagnent la maquette. Le shader du symbole et des trois profils utilise la [texture V4 de référence](https://eleven-public-cdn.elevenlabs.io/marketing_website/assets/v4-hero/glxp/textures/elevenV4/V4-16-9_2.png). Avant la mise en ligne du site, vérifier les droits de diffusion des visuels ou remplacer les ressources concernées.
+
+### Bilan 3e pilier
+
+L’ancien accueil est accessible à `/bilan-3e-pilier` et conserve le [parcours 3a](../../roadmap/plans/landing-3a-premium.plan.md). `src/content/fr/landing.ts` porte son contenu. Les compositions, simulateurs et animations restent dans `components/landing` et `styles/landing.css`. Les liens internes pointent vers cette route. Les anciens favoris des simulateurs, de la méthode et des résultats sont redirigés vers les sections correspondantes.
 
 Depuis le 4 novembre 2026, le CTA principal mène à l’audit `/audit-3e-pilier` (section ci-dessous) ; « Commencer sans mon contrat » y saute le dépôt (`?contrat=non`). L’ancien dialogue de choix a disparu ; l’audit documentaire anonyme côté serveur reste indisponible, la lecture d’un contrat se fait dans le navigateur. Les montants sont des illustrations mathématiques ; aucun rendement historique, nombre de clients, classement ou témoignage non documenté n’est affiché. Les cas pédagogiques sont étiquetés. Les chiffres et contenus essentiels sont présents dans le HTML initial, y compris les réponses FAQ natives. La nouvelle demande autorise la 3D CSS et les accents bleus sur cette landing ; l’ancienne exclusion de ces illustrations ne s’applique plus à l’accueil.
 

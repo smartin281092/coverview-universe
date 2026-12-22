@@ -1,0 +1,11 @@
+---
+// The same editor and local catalogue as the explorations. Never bundle them into dist.
+const scripts = [
+  'editor-preview.js', 'polices/catalogue.js', 'editeur-couleurs.js',
+  'editeur-degrades.js', 'editeur-modele.js', 'editeur-mesures.js',
+  'editeur-poignees.js', 'editeur.js',
+];
+---
+<link rel="stylesheet" href="/assets/polices/catalogue.css" />
+<link rel="stylesheet" href="assets/composition.css" />
+{scripts.map(file => <script is:inline defer src={`/assets/${file}`}></script>)}

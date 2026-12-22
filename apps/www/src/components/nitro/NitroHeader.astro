@@ -1,0 +1,18 @@
+---
+import { nitro as c } from '../../content/fr/nitro';
+interface Props { loginUrl: string }
+const { loginUrl } = Astro.props;
+---
+<div class="n-banner" data-part={c.banner}>
+  {c.banner} <span>{c.duration}</span>
+  <button type="button" class="n-pill white" data-open="rendez-vous">{c.talk}</button>
+</div>
+<header class="n-bar">
+  <div class="n-wrap">
+    <a href="/" aria-label={c.home}><img class="wordmark" src="/assets/logo.svg" alt="CoverView" width="135" height="23" /></a>
+    <nav>
+      <a class="n-pill white" href={loginUrl}>{c.wallet}</a>
+      <button type="button" class="n-pill black" data-open="rendez-vous">{c.review}</button>
+    </nav>
+  </div>
+</header>

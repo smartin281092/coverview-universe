@@ -1,0 +1,15 @@
+---
+import { nitro as c } from '../../content/fr/nitro';
+---
+<section id="partenaires" class="cv-from-nitro" aria-labelledby="titre-partenaires">
+  <div class="eh-section eh-trust">
+    <div class="n-wrap eh-row"><h2 id="titre-partenaires">{c.partnersTitle}</h2></div>
+    <div class="eh-line">
+      <div class="n-wrap eh-logos cv-insurers" role="list">
+        {c.partners.map(({ id, src, name }) => (
+          <span class={`cv-insurer brand-${id}`} role="listitem"><img src={src} alt={name} /></span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

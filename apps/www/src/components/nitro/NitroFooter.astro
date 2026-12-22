@@ -1,0 +1,67 @@
+---
+import { content } from '../../content/fr/interface';
+import { nitro as c } from '../../content/fr/nitro';
+import { phone } from './links';
+interface Props { loginUrl: string }
+const { loginUrl } = Astro.props;
+const f = c.footer;
+---
+<footer class="n-footer">
+  <div class="n-wrap n-footer-grid">
+    <div class="footer-id">
+      <a href="#ouverture" aria-label={f.back}><img class="wordmark" src="/assets/logo.svg" width="148" height="25" alt="CoverView" /></a>
+      <address>{f.company}<br />{f.street}<br />{f.city}</address>
+      <a class="footer-finma" href={c.finma}>FINMA F01536662 <span aria-hidden="true">↗</span></a>
+    </div>
+    <nav class="n-links" aria-label={f.label}>
+      <div>
+        <h3>{f.topics}</h3>
+        <a href="#assurances">{f.policies}</a>
+        <a href="#retraite">{f.retirement}</a>
+        <a href="#independants">{f.work}</a>
+        <a href="/bilan-3e-pilier">{f.bilan}</a>
+        <a href="/retrouver-lpp">{f.pension}</a>
+      </div>
+      <div>
+        <h3>{f.tools}</h3>
+        <a href="#assurances">{f.primes}</a>
+        <a href={c.retirement.tool} data-tool="retraite">{f.simulate} <span aria-hidden="true">↗</span></a>
+        <a href={c.retirement.comparator} data-tool="comparatif">{c.retirement.compare} <span aria-hidden="true">↗</span></a>
+        <a href="/comparateur-assurance-maladie-2027">{f.compare}</a>
+      </div>
+      <div>
+        <h3>{f.account}</h3>
+        <a href={loginUrl}>{f.open} <span aria-hidden="true">↗</span></a>
+        <button type="button" data-open="photos">{f.send}</button>
+        <button type="button" data-open="sinistre">{f.claim}</button>
+      </div>
+      <div>
+        <h3>CoverView</h3>
+        <a href="#conseiller">{f.adviser}</a>
+        <button type="button" data-open="compagnies">{f.partners}</button>
+        <a href="#questions">{c.questions}</a>
+        <a href="/services">{f.resources}</a>
+      </div>
+      <div>
+        <h3>{f.transparency}</h3>
+        <a href="#prix">{f.fees}</a>
+        <a href={c.notice}>{f.notice}</a>
+        <a href={c.finma}>{f.register} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div>
+        <h3>{f.contact}</h3>
+        <button type="button" data-open="rendez-vous">{c.book}</button>
+        <a href={phone}>{c.phone}</a>
+        <a href={`mailto:${c.email}`}>{c.email}</a>
+      </div>
+    </nav>
+    <div class="n-legal">
+      <button class="motion" type="button" data-motion aria-pressed="false" data-pause={c.pause} data-resume={c.resume}>
+        <span class="motion-icon" aria-hidden="true">Ⅱ</span> <span class="motion-label">{c.pause}</span>
+      </button>
+      <span>© {new Date().getFullYear()} {f.company}</span>
+      {import.meta.env.PUBLIC_POSTHOG_KEY && <button type="button" data-consent-open>{content.consent.settings}</button>}
+      <a href="#ouverture">{f.top} <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>

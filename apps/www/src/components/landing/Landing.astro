@@ -15,15 +15,13 @@ import PerformanceProof from './PerformanceProof.astro';
 import '../../styles/landing.css';
 import { SiteHeader } from '../site/SiteHeader';
 import { siteLinks } from '../site/site-links';
-const walletOrigin = import.meta.env.PUBLIC_WALLET_URL ?? (import.meta.env.DEV ? 'http://127.0.0.1:4101' : undefined);
-const walletAccount = walletOrigin ? new URL('/account', walletOrigin).href : '/account';
 const links = siteLinks(Astro.site?.origin ?? Astro.url.origin);
 // The audit questionnaire (4 November 2026); the alternative skips the contract step.
 const auditHref = '/audit-3e-pilier';
 const auditWithoutContract = `${auditHref}?contrat=non`;
 ---
 <div class="lp" data-landing>
-  <SiteHeader client:load pathname="/" {...links}><button class="motion-toggle" data-motion-toggle data-play-label={c.motion.play} aria-label={c.motion.pause} aria-pressed="false"><span class="pause-icon" aria-hidden="true">Ⅱ</span><span class="play-icon" aria-hidden="true">▷</span></button></SiteHeader>
+  <SiteHeader client:load pathname={Astro.url.pathname} {...links}><button class="motion-toggle" data-motion-toggle data-play-label={c.motion.play} aria-label={c.motion.pause} aria-pressed="false"><span class="pause-icon" aria-hidden="true">Ⅱ</span><span class="play-icon" aria-hidden="true">▷</span></button></SiteHeader>
 
   <section class="lp-hero" aria-labelledby="hero-title">
     {/* Shader background (4 November 2026): the comparator CTA colours as a flowing gradient, blurred, under flickering pixels. */}
@@ -70,7 +68,7 @@ const auditWithoutContract = `${auditHref}?contrat=non`;
 
   <section class="lp-section follow-section"><div class="lp-container"><div class="lp-section-head" data-reveal><div><p class="lp-eyebrow">{c.follow.eyebrow}</p><h2><TitleText text={c.follow.title}/></h2></div><p class="lp-description">{c.follow.description}</p></div><ol class="follow-timeline">{c.follow.items.map((item,i)=><li data-reveal><div class="timeline-rail"><span>0{i+1}</span><i></i></div><p class="timeline-time">{item.time}</p><h3><TitleText text={item.title}/></h3><p>{item.text}</p></li>)}</ol></div></section>
 
-  <section class="lp-section wallet-section"><div class="lp-container wallet-grid"><div class="wallet-scene" data-scene data-reveal><div class="wallet-halo" aria-hidden="true"></div><div class="wallet-rings" aria-hidden="true"></div><p class="lp-eyebrow">{c.wallet.visualLabel}</p><WalletCard/><span class="wallet-badge"><i class="live-dot"></i>{c.wallet.badge}</span></div><div data-reveal><p class="lp-eyebrow">{c.wallet.eyebrow}</p><h2><TitleText text={c.wallet.title}/></h2><p class="lp-description">{c.wallet.description}</p><ul class="wallet-benefits">{c.wallet.benefits.map(item=><li><span aria-hidden="true">✓</span>{item}</li>)}</ul><ButtonLink href={walletAccount} className="lp-button">{c.wallet.cta}<Arrow/></ButtonLink><p class="wallet-caption">{c.wallet.caption}</p></div></div></section>
+  <section class="lp-section wallet-section"><div class="lp-container wallet-grid"><div class="wallet-scene" data-scene data-reveal><div class="wallet-halo" aria-hidden="true"></div><div class="wallet-rings" aria-hidden="true"></div><p class="lp-eyebrow">{c.wallet.visualLabel}</p><WalletCard/><span class="wallet-badge"><i class="live-dot"></i>{c.wallet.badge}</span></div><div data-reveal><p class="lp-eyebrow">{c.wallet.eyebrow}</p><h2><TitleText text={c.wallet.title}/></h2><p class="lp-description">{c.wallet.description}</p><ul class="wallet-benefits">{c.wallet.benefits.map(item=><li><span aria-hidden="true">✓</span>{item}</li>)}</ul><ButtonLink href={links.loginUrl} className="lp-button">{c.wallet.cta}<Arrow/></ButtonLink><p class="wallet-caption">{c.wallet.caption}</p></div></div></section>
 
   <section class="lp-section faq-section" id="questions"><div class="lp-container faq-grid"><div data-reveal><p class="lp-eyebrow">{c.faq.eyebrow}</p><h2><TitleText text={c.faq.title}/></h2></div><div class="landing-faq">{c.faq.items.map(item=><details><summary>{item.question}<span aria-hidden="true"></span></summary><div><p>{item.answer}</p></div></details>)}</div></div></section>
 
