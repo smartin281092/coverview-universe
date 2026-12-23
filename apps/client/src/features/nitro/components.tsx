@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import type { ManagedProfile, WalletPolicy } from "@coverview/contracts";
 import { design } from "./assets";
 
@@ -95,7 +95,7 @@ export function Row({
   run,
   focus = false,
 }: {
-  icon: Icon;
+  icon: Icon | ReactElement;
   title: string;
   sub?: string;
   run: () => void;
@@ -103,9 +103,13 @@ export function Row({
 }) {
   return (
     <button type="button" className={focus ? "row focus" : "row"} onClick={run}>
-      <span className="tile">
-        <I n={icon} />
-      </span>
+      {typeof icon === "string" ? (
+        <span className="tile">
+          <I n={icon} />
+        </span>
+      ) : (
+        icon
+      )}
       <span className="grow">
         <b>{title}</b>
         {sub && <small>{sub}</small>}

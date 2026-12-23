@@ -1,6 +1,16 @@
 import type { Paper } from "./Signature";
 
-export type WalletEntry = "home" | "person" | "docs" | "offers" | "track" | "alerts" | Paper;
+export type WalletEntry =
+  | "document"
+  | "proposal"
+  | "compare"
+  | "home"
+  | "person"
+  | "docs"
+  | "offers"
+  | "track"
+  | "alerts"
+  | Paper;
 const papers: Record<string, Paper> = {
   "/authorizations/lsa45": "information",
   "/authorizations/information": "information",
@@ -10,6 +20,9 @@ const papers: Record<string, Paper> = {
 export function walletEntry(path: string, query: string): WalletEntry | null {
   const p = new URLSearchParams(query);
   if (path === "/") return "home";
+  if (/^\/documents\/[^/]+\/?$/.test(path)) return "document";
+  if (/^\/offers\/[^/]+\/[^/]+\/?$/.test(path)) return "proposal";
+  if (path === "/offers" && p.has("compare") && !p.has("lead")) return "compare";
   if (Object.hasOwn(papers, path)) return papers[path]!;
   if (
     path === "/profile" &&

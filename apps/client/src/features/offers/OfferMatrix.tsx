@@ -10,7 +10,7 @@ const money = (minor: number) =>
   numberFormat("fr-CH", { style: "currency", currency: "CHF" }).format(minor / 100);
 const number = numberFormat("fr-CH", { maximumFractionDigits: 2 });
 
-function amount(limit: BenefitLimit, t: TFunction<"offers">) {
+export function benefitAmount(limit: BenefitLimit, t: TFunction<"offers">) {
   const value =
     limit.unit === "chf"
       ? money(limit.value)
@@ -29,7 +29,7 @@ function Value({ cell, detailed }: { cell: Cell; detailed: boolean }) {
         {cell.verification === "missing"
           ? t("comparison.notProvided")
           : cell.limit
-            ? amount(cell.limit, t)
+            ? benefitAmount(cell.limit, t)
             : cell.value
               ? amountsInText(cell.value, i18n.language)
               : t(`comparison.coverage.${cell.coverage}`)}

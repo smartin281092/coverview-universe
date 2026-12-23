@@ -6,7 +6,8 @@ import {
   conclusionCorrespondenceInputSchema,
   type ConclusionCorrespondenceInput,
 } from "@coverview/contracts/partner-conclusion";
-import { Button, Label, Input, SelectField } from "@coverview/ui";
+import { WalletSelect } from "../nitro/WalletSelect";
+import { Button, Label, Input } from "@coverview/ui";
 import { partnerApi } from "../../partner-api";
 
 export function ConclusionCorrespondences({
@@ -122,7 +123,7 @@ export function ConclusionCorrespondences({
               }}
             >
               <Label htmlFor="correspondence-document">{t("selectCorrespondence")}</Label>
-              <SelectField
+              <WalletSelect
                 id="correspondence-document"
                 value={selected}
                 disabled={disabled || !documents}

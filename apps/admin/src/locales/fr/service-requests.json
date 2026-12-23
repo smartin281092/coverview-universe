@@ -1,4 +1,33 @@
 {
+  "walletCoverage": {
+    "intro": "Prestations du contrat",
+    "values": "Valeurs sous la prestation",
+    "name": "Libellé",
+    "nameAt": "Libellé {{n}}",
+    "value": "Valeur et unité",
+    "valueAt": "Valeur et unité {{n}}",
+    "dropValue": "Retirer la valeur {{n}}",
+    "deductible": "Franchise",
+    "sum": "Somme assurée",
+    "other": "Autre valeur",
+    "plus": "+ ",
+    "pillar": "Les montants positifs de libération des primes, de rente et de capital décès apparaissent aussi dans Garanties. Une prestation renseignée plus haut reste prioritaire.",
+    "auto": "Lecture automatique. Vérifiez le statut, le détail et la page de chaque prestation avant de publier. Vos corrections remplacent la lecture dans le Wallet.",
+    "checklist": "Points à vérifier",
+    "hint": "Sélectionnez une prestation pour la renseigner. Les intitulés proposés ne définissent aucune couverture par défaut.",
+    "total": "Prestations saisies · {{count}} / {{max}}",
+    "classify": "Choisir un statut",
+    "risk": "Prestation ou risque",
+    "status": {
+      "included": "Couverture incluse",
+      "conditional": "Incluse sous conditions",
+      "missing": "Couverture non incluse",
+      "excluded": "Exclusion"
+    },
+    "add": "Ajouter une autre prestation",
+    "remove": "Retirer « {{risk}} »",
+    "confirm": "Choisissez un statut pour chaque prestation."
+  },
   "nav": "Service client",
   "tabs": {
     "coordinates": "Coordonnées",

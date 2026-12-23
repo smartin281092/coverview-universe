@@ -6,6 +6,7 @@ import {
   walletForecast,
 } from "@coverview/contracts";
 import { project } from "./wallet-projection.js";
+import { withPillarBenefits } from "./wallet-coverage.js";
 
 const at = "2026-06-30";
 const settings = walletPreferences.parse({
@@ -62,6 +63,27 @@ function make(index: number, kind: "3a" | "3b", bps = 100) {
   return { policy, row };
 }
 describe("Projection de prévoyance par profil", () => {
+  it("affiche les montants documentés du relevé et conserve les clauses corrigées", () => {
+    const { row } = make(1, "3a");
+    const correction = {
+      kind: "conditional",
+      risk: "Capital décès",
+      detail: "Voir conditions",
+      page: 4,
+    } as const;
+    row.terms.clauses.push(correction);
+    expect(withPillarBenefits(row).terms.clauses).toEqual([
+      correction,
+      {
+        kind: "included",
+        risk: "Libération des primes",
+        detail: "5 CHF / mois",
+        page: null,
+        values: [{ label: "Montant", value: "5 CHF / mois" }],
+      },
+    ]);
+    expect(row.terms.clauses).toEqual([correction]);
+  });
   it("agrège 3a et 3b, distingue versements, capital et frais et segmente la médiane", () => {
     const a = make(1, "3a"),
       b = make(2, "3b");

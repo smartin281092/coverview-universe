@@ -57,3 +57,69 @@ pnpm --filter api exec vitest run src/modules/document-intelligence/wallet-proje
 | Créer un profil | 1 083 | 1 083 | 1 083 |
 
 Sur la création de profil, le pied de page a changé volontairement. L’avertissement de suppression au rechargement de la démo serait faux pour la version persistante. Les autres écrans et les appareils physiques restent à comparer en recette. Toute validation de mise en production doit tenir compte de ces limites.
+
+## Suite locale · connexion, sélecteurs et fiches
+
+1. Reprendre l’identité visuelle Nitro pour l’état déconnecté en conservant l’URL de connexion et la reprise des parcours spécialisés.
+2. Unifier les sélecteurs du Wallet dans un panneau bas inspiré de « Que souhaitez-vous faire ? ». Garder les valeurs de formulaire, les choix indisponibles, la navigation au clavier et le retour du focus.
+3. Étendre Nitro aux liens directs document et offre et à la comparaison. Conserver les contrôles d’accès, les actions métier, les états de chargement et la sélection de profil. La démo guide la présentation, les informations viennent des services du Wallet.
+4. Vérifier les types et le rendu local sur données synthétiques, y compris les écrans étroits et le retour aux listes. Aucun changement en production.
+
+### Journal de livraison locale
+
+**Vérifié en navigateur sur données synthétiques.** La référence HTML partagée correspond à l’empreinte du plan. Dans `apps/client`, la page de connexion présente l’identité Nitro et conserve la destination de connexion du Wallet. Vérification sur ordinateur et en vue mobile, jusqu’à 320 × 652. Le panneau de choix accepte le clic, les flèches, Début, Fin et Entrée. Échap ferme le sélecteur imbriqué et rend le focus sans fermer la correction de catégorie. Le formulaire de contrat affiche les nouvelles valeurs de thème, devise et périodicité.
+
+**Vérifié en navigateur sur données synthétiques.** Documents ouvre la fiche avec accès à l’original, aux informations et aux corrections. Suivi → Offres permet de comparer deux offres admissibles de la même demande, de changer de proposition quand il y en a trois, d’ouvrir A ou B puis de retrouver la paire. Le tableau étendu avec conditions, exclusions et pages sources occupe 294 px sur 320 px, sans débordement. Une fiche ouverte à froid attend désormais la bonne route. Le retour vers Suivi rétablit la liste des offres.
+
+**Vérifié par les contrôles du dépôt.** TypeScript, compilation Vite et 29 tests Vitest du client passent, dont trois nouveaux tests de routage dans `features/nitro/routes.test.ts`. Vite signale des fichiers de plus de 500 ko. ESLint relève 182 erreurs sur des lignes préexistantes de Wallet, Pension et Profile. Aucune erreur sur les nouvelles lignes. La vérification des écarts Git passe.
+
+**Vérifié sur le périmètre du changement.** Le client conserve les droits du profil, les règles métier des offres et la configuration existante. La paire de comparaison figure dans l’URL. Aucun changement de serveur, de rôle, d’évènement, de canal temps réel ou de tâche asynchrone. Aucune migration, variable, dépendance ou dérogation ajoutée. Les données temporaires de contrôle ne font pas partie du produit. Aucun dossier réel modifié, aucune demande envoyée, aucune publication.
+
+**Fait, non vérifié en conditions réelles.** Restent la connexion WorkOS complète, la lecture d’un véritable PDF, l’enregistrement d’une correction, la transmission d’un choix et les appareils physiques. Pour une prochaine recette distincte, prévoir un compte de test avec deux offres revues, une police PDF et un profil géré, puis contrôler ces parcours sur iOS et Android.
+
+### Illustrations des offres
+
+Réutiliser l’objet et le disque coloré des contrats du Wallet selon la catégorie de la demande. Remplacer le fichier générique dans Suivi → Offres, la fiche et les panneaux de choix du comparatif. Vérifier les sept catégories, le cadrage mobile et les liens de navigation sans modifier de dossier.
+
+**Vérifié.** Dans le Wallet local, les lignes véhicule, ménage et santé affichent l’illustration du contrat avec son fond. Contrôle à 390 et 320 px avec ouverture des fiches véhicule et ménage, du sélecteur des offres véhicule et retour aux contrats. Les sept associations de catégorie disposent de leurs deux fichiers WebP. TypeScript, Vite et les 29 tests existants du client passent. Les alertes de taille de Vite et les erreurs ESLint de Wallet et components sur des lignes inchangées subsistent. Changement visuel uniquement dans le client, sans dépendance, configuration, droit, migration ou écriture métier supplémentaire.
+
+**Fait, non vérifié visuellement.** Les quatre autres catégories et le sélecteur du comparatif utilisent le même composant. Les offres locales observées ne proposaient pas de comparaison.
+
+### Garanties par contrat dans Nitro
+
+Pas de question bloquante. Espacer les actions de la fiche, classer les prestations, afficher le détail et préparer les demandes d’ajout ou de modification dans le parcours existant.
+
+- GAR-01. Que vaut une omission de lecture ? Une information inconnue. Conserver les trois rubriques et distinguer les clauses conditionnelles. N’afficher un graphique de répartition que si plusieurs catégories sont renseignées. Motif retenu au point 4 du plan.
+- GAR-02. Qui corrige la lecture ? L’Admin seul, par contrat et profil, via le registre versionné existant et son contrôle d’accès. La correction prévaut sur les extraits documentés de la police. Prévoir des intitulés par famille et une saisie libre. Aucun ajout automatique de garanties à partir du type de produit.
+- GAR-03. Le client prépare un message lié au contrat et à la prestation. Seule sa validation déclenche la demande de suivi. Une exclusion ne propose aucune action.
+- GAR-04. Précisions du propriétaire en cours de réalisation. Afficher les valeurs en retrait sous chaque prestation dans l’aperçu et les garanties, aligner un cercle barré gris sur le libellé de chaque exclusion. Distinguer les champs de valeur du texte intégral, conserver la source et rendre chaque valeur rectifiable dans l’Admin. Vérifier les montants textuels, les tableaux, la suppression volontaire, le rendu étroit et le respect des catégories.
+- GAR-05. Les dossiers longs dépassent la limite globale de 16 Kio. Encadrer la publication des clauses et du relevé uniquement sur la route Admin, porter à 200 le nombre de prestations et conserver la validation du contrat partagé.
+- GAR-06. Sur l’aperçu, positionner les dates sous « Détails » avant les garanties. Retirer la phrase sur la lecture automatique, conserver la page et la source consultables. Garder l’aperçu sur le port 4111 avec des données fictives pour les essais du propriétaire.
+
+Périmètre de contrôle avec les règles client, API, contrats, LLM, droits et tests du dépôt. Vérifier les sources et la priorité des corrections, les familles, les états sans données, les fiches et les demandes sur données fictives, puis les types et builds. Hors périmètre, tout envoi à un tiers, la relance payante des lectures passées, la publication et les modifications de contrats réels.
+
+### Livraison locale GAR-01 à GAR-06
+
+**Vérifié en navigateur (V3).** Dans le Wallet, ouvrir Véhicule test sur le port 4111. Sous Question et Sinistre, Détails précède les couvertures incluses. La phrase sur la lecture automatique a disparu. Les valeurs figurent en retrait sous leur prestation et dans le panneau de détail avec la page source. Vérification à 1084 × 1261 et 320 × 780, notamment la franchise de 0 CHF. L’onglet Garanties offre le détail et les demandes, compte quatre prestations incluses dont une sous conditions, deux non incluses et deux exclusions avec cercle barré gris sans bouton. La fiche Ménage test ne contient pas de clauses. Le contrat Honda sur le port 4101 n’avait pas de garanties renseignées lors de la vérification. Aucune donnée réelle ajoutée.
+
+**Vérifié en local (V2 et V3).** Dans l’Admin, ouvrir Utilisateurs, puis un profil et Wallet · Garanties et prévoyance. Ajout et retrait de valeurs vérifiés dans l’interface simulée sur le port 4112. Les deux aperçus fictifs sont indépendants. Les tests PostgreSQL isolés vérifient la persistance dans `wallet_records`, la priorité de la correction Admin même vide, la répétition de la même commande, le rejet des versions périmées et l’isolation des profils. Aucun envoi réel. Le client ne peut pas éditer une prestation publiée.
+
+**Vérifié par les contrôles du dépôt.** 87 tests réussis dans 16 fichiers. Les ajouts couvrent les 29 familles, les statuts contradictoires, les tableaux, les unités, la prévoyance, l’accès aux documents et les corrections. Types de l’API, du client, de l’Admin et des contrats partagés validés. Compilations des trois apps réussies. Vite signale des paquets dépassant 500 ko. ESLint signale 217 erreurs dans Wallet, WalletTerms et wallet-nitro.repository sur des lignes déjà présentes avant ces modifications. Vérification des écarts Git passée. Aucun nouvel événement, canal temps réel, traitement, rôle, secret, paramètre, dépendance, dérogation ou migration. Pas de publication.
+
+**Fait, non vérifié sur de vraies polices.** Les formes de texte explicites reconnues dans les transcriptions existantes sont prises en charge. L’exhaustivité sur scans et conditions en mise en page complexe reste à évaluer. L’absence d’un montant ou d’un statut exploitable ne justifie pas de conclure à une absence de couverture.
+
+**Suivi local.** GAR-01 à GAR-06 livrés localement. Artefacts dans Coverage, CoverageValuesEditor, les deux modules wallet-coverage et le README de document-intelligence. La tranche documentaire globale reste ouverte. Session Codex GPT-6, effort non exposé. Aucun candidat mémoire issu d’une question bloquante.
+
+**Brouillon de recette suivante, non exécuté.** Prévoir GPT-6 avec effort élevé. Comparer des polices anonymisées multilingues sur iOS et Android aux clauses affichées, corriger depuis l’Admin de test, puis vérifier la restitution dans un profil géré après rechargement.
+
+### GAR-07 · Présentation des garanties
+
+**Vérifié en local (G-18, V3).** Sur Véhicule test, avec données fictives à 1084 et 320 px, les options non incluses ont un cercle gris avec un moins, leur nom et le bouton Ajouter. Les conditions restent dans la fiche de détail. Chaque exclusion conserve le cercle barré et son bouton d’information ouvre le panneau du bas avec le texte, la source et la page. Les deux exclusions ont été ouvertes, puis fermées par la croix et par Échap. Cette consultation précise GAR-03, sans action d’ajout ou de modification.
+
+**Vérifié sur le client.** Coverage, sa feuille de style et les traductions françaises ont changé. Les 29 tests existants du Wallet, TypeScript, ESLint et Prettier ciblés et la compilation passent. Avertissement Vite de taille de fichiers déjà connu. Aucun changement de données, de rôles, d’événements, de canaux, de tâches, de migrations, de configuration ou de dépendances. Aucune dérogation, aucun test automatisé ajouté. Livraison locale, sans publication. Session Codex GPT-6, effort non exposé. Aucun nouveau candidat mémoire. La prochaine recette prévue reste la vérification sur appareils physiques.
+
+### Livraison Nitro demandée par le propriétaire
+
+- REL-01 (DEL-01, G-13). Versionner le travail Nitro, y compris les pages, le suivi de la carte survolée et les corrections de garanties. Laisser les travaux indépendants de planification et les fichiers de démonstration locaux hors de la livraison. Pousser la branche de fonctionnalité.
+- REL-02 (DEL-06). Intégrer la dernière version de main dans un espace isolé. Conserver les migrations de production 0086 à 0089 et placer celles de Nitro à leur suite. Contrôler la chaîne de migrations, les tests de l’API, les builds client, Admin et site, les liens publics et l’absence des fonctions d’édition en production.
+- REL-03 (HOST-04 à HOST-06, DEL-07). Confirmer l’identité du serveur désigné, les versions actives et la procédure de retour arrière. Avant migration, sauvegarder et contrôler la restauration. Déployer la version validée, vérifier la santé et les routes publiques, puis noter le résultat réel. Aucune modification DNS, aucun accès à un hôte non identifié.

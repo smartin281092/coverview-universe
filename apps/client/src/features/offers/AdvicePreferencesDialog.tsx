@@ -14,6 +14,7 @@ import {
   type AdvicePreferences,
   type AdvicePreferencesInput,
 } from "@coverview/contracts/partner";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Label,
@@ -25,7 +26,6 @@ import {
   LoadingState,
   ErrorState,
   swissCantonNamesFr,
-  SelectField,
 } from "@coverview/ui";
 import { partnerApi } from "../../partner-api";
 
@@ -165,7 +165,7 @@ function PreferenceForm({
             control={form.control}
             name="languageCode"
             render={({ field }) => (
-              <SelectField
+              <WalletSelect
                 id="advice-language"
                 autoFocus
                 value={field.value ?? ""}
@@ -184,7 +184,7 @@ function PreferenceForm({
             control={form.control}
             name="mode"
             render={({ field }) => (
-              <SelectField
+              <WalletSelect
                 id="advice-mode"
                 value={field.value ?? ""}
                 onValueChange={(value) => {
@@ -209,7 +209,7 @@ function PreferenceForm({
               control={form.control}
               name="canton"
               render={({ field }) => (
-                <SelectField
+                <WalletSelect
                   id="advice-canton"
                   value={field.value ?? ""}
                   onValueChange={(value) => field.onChange(value || null)}

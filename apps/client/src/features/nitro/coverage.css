@@ -1,0 +1,219 @@
+.app .policy-actions {
+  margin-bottom: 16px;
+}
+.guarantees {
+  margin-block: 0 12px;
+}
+.kv + .guarantees {
+  margin-top: 24px;
+}
+.guarantees [data-status="included"] {
+  --status: #318559;
+}
+.guarantees [data-status="missing"] {
+  --status: #b6afa7;
+}
+.guarantees [data-status="excluded"] {
+  --status: #b76452;
+}
+.guarantee-chart {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+  margin: 3px 0 19px;
+}
+.guarantee-chart span {
+  background: var(--status);
+  border-radius: 8px;
+}
+.guarantees section + section,
+.guarantee-checklist + section {
+  margin-top: 24px;
+}
+.app h4.guarantee-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 3px;
+  color: var(--gray);
+  font: 400 13px/1.52 var(--text);
+  letter-spacing: -0.013em;
+}
+.guarantee-heading span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.guarantee-heading span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status);
+}
+.guarantees ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .guarantee {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 0;
+  min-height: 46px;
+  padding-block: 6px;
+  color: var(--ink);
+}
+.guarantee-ok,
+.guarantee-info,
+.guarantee-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.guarantee-ok {
+  color: var(--green);
+  align-self: start;
+  margin-top: 9px;
+}
+.guarantee-symbol {
+  color: #938f8a;
+}
+[data-status="excluded"] .guarantee-text {
+  grid-column: 2 / -1;
+}
+.guarantee-values {
+  grid-column: 2 / -1;
+  margin: 0 0 6px 12px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.guarantee-values > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.guarantee-values > div + div {
+  margin-top: 3px;
+}
+.guarantee-values dt {
+  color: var(--gray);
+  max-width: 48%;
+}
+.guarantee-values dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.guarantee-detail .guarantee-values {
+  margin-bottom: 16px;
+}
+.guarantee-ok svg {
+  stroke-width: 2.2;
+}
+.guarantee-text {
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.guarantee-info {
+  gap: 5px;
+  min-height: 34px;
+  text-align: left;
+  max-width: 100%;
+}
+.guarantee-info svg {
+  flex-shrink: 0;
+  color: #837d77;
+  background: var(--cloud);
+  border-radius: 50%;
+}
+.guarantee-edit {
+  position: relative;
+  color: #49443e;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  margin-right: 2px;
+  background: var(--cloud);
+}
+.guarantee-edit::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+.guarantee-edit:hover,
+.guarantee-info:hover svg {
+  background: var(--edge);
+  color: var(--ink);
+}
+.guarantee-source {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.guarantees .link {
+  margin-top: 8px;
+}
+.app .guarantee-empty {
+  margin: 0;
+  color: var(--ink);
+  padding: 7px 0 11px;
+  border-bottom: 1px dashed var(--edge);
+}
+.guarantee-checklist {
+  padding: 12px 14px;
+  background: var(--cloud);
+  border-radius: 14px;
+}
+.guarantee-checklist summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.guarantee-checklist p,
+.guarantee-checklist ul {
+  margin-block: 10px;
+}
+.guarantee-checklist ul {
+  padding-left: 16px;
+  list-style: disc;
+  line-height: 1.7;
+  font-size: 13px;
+}
+.guarantee-checklist li::marker {
+  color: var(--muted);
+}
+.app .sheet:has(.guarantee-detail) .bar {
+  height: auto;
+  min-height: 49px;
+}
+.app .sheet:has(.guarantee-detail) h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.guarantee-detail {
+  overflow-wrap: anywhere;
+}
+.guarantee-detail .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+.app .guarantee-detail p {
+  color: var(--ink);
+  font-size: 15px;
+  white-space: pre-wrap;
+  margin-block: 16px;
+}
+.guarantee-detail .outline {
+  width: 100%;
+  margin-top: 18px;
+}

@@ -7,6 +7,7 @@ import {
   type WalletPreferences,
 } from "@coverview/contracts";
 import { project } from "./wallet-projection.js";
+import { policyReading, withCoverageValues, withPillarBenefits } from "./wallet-coverage.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import {
@@ -25,7 +26,7 @@ import {
 } from "@coverview/contracts";
 import type { createDocumentRepository } from "./document.repository.js";
 
-type Source = Pick<ReturnType<typeof createDocumentRepository>, "profileContracts">;
+type Source = Pick<ReturnType<typeof createDocumentRepository>, "walletContracts">;
 type Reader = Pool | PoolClient;
 type Actor = { userId: string; admin: boolean };
 type Head = {
@@ -164,10 +165,12 @@ function totals(items: WalletPolicy[], billedIds: string[]) {
 }
 export function createNitroRepository(pool: Pool, source: Source | null) {
   async function portfolio(user: string, p: string) {
+    return (await loadPortfolio(user, p)).summary;
+  }
+  async function loadPortfolio(user: string, p: string) {
     await own(pool, user, p);
-    const current = source
-      ? await source.profileContracts(user, p)
-      : { companies: [], unassigned: [] };
+    const documents = await source?.walletContracts(user, p);
+    const current = documents?.overview ?? { companies: [], unassigned: [] };
     const manual = await pool.query(
       `SELECT id,theme, title, company, subject,policy_number AS number, starts_on::text AS "startsOn",ends_on::text AS "endsOn",premium,
    CASE WHEN ends_on<(now() AT TIME ZONE 'Europe/Zurich')::date THEN 'expired' WHEN starts_on>(now() AT TIME ZONE 'Europe/Zurich')::date THEN 'upcoming' WHEN starts_on IS NULL THEN 'unknown' ELSE 'active' END AS state
@@ -224,7 +227,7 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
       );
     const billedIds: string[] = [];
     const budget = totals(policies, billedIds);
-    return nitroPortfolio.parse({
+    const summary = nitroPortfolio.parse({
       profileId: p,
       policies,
       documentsEnabled: !!source,
@@ -232,6 +235,7 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
       billedIds,
       unassigned: current.unassigned.length,
     });
+    return { summary, pages: documents?.pages };
   }
   async function transact(
     actor: Actor,
@@ -349,23 +353,31 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
     };
   }
   async function facts(user: string, profile: string) {
-    const { policies } = await portfolio(user, profile);
-    const { rows } = await pool.query(
+    const {
+      summary: { policies },
+      pages,
+    } = await loadPortfolio(user, profile);
+    const { rows } = await pool.query<{ subject: string; revision: number; vals: unknown }>(
       'SELECT subject,revision,vals FROM (SELECT subject,revision,"values" AS vals FROM wallet_records WHERE user_id=$1 AND profile_key=$2 AND subject=ANY($3::text[])) AS records LIMIT 400',
       [user, profile, policies.map((c) => c.id)],
     );
-    const terms = rows.flatMap((row) => {
-      const policy = policies.find((c) => c.id === row.subject);
+    const saved = new Map(rows.map((row) => [row.subject, row]));
+    const terms = policies.flatMap((policy) => {
+      const row = saved.get(policy.id);
+      // Even a deliberately empty manual correction takes precedence over OCR.
+      if (!row) {
+        const reading = policyReading(policy, pages?.get(policy.id));
+        return reading ? [reading] : [];
+      }
       const item = walletTermRow.parse({
         policyId: row.subject,
         revision: row.revision,
         terms: row.vals,
       });
-      if (!policy || (item.terms.documentId && !policy.documentIds.includes(item.terms.documentId)))
-        return [];
+      if (item.terms.documentId && !policy.documentIds.includes(item.terms.documentId)) return [];
       return [item];
     });
-    return { policies, terms };
+    return { policies, terms: terms.map(withCoverageValues) };
   }
   async function store(
     a: Actor,
@@ -416,7 +428,11 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
         timeZone: "Europe/Zurich",
       });
       const forecast = project(policies, terms, pref, today);
-      return walletAnalysis.parse({ terms, forecast, preferences: pref });
+      return walletAnalysis.parse({
+        terms: terms.map(withPillarBenefits),
+        forecast,
+        preferences: pref,
+      });
     },
     savePreferences(a: Actor, key: string, v: WalletPreferences) {
       if (a.admin) fail(403);

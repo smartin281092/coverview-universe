@@ -25,6 +25,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@coverview/ui";
+import wordmark from "../../../assets/logo-coverview.svg";
 import logoIcon from "../../../assets/icon-coverview.svg";
 import { LogoutFeedback } from "./features/identity/LogoutFeedback";
 import { WalletProfileSwitcher } from "./features/profile/WalletProfileSwitcher";
@@ -75,6 +76,7 @@ export function AppShell() {
   // Menus only for a signed-in person; before that the shell is a plain sign-in page.
   const passive = usePassiveIdentity().data;
   const signedIn = !!passive;
+  const guest = !signedIn && import.meta.env.VITE_WALLET_NITRO !== "false";
   const { t: tc } = useTranslation("consent");
   // PostHog after consent only (9 October 2026): the person by their opaque identifier, never more.
   useEffect(() => identifyAnalytics(passive?.user.id ?? null), [passive?.user.id]);
@@ -127,6 +129,7 @@ export function AppShell() {
   return (
     <div
       className="wallet-shell flex min-h-svh flex-col"
+      data-nitro-guest={guest || undefined}
       data-navigation={signedIn ? "visible" : "hidden"}
       onFocusCapture={(event) => setEditing(isEditingControl(event.target))}
       onBlurCapture={() => {
@@ -146,13 +149,23 @@ export function AppShell() {
             className="flex min-h-11 shrink-0 items-center gap-2 sm:gap-3 md:justify-self-start"
           >
             <img
-              src={logoIcon}
+              src={guest ? wordmark : logoIcon}
               alt={`${t("brand")} ${t("app")}`}
               className="h-5 w-auto md:h-6"
-              width="80"
+              width={guest ? 444 : 80}
               height="73"
             />
+            {guest && (
+              <span className="login-app" aria-hidden="true">
+                {t("app")}
+              </span>
+            )}
           </Link>
+          {guest && (
+            <a className="login-site" href={websiteUrl}>
+              {t("intro.site")} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
           {signedIn && (
             <nav
               aria-label={t("navigation")}
@@ -293,13 +306,15 @@ export function AppShell() {
       <footer className="border-t border-border">
         <Container className="flex flex-wrap items-center justify-between gap-2 py-6 text-xs text-muted-foreground">
           <p>{t("footer")}</p>
-          <TextLink
-            href={websiteUrl}
-            arrow="up"
-            className="inline-flex min-h-11 items-center text-xs"
-          >
-            {t("website")}
-          </TextLink>
+          {!guest && (
+            <TextLink
+              href={websiteUrl}
+              arrow="up"
+              className="inline-flex min-h-11 items-center text-xs"
+            >
+              {t("website")}
+            </TextLink>
+          )}
           {import.meta.env.DEV && <p className="cv-meta">{t("identity.local")}</p>}
           {import.meta.env.VITE_POSTHOG_KEY && (
             <button

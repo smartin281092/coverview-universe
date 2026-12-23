@@ -1,0 +1,226 @@
+.wallet-shell[data-nitro-guest] {
+  --login-ink: #090807;
+  --login-line: #ebe8e6;
+  --login-muted: #706a64;
+  font-family: WalletInter, Arial, sans-serif;
+  color: var(--login-ink);
+  background: #fdfcfc;
+}
+[data-nitro-guest] > :is(.wallet-header, footer) {
+  border-color: var(--login-line);
+  background: transparent;
+}
+[data-nitro-guest] > .wallet-header > .cv-container {
+  display: flex;
+  justify-content: space-between;
+  min-height: 72px;
+}
+[data-nitro-guest] .wallet-header img {
+  height: 19px;
+  width: auto;
+}
+.login-app {
+  color: var(--login-muted);
+  font-size: 16px;
+  border-left: 1px solid #dad5d1;
+  padding-left: 12px;
+  letter-spacing: -0.04em;
+}
+.login-site,
+.login-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+}
+.login-site {
+  padding: 9px 15px;
+  gap: 8px;
+  color: var(--login-ink);
+  background: #fff;
+  font-size: 13px;
+  box-shadow:
+    0 1px 4px #2816040a,
+    0 0 0 1px #241a101a;
+}
+.login-site:hover {
+  background: #f6f4f2;
+}
+[data-nitro-guest] > .cv-container:has(.nitro-login) {
+  display: flex;
+  flex-direction: column;
+}
+[data-nitro-guest] .app-content:has(.nitro-login) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(42px, 8vh, 110px);
+}
+.nitro-login {
+  text-align: center;
+  max-width: 780px;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.nitro-login h1 {
+  font-size: clamp(33px, 4vw, 48px);
+  font-weight: 405;
+  letter-spacing: -0.054em;
+  line-height: 1.07;
+  margin: 0;
+}
+.nitro-login h1 span {
+  display: inline-block;
+  color: #928a82;
+}
+.nitro-login p {
+  margin: 17px auto 29px;
+  color: var(--login-muted);
+  font-size: 16px;
+  font-weight: 390;
+  line-height: 1.5;
+  max-width: 400px;
+  letter-spacing: -0.014em;
+}
+.login-cta {
+  gap: 22px;
+  padding: 0 22px 0 24px;
+  min-height: 48px;
+  font-weight: 460;
+  font-size: 15px;
+  background: var(--login-ink);
+  color: white;
+  box-shadow: 0 2px 3px #2816040d;
+}
+.login-cta:hover {
+  background: #302d2a;
+  box-shadow: 0 4px 14px #21170c20;
+}
+.login-stack {
+  position: relative;
+  width: 2.55em;
+  height: 1.68em;
+  margin: 0 auto 36px;
+  font-size: clamp(88px, 25vw, 106px);
+  isolation: isolate;
+}
+.login-policy,
+.login-seal {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: white;
+  box-shadow:
+    0 1px 2px #241c1212,
+    0 0 0 1px #241c1214,
+    0 10px 26px -7px #37251921;
+}
+.login-policy {
+  width: 1em;
+  height: 1.24em;
+  top: 0.22em;
+  border-radius: 0.17em;
+}
+.login-policy:first-child {
+  left: 0.06em;
+  transform: rotate(-13deg);
+}
+.login-policy:last-of-type {
+  right: 0.06em;
+  transform: rotate(13deg);
+}
+.login-policy:nth-child(2) {
+  left: 50%;
+  top: 0.035em;
+  transform: translateX(-50%) scale(1.07);
+  z-index: 1;
+}
+.login-disc,
+.login-object {
+  position: absolute;
+  top: 13%;
+  width: 64%;
+  height: 52%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.login-object {
+  top: 10%;
+  width: 88%;
+  height: 60%;
+  object-fit: contain;
+  border-radius: 0;
+  filter: drop-shadow(0 3px 3px #2a1d1312);
+}
+.login-policy::after {
+  content: "";
+  position: absolute;
+  bottom: 19%;
+  background: #e6e2df;
+  border-radius: 6px;
+  width: 45%;
+  height: 4px;
+  box-shadow: 0 9px 0 -1px #efedea;
+}
+.login-seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+[data-nitro-guest] footer .cv-container {
+  color: var(--login-muted);
+  font-weight: 395;
+}
+@media (max-width: 520px) {
+  [data-nitro-guest] .wallet-header img {
+    height: 15px;
+  }
+  .login-site {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .login-app {
+    display: none;
+  }
+  .nitro-login {
+    padding-inline: 6px;
+  }
+  .nitro-login p {
+    font-size: 15px;
+  }
+  .login-cta {
+    width: min(100%, 320px);
+  }
+  [data-nitro-guest] footer .cv-container {
+    justify-content: center;
+    text-align: center;
+    padding-block: 16px;
+  }
+}
+@media (max-height: 680px) {
+  [data-nitro-guest] .app-content:has(.nitro-login) {
+    padding-block: 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-stack {
+    animation: login-in 0.55s cubic-bezier(0.24, 0.88, 0.28, 1) both;
+  }
+  @keyframes login-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}

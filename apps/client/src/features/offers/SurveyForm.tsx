@@ -3,7 +3,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
-import { Button, Label, SelectField } from "@coverview/ui";
+import { WalletSelect } from "../nitro/WalletSelect";
+import { Button, Label } from "@coverview/ui";
 import type { IdentityMe } from "@coverview/api-client";
 import { PartnerApiError } from "@coverview/api-client/partner";
 import {
@@ -150,7 +151,7 @@ export function SurveyForm({
           <>
             <p>{t("stars", { count: rating })}</p>
             <Label htmlFor="survey-experience">{t("experience")}</Label>
-            <SelectField
+            <WalletSelect
               id="survey-experience"
               value={form.watch("experience")}
               onValueChange={(value) =>

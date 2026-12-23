@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { WalletSelect } from "./WalletSelect";
 import { useState } from "react";
 import type { IdentityMe } from "@coverview/api-client";
 import type { WalletAnalysis, WalletPillar, WalletForecast } from "@coverview/contracts";
@@ -214,6 +216,7 @@ export function Pension({
   refresh: () => Promise<unknown>;
   ask: (message: string) => void;
 }) {
+  const { t: tr } = useTranslation();
   const { preferences: pref, forecast: f } = data;
   const p = data.terms.find((t) => t.policyId === c.id)?.terms.pillar;
   const sol = f.solutions.find((t) => t.policyId === c.id);
@@ -272,30 +275,27 @@ export function Pension({
               </h3>
             </div>
             {tab === 0 && (
-              <label className="p-choice p3-solution p3-scenario cv-pill">
-                <span
-                  className="paint"
-                  style={{
-                    backgroundImage:
-                      "url(/nitro/fond-" +
-                      { low: 4, median: 3, high: 6, historical: 0 }[mode] +
-                      ".webp)",
-                  }}
-                />
-                {modes[mode]}
-                <I n="down" s={14} />
-                <select
-                  aria-label="Scénario de projection"
-                  value={mode}
-                  onChange={(e) => choose(e.target.value as keyof typeof modes)}
-                >
-                  {Object.entries(modes).map(([v, name]) => (
-                    <option key={v} value={v}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <WalletSelect
+                pill
+                className="p3-scenario"
+                label={tr("picker.scenario")}
+                value={mode}
+                onValueChange={(v) => choose(v as keyof typeof modes)}
+                options={Object.entries(modes).map(([value, label]) => ({
+                  value,
+                  label,
+                  icon: (
+                    <img
+                      alt=""
+                      src={
+                        "/nitro/fond-" +
+                        { low: 4, median: 3, high: 6, historical: 0 }[value as keyof typeof modes] +
+                        ".webp"
+                      }
+                    />
+                  ),
+                }))}
+              />
             )}
           </div>
           <div className="p3-legend">

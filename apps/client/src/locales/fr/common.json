@@ -1,4 +1,60 @@
 {
+  "coverage": {
+    "included": "Couvertures incluses",
+    "missing": "Couvertures non incluses",
+    "excluded": "Exclusions",
+    "empty": {
+      "included": "Aucune couverture confirmée pour le moment.",
+      "missing": "Les options disponibles restent à vérifier.",
+      "excluded": "Aucune exclusion renseignée."
+    },
+    "status": {
+      "included": "Incluse",
+      "conditional": "Incluse sous conditions",
+      "excluded": "Exclusion",
+      "missing": "Non incluse"
+    },
+    "details": "Détails",
+    "checklist": "Points à vérifier avec votre conseiller",
+    "unknown": "Les prestations de ce contrat restent à confirmer. Voici les points que vous pouvez vérifier avec votre conseiller.",
+    "verify": "Demander une vérification",
+    "verifyMessage": "Pourriez-vous vérifier les garanties de ce contrat et préciser les options non incluses et les exclusions ?",
+    "seeAll": "Voir toutes les garanties",
+    "info": "Détail de la couverture « {{risk}} »",
+    "exclusionInfo": "Détail de l’exclusion « {{risk}} »",
+    "add": "Ajouter",
+    "addLabel": "Demander l’ajout de « {{risk}} »",
+    "editLabel": "Demander la modification de « {{risk}} »",
+    "addMessage": "Je souhaite ajouter la couverture « {{risk}} ». Pouvez-vous me préciser les conditions et le coût avant toute modification ?",
+    "editMessage": "Je souhaite modifier la couverture « {{risk}} ». Pouvez-vous me présenter les possibilités et leur impact sur ma prime ?",
+    "document": "Consulter la police",
+    "page": "Page {{number}}",
+    "graph": "Prestations renseignées · {{included}} incluses, {{missing}} non incluses et {{excluded}} exclusions.",
+    "editTitle": "Demander une modification",
+    "addTitle": "Demander un ajout"
+  },
+  "picker": {
+    "title": "Choisir une option",
+    "close": "Fermer",
+    "theme": "Assurance",
+    "currency": "Devise",
+    "period": "Périodicité",
+    "contract": "Contrat",
+    "none": "Sans contrat précis",
+    "document": "Document du profil",
+    "empty": "Aucun",
+    "scenario": "Scénario de projection",
+    "solution": "Choisir la solution",
+    "CHF": "Franc suisse",
+    "EUR": "Euro",
+    "USD": "Dollar américain"
+  },
+  "intro": {
+    "before": "Connectez-vous",
+    "after": "pour continuer",
+    "body": "Retrouvez vos contrats, vos documents et vos offres dans votre Wallet.",
+    "site": "Site de CoverView"
+  },
   "brand": "CoverView",
   "accountTabs": {
     "label": "Rubriques du compte",

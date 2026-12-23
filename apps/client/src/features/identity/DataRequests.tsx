@@ -9,6 +9,7 @@ import {
   type DataRequest,
   type WalletDataRequestInput,
 } from "@coverview/contracts/partner-data";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Badge,
   Button,
@@ -18,7 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
   Label,
-  SelectField,
 } from "@coverview/ui";
 import { api } from "../../api";
 import { partnerApi } from "../../partner-api";
@@ -133,7 +133,7 @@ function RequestForm({
           </fieldset>
           <div className="space-y-2">
             <Label htmlFor={ids.subject}>{t("requests.form.subject")}</Label>
-            <SelectField
+            <WalletSelect
               id={ids.subject}
               value={subject}
               onValueChange={setSubject}
@@ -147,7 +147,7 @@ function RequestForm({
           </div>
           <div className="space-y-2">
             <Label htmlFor={ids.category}>{t("requests.form.category")}</Label>
-            <SelectField
+            <WalletSelect
               id={ids.category}
               name="category"
               options={[
@@ -161,7 +161,7 @@ function RequestForm({
           </div>
           <div className="space-y-2">
             <Label htmlFor={ids.lead}>{t("requests.form.lead")}</Label>
-            <SelectField
+            <WalletSelect
               key={subject}
               id={ids.lead}
               name="lead"

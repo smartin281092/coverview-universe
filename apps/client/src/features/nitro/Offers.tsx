@@ -1,9 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import type { IdentityMe } from "@coverview/api-client";
 import { partnerApi } from "../../partner-api";
 import { money, Row, I } from "./components";
-export function Offers({ id, me, ask }: { id: string; me: IdentityMe; ask: () => void }) {
+import { OfferArt } from "./OfferArt";
+import { OfferComparison } from "./OfferComparison";
+
+export function Offers({
+  id,
+  me,
+  ask,
+  question,
+}: {
+  id: string;
+  me: IdentityMe;
+  ask: () => void;
+  question?: (message: string) => void;
+}) {
+  const { t } = useTranslation("offers");
+  const navigate = useNavigate();
+  const params = new URLSearchParams(useLocation().searchStr);
   const q = useQuery({
     queryKey: ["private", me.user.id, me.session.id, "nitro", id, "offers"],
     gcTime: 0,
@@ -11,112 +28,111 @@ export function Offers({ id, me, ask }: { id: string; me: IdentityMe; ask: () =>
     refetchInterval: 15000,
     queryFn: ({ signal }) => partnerApi.walletOffers({ clientProfileId: id }, signal),
   });
-  const [pair, choose] = useState<string[]>([]);
-  const [group, select] = useState("");
+  const back = () => void navigate({ to: "/offers", search: { profile: id } });
+  const bar = question && (
+    <div className="bar">
+      <b>
+        <button className="icon" aria-label={t("offerPage.back")} onClick={back}>
+          <I n="back" />
+        </button>
+        {t("nitro.suivi")}
+      </b>
+    </div>
+  );
   if (q.isError)
     return (
-      <button className="outline" onClick={() => void q.refetch()}>
-        Recharger mes offres
-      </button>
+      <>
+        {bar}
+        <button className="outline" onClick={() => void q.refetch()}>
+          {t("retry")}
+        </button>
+      </>
     );
-  if (q.isPending) return <p>Chargement…</p>;
-  const open = (lead: string, offer: string) =>
-    location.assign(
-      "/offers/" +
-        encodeURIComponent(lead) +
-        "/" +
-        encodeURIComponent(offer) +
-        "?profile=" +
-        encodeURIComponent(id),
+  if (q.isPending)
+    return (
+      <>
+        {bar}
+        <p role="status">{t("nitro.loading")}</p>
+      </>
     );
+  const open = (leadId: string, offerId: string) =>
+    void navigate({
+      to: "/offers/$leadId/$offerId",
+      params: { leadId, offerId },
+      search: { profile: id },
+    });
+
+  if (question) {
+    const request = q.data.items.find((item) =>
+      item.offers.some((o) => o.id === params.get("compare") && o.canCompare),
+    );
+    const options = request?.offers.filter((o) => o.canCompare) ?? [];
+    return (
+      <>
+        {bar}
+        {request && options.length >= 2 ? (
+          <OfferComparison
+            question={question}
+            key={request.lead.id}
+            identity={me}
+            profile={id}
+            lead={request.lead}
+            options={options}
+            first={params.get("compare")}
+            second={params.get("against")}
+          />
+        ) : (
+          <>
+            <p>{t("nitro.unavailable")}</p>
+            <button className="outline" onClick={back}>
+              {t("nitro.seeOffers")}
+            </button>
+          </>
+        )}
+      </>
+    );
+  }
   return (
     <>
       {q.data.items.map(({ lead, offers }) => {
-        const selected = offers.filter((o) => pair.includes(o.id));
+        const eligible = offers.filter((o) => o.canCompare);
         return (
           <section key={lead.id}>
             <div className="sub">{lead.title}</div>
-            {group === lead.id ? (
-              <>
-                <div className="cv-pair">
-                  {selected.map((o) => (
-                    <div className="box" key={o.id}>
-                      <h4>{o.company}</h4>
-                      <p>{o.product}</p>
-                      <strong>
-                        {o.annualPremiumMinor == null
-                          ? "À préciser"
-                          : money(o.annualPremiumMinor, "CHF") + " / an"}
-                      </strong>
-                      <p>{o.summary}</p>
-                      <small>{o.limitations}</small>
-                      {o.validUntil && (
-                        <p>Valable au {new Date(o.validUntil).toLocaleDateString("fr-CH")}</p>
-                      )}
-                      <button className="link" onClick={() => open(lead.id, o.id)}>
-                        Voir l’offre
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                {offers.length > 2 && (
-                  <div className="cv-fields">
-                    {pair.map((v, i) => (
-                      <select
-                        key={i}
-                        aria-label={"Offre " + (i + 1)}
-                        value={v}
-                        onChange={(e) => choose(pair.map((k, j) => (i === j ? e.target.value : k)))}
-                      >
-                        {offers.map((o) => (
-                          <option key={o.id} disabled={pair[1 - i] === o.id} value={o.id}>
-                            {o.company} · {o.product}
-                          </option>
-                        ))}
-                      </select>
-                    ))}
-                  </div>
-                )}
-                <button className="link" onClick={() => select("")}>
-                  Fermer
-                </button>
-              </>
-            ) : (
-              <>
-                {offers.map((o) => (
-                  <Row
-                    key={o.id}
-                    icon="file"
-                    title={o.company + " · " + o.product}
-                    sub={
-                      o.annualPremiumMinor === null
-                        ? "Prime à préciser"
-                        : money(o.annualPremiumMinor, "CHF") + " / an"
-                    }
-                    run={() => open(lead.id, o.id)}
-                  />
-                ))}
-                {offers.length > 1 && (
-                  <button
-                    className="outline"
-                    onClick={() => {
-                      select(lead.id);
-                      choose(offers.slice(0, 2).map((o) => o.id));
-                    }}
-                  >
-                    <I n="compare" />
-                    Comparer
-                  </button>
-                )}
-              </>
+            {offers.map((o) => (
+              <Row
+                key={o.id}
+                icon={<OfferArt category={lead.category} />}
+                title={o.company + " · " + o.product}
+                sub={
+                  o.annualPremiumMinor === null
+                    ? t("nitro.unpriced")
+                    : t("nitro.annual", { amount: money(o.annualPremiumMinor, "CHF") })
+                }
+                run={() => open(lead.id, o.id)}
+              />
+            ))}
+            {eligible.length > 1 && (
+              <button
+                className="outline"
+                onClick={() =>
+                  void navigate({
+                    to: "/offers",
+                    search: { profile: id, compare: eligible[0]!.id, against: eligible[1]!.id },
+                  })
+                }
+              >
+                <I n="compare" />
+                {t("nitro.compare")}
+              </button>
             )}
           </section>
         );
       })}
-      {!q.data.items.length && <p>Aucune offre pour le moment.</p>}
+      {!q.data.items.length && <p>{t("nitro.none")}</p>}
       <div className="space" />
       <button className="outline" onClick={ask}>
-        Demander une offre
+        {t("nitro.request")}
       </button>
     </>
   );

@@ -4,7 +4,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testconta
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 
 import { afterAll, beforeAll, expect, it } from "vitest";
-import type { AuthorizationSignInput } from "@coverview/contracts";
+import type { AuthorizationSignInput, WalletEditTerms } from "@coverview/contracts";
 import { createDatabase } from "./db/database.js";
 import { createIdentityRepository } from "../modules/identity/identity.repository.js";
 import { createProfileRepository } from "../modules/identity/identity.profile.repository.js";
@@ -156,6 +156,43 @@ it("scopes manual policies, advisor replies and profile settings to their owner 
     statusCode: 404,
   });
   expect((await db.portfolio(a.userId, profileId)).totals.lines[0]?.annualMinor).toBe(144000);
+  const reviewed: WalletEditTerms = {
+    policyId: p.id,
+    profileId,
+    userId: a.userId,
+    revision: 0,
+    terms: {
+      source: "Relevé de test",
+      assistance: null,
+      documentId: null,
+      pillar: null,
+      clauses: [
+        {
+          kind: "included",
+          risk: "Casco collision",
+          detail: "Voir les conditions",
+          page: 3,
+          values: [{ label: "Franchise", value: "500 CHF" }],
+        },
+        { kind: "conditional", risk: "Équipement", detail: "Sur facture", page: 3 },
+        { kind: "missing", risk: "Transport", detail: "En option", page: 4 },
+        { kind: "excluded", risk: "Courses", detail: "Exclues sur circuit", page: 4 },
+      ],
+    },
+  };
+  const saveKey = randomUUID();
+  const receipt = await db.saveTerms(advisor, saveKey, reviewed);
+  expect(await db.saveTerms(advisor, saveKey, reviewed)).toEqual(receipt);
+  await expect(db.adminFacts(a, a.userId, profileId)).rejects.toMatchObject({ statusCode: 403 });
+  await expect(db.saveTerms(a, randomUUID(), reviewed)).rejects.toMatchObject({ statusCode: 403 });
+  await expect(
+    db.saveTerms(advisor, randomUUID(), { ...reviewed, profileId: "self" }),
+  ).rejects.toMatchObject({ statusCode: 404 });
+  expect((await db.analysis(a.userId, profileId)).terms).toEqual([
+    { policyId: p.id, revision: 1, terms: reviewed.terms },
+  ]);
+  expect((await db.analysis(a.userId, "self")).terms).toEqual([]);
+  await expect(db.analysis(outsider.userId, profileId)).rejects.toMatchObject({ statusCode: 404 });
   const prefs = await db.preferences(a.userId, profileId);
   expect(prefs.values.inflation).toBe(true);
   await db.savePreferences(a, randomUUID(), {

@@ -1,0 +1,333 @@
+@import "./art.css";
+
+/* Routed views keep their existing form, preview and dialog providers in the light DOM. */
+.nitro-record {
+  --ink: #090807;
+  --line: #eae7e5;
+  --gray: #6e6963;
+  --cloud: #f5f3f1;
+  --border: #ebe8e6;
+  --muted-foreground: var(--gray);
+  --primary: var(--ink);
+  --foreground: var(--ink);
+  --muted: var(--cloud);
+  font:
+    400 14px/1.32 WalletInter,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+.nitro-record :is(button, a) {
+  cursor: pointer;
+}
+.nitro-record button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.nitro-record :is(button, a):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.nitro-record :is(button, a) svg {
+  flex: none;
+  stroke-width: 1.6;
+}
+.nitro-record .record-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 49px;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.nitro-record .record-bar > :first-child,
+.nitro-record .wallet-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 470;
+}
+.record-title {
+  margin-bottom: 16px;
+}
+.nitro-record .record-title h1,
+.nitro-record .record-subtitle {
+  font-size: 28px;
+  font-weight: 340;
+  line-height: 1.13;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  margin: 0 0 7px;
+}
+.nitro-record :is(.record-title p, .record-box p, .record-note, .record-document > p) {
+  font-size: 13px;
+  color: var(--gray);
+  line-height: 1.52;
+  letter-spacing: -0.006em;
+}
+.nitro-record .record-note,
+.nitro-record .record-box p {
+  white-space: pre-line;
+}
+.record-note {
+  margin: 15px 0;
+}
+.record-facts {
+  margin: 0;
+}
+.record-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  border-bottom: 1px dashed #e5e1de;
+}
+.record-facts dt {
+  color: var(--gray);
+  min-width: 28%;
+}
+.record-facts dd {
+  text-align: right;
+  font-weight: 460;
+  max-width: 64%;
+  white-space: pre-line;
+}
+.record-facts small,
+.record-row small {
+  display: block;
+  font-weight: 380;
+  font-size: 12px;
+  color: var(--gray);
+  margin-top: 4px;
+}
+.nitro-record .record-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+  min-height: 64px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 480;
+}
+.record-row span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.record-row > svg {
+  color: #908981;
+}
+.record-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  flex: none;
+  background: var(--cloud);
+  border-radius: 50%;
+}
+.record-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.nitro-record .record-box {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 12px 0;
+}
+.record-box h2,
+.nitro-record .record-analysis h2 {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.4;
+  margin-bottom: 5px;
+}
+.nitro-record .record-primary,
+.nitro-record [data-slot="button"]:not([data-size^="icon"]) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  height: auto;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px #231b131c,
+    0 2px 4px #19110909;
+  border: 0;
+  padding: 10px 16px;
+  font:
+    450 14px/1.35 WalletInter,
+    Arial,
+    sans-serif;
+  white-space: normal;
+  letter-spacing: -0.005em;
+}
+.nitro-record .record-primary,
+.nitro-record [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) {
+  min-height: 46px;
+  color: #fff;
+  background: var(--ink);
+  box-shadow: 0 1px 2px #0001;
+}
+.nitro-record .record-primary {
+  width: 100%;
+  margin-block: 4px;
+}
+.record-link {
+  width: 100%;
+  min-height: 44px;
+  text-align: center;
+  font-weight: 450;
+  font-size: 13px;
+}
+.nitro-record .record-tag,
+.nitro-record [data-slot="badge"] {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 440;
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 50px;
+  background: var(--cloud);
+  color: var(--gray);
+  padding: 5px 10px;
+  border: none;
+}
+.nitro-record .record-tag {
+  margin: 0 0 16px;
+}
+.record-document > :is(p, form, a) {
+  margin: 12px 0;
+}
+.record-document .record-analysis {
+  margin-top: 22px;
+}
+.record-document .record-analysis ul {
+  display: block;
+}
+.record-document .record-analysis li {
+  border-bottom: 1px dashed #e5e1de;
+  font-size: 13px;
+  padding: 11px 0;
+  gap: 9px;
+}
+.record-document .record-analysis p {
+  font-size: 13px;
+}
+.record-document .record-analysis li [data-slot="button"]:not([data-size^="icon"]) {
+  font-size: 12px;
+  min-height: 35px;
+  padding: 7px 12px;
+}
+.record-document .record-processing {
+  display: grid;
+  gap: 12px;
+  background: #f9f8f7;
+  border: none;
+  margin: 18px 0;
+}
+.record-processing svg {
+  width: 18px;
+  flex: none;
+}
+.record-actions,
+.record-files {
+  display: grid;
+  gap: 11px;
+  margin-top: 20px;
+}
+.record-files {
+  border-top: 1px dashed #e5e1de;
+  padding-top: 14px;
+}
+.record-files p {
+  font-size: 12px;
+  color: var(--gray);
+  line-height: 1.52;
+}
+.nitro-record .record-files [data-slot="button"]:not([data-size^="icon"]) {
+  box-shadow: none;
+  color: #a23b31;
+}
+.nitro-record .record-sheet {
+  max-height: 88dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 10px 20px max(24px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  border: 0;
+  font-family: WalletInter, Arial, sans-serif;
+}
+.record-sheet:before {
+  content: "";
+  display: block;
+  flex: none;
+  margin: 0 auto 16px;
+  width: 42px;
+  height: 4px;
+  border-radius: 5px;
+  background: #dedad6;
+}
+.record-sheet [data-slot="sheet-title"] {
+  font-size: 23px;
+  line-height: 1.25;
+  letter-spacing: -0.022em;
+  font-weight: 390;
+  padding-right: 34px;
+}
+.record-sheet [data-slot="sheet-description"] {
+  font-size: 13px;
+  color: var(--gray);
+}
+.nitro-record .record-sheet [data-slot="sheet-header"] {
+  margin-bottom: 18px;
+}
+.record-offer [data-slot="tabs-content"] :is(ul, ol) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (hover: hover) {
+  .record-primary:hover,
+  .nitro-record [data-slot="button"][data-variant="default"]:not([data-size^="icon"]):hover {
+    background: #302d2a;
+  }
+  .record-link:hover,
+  .record-bar :is(a, button):hover,
+  .record-row:enabled:hover > span:nth-child(2) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.record-offer-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.record-offer-title > .art {
+  width: clamp(68px, 21vw, 88px);
+}
+.record-offer-title > div {
+  min-width: 0;
+}
+.record-icon:has(> .art) {
+  width: 54px;
+  height: auto;
+  background: transparent;
+}

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { managedProfileIdSchema as profileId } from "./managed-profiles.js";
 import { documentIdSchema } from "./documents.js";
+import { walletThemes } from "./wallet-nitro.js";
 const integer = z.number().int().nonnegative();
 const amount = integer.max(1_000_000_000_000);
 const year = z.number().int().min(1900).max(2150);
@@ -71,6 +72,12 @@ export const walletPillar = z
   })
   .refine((p) => p.series.every((r) => r.year <= Number(p.asOf.slice(0, 4))));
 const policyId = z.union([documentIdSchema, z.uuid()]);
+export const walletClauseLimit = 200;
+export const walletValueLimit = 12;
+export const walletCoverageValue = z.strictObject({
+  label: z.string().trim().min(1).max(80),
+  value: z.string().trim().min(1).max(240),
+});
 export const walletTerms = z.strictObject({
   source: label,
   documentId: documentIdSchema.nullable(),
@@ -84,10 +91,12 @@ export const walletTerms = z.strictObject({
         kind: z.enum(["included", "excluded", "conditional", "missing"]),
         risk: label,
         detail: z.string().trim().min(1).max(1500),
+        // Missing on legacy records. An explicit empty list clears the automatic display.
+        values: z.array(walletCoverageValue).max(walletValueLimit).optional(),
         page: integer.positive().max(10000).nullable(),
       }),
     )
-    .max(60),
+    .max(walletClauseLimit),
   pillar: walletPillar.nullable(),
 });
 export const walletAdminScope = z.strictObject({ userId: label, profileId });
@@ -147,7 +156,7 @@ export const walletAdminTerms = z.strictObject({
       title: label,
       company: label,
       documentIds: z.array(documentIdSchema),
-      theme: label,
+      theme: z.enum(walletThemes),
     }),
   ),
   terms: z.array(walletTermRow),

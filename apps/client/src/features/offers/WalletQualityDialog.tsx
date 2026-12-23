@@ -10,6 +10,7 @@ import {
   qualityCreateSchema,
   qualityClientReplySchema,
 } from "@coverview/contracts/partner-quality";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Label,
@@ -18,7 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  SelectField,
 } from "@coverview/ui";
 import { partnerApi } from "../../partner-api";
 import { SurveyForm } from "./SurveyForm";
@@ -199,7 +199,7 @@ export function WalletQualityDialog({
               {!selected && (
                 <>
                   <Label htmlFor="quality-kind">{t("kind")}</Label>
-                  <SelectField
+                  <WalletSelect
                     id="quality-kind"
                     value={form.watch("kind")}
                     onValueChange={(value) =>

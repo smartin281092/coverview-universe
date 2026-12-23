@@ -1,4 +1,6 @@
 import { useLayoutEffect, useState, useRef, useEffect, type ReactNode } from "react";
+import { Outlet, useMatches, useNavigate } from "@tanstack/react-router";
+import "./records.css";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient, useQueries } from "@tanstack/react-query";
 import type {
@@ -29,9 +31,15 @@ import { ProfileEditor } from "./Profile";
 import { Files, Upload } from "./Files";
 import { DocumentsToSign, Signature, type Paper } from "./Signature";
 import { Offers } from "./Offers";
+import { Coverage, CoverageSheet, type CoverageDetail } from "./Coverage";
+import coverageStyles from "./coverage.css?raw";
 import { Pension } from "./Pension";
 import "./font.css";
+import { useTranslation } from "react-i18next";
+import { WalletSelect, useCurrencyChoices } from "./WalletSelect";
+import pickerStyles from "./wallet-select.css?raw";
 import css from "./nitro.css?raw";
+import artStyles from "./art.css?raw";
 
 import type { WalletEntry } from "./routes";
 type Props = {
@@ -42,6 +50,9 @@ type Props = {
   leave?: () => void;
 };
 type Screen =
+  | "document"
+  | "proposal"
+  | "compare"
   | "home"
   | "add"
   | "track"
@@ -102,10 +113,15 @@ export default function Wallet(props: Props) {
       {portal &&
         createPortal(
           <>
-            <style>{css}</style>
+            <style>
+              {artStyles}
+              {css}
+              {pickerStyles}
+              {coverageStyles}
+            </style>
             <div className="screen">
               <div className="app">
-                <Content {...props} />
+                <Content {...props} host={portal.host} />
               </div>
             </div>
           </>,
@@ -114,7 +130,29 @@ export default function Wallet(props: Props) {
     </div>
   );
 }
-function Content({ identity, initial, entry = "home", selectProfile, leave }: Props) {
+// The URL can change before the lazy route resolves. Never show the previous list inside a record.
+function RecordOutlet({ page }: { page: "document" | "proposal" }) {
+  const route = useMatches({ select: (matches) => matches.at(-1)?.routeId });
+  const { t } = useTranslation();
+  const expected = page === "document" ? "/documents/$documentId" : "/offers/$leadId/$offerId";
+  if (route !== expected)
+    return (
+      <p role="status">{t(page === "document" ? "documents:loading" : "offers:nitro.loading")}</p>
+    );
+  return <Outlet />;
+}
+
+function Content({
+  identity,
+  initial,
+  entry = "home",
+  selectProfile,
+  leave,
+  host,
+}: Props & { host: Element }) {
+  const { t: tr } = useTranslation();
+  const currencies = useCurrencyChoices();
+  const navigate = useNavigate();
   const firstPaper =
     entry === "mandate" || entry === "procuration" || entry === "information" ? entry : null;
   const initialScreen: Screen =
@@ -125,13 +163,14 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
         : entry;
   const [pid, setPid] = useState(initial),
     [page, to] = useState<Screen>(initialScreen),
-    [modal, show] = useState<"new" | "profile" | null>(null),
+    [modal, show] = useState<"new" | "profile" | CoverageDetail | null>(null),
     [grid, toggle] = useState(false);
   const [editing, setEditing] = useState(initial),
     [paper, pickPaper] = useState<Paper>(firstPaper ?? "mandate");
   const [tab, setTab] = useState(0),
     [trackTab, track] = useState(entry === "offers" ? 2 : 0);
   const [message, prefill] = useState(""),
+    [requestTitle, setRequestTitle] = useState(""),
     [attached, attach] = useState("");
   const [amend, setAmend] = useState<Item | null>(null);
   const [chosen, choose] = useState<Item["theme"]>("auto");
@@ -241,9 +280,16 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
       leave();
       return;
     }
+    if (
+      (page === "document" || page === "proposal" || page === "compare") &&
+      (screen === "docs" || screen === "track")
+    ) {
+      void navigate({ to: screen === "docs" ? "/documents" : "/offers", search: { profile: pid } });
+      return;
+    }
     historyBefore(undefined);
     previous.current = page;
-    if (screen === "detail") setTab(0);
+    if (screen === "detail" && page !== "write") setTab(0);
     if (screen !== "manual") setAmend(null);
     if (screen === "track" && page !== "signature" && page !== "thread") track(0);
     alert("");
@@ -316,7 +362,8 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
   function openFile(id: string) {
     visit("/documents/" + encodeURIComponent(id), pid);
   }
-  function write(k: WalletRequest["kind"], p = "", text = "") {
+  function write(k: WalletRequest["kind"], p = "", text = "", title = "") {
+    setRequestTitle(title);
     prefill(text);
     attach("");
     setKind(k);
@@ -674,7 +721,8 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
         </>
       );
     const c = selected;
-    const details = terms.find((t) => t.policyId === c.id)?.terms;
+    const record = terms.find((t) => t.policyId === c.id);
+    const details = record?.terms;
     const files = [
       ...new Set([...c.documentIds, ...(details?.documentId ? [details.documentId] : [])]),
     ];
@@ -685,37 +733,17 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
         " / " +
         validPeriods[c.premium.period].toLowerCase()
       : "À compléter";
-    const coverage = (all: boolean) => (
-      <>
-        {loadTerms}
-        {details && (
-          <>
-            {(["included", "conditional", "excluded", "missing"] as const).map((k) => {
-              const list = details.clauses.filter((v) => v.kind === k);
-              if (!list.length || (!all && k !== "included")) return null;
-              return (
-                <div key={k}>
-                  <div className="sub">{labelFor[k]}</div>
-                  {(all ? list : list.slice(0, 3)).map((v, i) => (
-                    <div className="kv" key={i}>
-                      <span>{v.risk}</span>
-                      <b>
-                        {v.detail}
-                        {v.page && <small> · p. {v.page}</small>}
-                      </b>
-                    </div>
-                  ))}
-                </div>
-              );
-            })}
-            {all && <small>{details.source}</small>}
-          </>
-        )}
-        {all && !details?.clauses.length && analysis.data && (
-          <p>Garanties à vérifier avec votre conseiller.</p>
-        )}
-      </>
-    );
+    const coverage = (overview: boolean) =>
+      loadTerms ?? (
+        <Coverage
+          theme={c.theme}
+          row={record}
+          overview={overview}
+          showAll={() => setTab(1)}
+          describe={show}
+          request={(text, title) => write("review", c.id, text, title)}
+        />
+      );
     return (
       <>
         <div className={pillar ? "p3-heading" : ""}>
@@ -750,30 +778,26 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
               <h3>{pillar ? "3ème pilier" : c.title}</h3>
               {pillar ? (
                 <small>
-                  <label className="p-choice p3-solution cv-pill">
-                    <span
-                      className="paint"
-                      style={{
-                        backgroundImage:
-                          "url(/nitro/fond-" +
-                          (design.badge[solutions.indexOf(c) % design.badge.length] ?? 0) +
-                          ".webp)",
-                      }}
-                    />
-                    {c.company} · {details?.pillar?.kind ?? c.title}
-                    <I n="down" s={14} />
-                    <select
-                      aria-label="Choisir la solution"
-                      value={c.id}
-                      onChange={(e) => pick(e.target.value)}
-                    >
-                      {solutions.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.company} · {a.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <WalletSelect
+                    pill
+                    label={tr("picker.solution")}
+                    value={c.id}
+                    onValueChange={pick}
+                    displayValue={c.company + " · " + (details?.pillar?.kind ?? c.title)}
+                    options={solutions.map((a, i) => ({
+                      value: a.id,
+                      label: a.company,
+                      description: a.title,
+                      icon: (
+                        <img
+                          alt=""
+                          src={
+                            "/nitro/fond-" + (design.badge[i % design.badge.length] ?? 0) + ".webp"
+                          }
+                        />
+                      ),
+                    }))}
+                  />
                 </small>
               ) : (
                 <small>{[c.company, c.subject].filter(Boolean).join(" · ")}</small>
@@ -813,7 +837,7 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
               </div>
               {c.number && <small>N° {c.number}</small>}
               <div className="space" />
-              <div className="actions">
+              <div className="actions policy-actions">
                 <button className="primary" onClick={() => write("chat", c.id)}>
                   <I n="chat" s={17} />
                   Question
@@ -823,7 +847,7 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
                   Sinistre
                 </button>
               </div>
-              {coverage(false)}
+              <h4 className="guarantee-heading">{tr("coverage.details")}</h4>
               <div className="kv">
                 <span>Début du contrat</span>
                 <b>{c.startsOn ? dateLabel(c.startsOn) : "À compléter"}</b>
@@ -832,10 +856,11 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
                 <span>Échéance</span>
                 <b>{c.endsOn ? dateLabel(c.endsOn) : "À compléter"}</b>
               </div>
+              {coverage(true)}
             </>
           )
         ) : tab === 1 ? (
-          coverage(true)
+          coverage(false)
         ) : (
           <>
             {loadTerms}
@@ -872,6 +897,29 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
 
   function content() {
     switch (page) {
+      case "document":
+      case "proposal":
+        // Keep the routed forms and their dialogs in the light DOM, inside Nitro’s scroll area.
+        return (
+          <>
+            <slot />
+            {createPortal(
+              <div className="nitro-record">
+                <RecordOutlet page={page} />
+              </div>,
+              host,
+            )}
+          </>
+        );
+      case "compare":
+        return (
+          <Offers
+            id={pid}
+            me={identity}
+            question={(message) => write("chat", "", message)}
+            ask={() => go("offer")}
+          />
+        );
       case "home":
         return home();
       case "detail":
@@ -1066,21 +1114,19 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
                 );
               }}
             >
-              <label>
-                Assurance
-                <select
-                  name="theme"
-                  disabled={!!amend}
-                  value={selectedCategory}
-                  onChange={(e) => choose(e.target.value as Item["theme"])}
-                >
-                  {design.categories.map((k) => (
-                    <option value={k} key={k}>
-                      {themeLabel(k)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <WalletSelect
+                showLabel
+                name="theme"
+                label={tr("picker.theme")}
+                disabled={!!amend}
+                value={selectedCategory}
+                onValueChange={(v) => choose(v as Item["theme"])}
+                options={design.categories.map((k) => ({
+                  value: k,
+                  label: themeLabel(k) ?? k,
+                  icon: <img alt="" src={"/nitro/" + k + ".webp"} />,
+                }))}
+              />
               <label>
                 Nom du contrat
                 <input name="title" defaultValue={amend?.title ?? ""} maxLength={140} required />
@@ -1121,24 +1167,21 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
                   inputMode="decimal"
                 />
               </label>
-              <label>
-                Devise
-                <select name="currency" defaultValue={amend?.premium?.currency}>
-                  <option>CHF</option>
-                  <option>EUR</option>
-                  <option>USD</option>
-                </select>
-              </label>
-              <label>
-                Périodicité
-                <select name="period" defaultValue={amend?.premium?.period}>
-                  {Object.entries(validPeriods).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <WalletSelect
+                showLabel
+                name="currency"
+                label={tr("picker.currency")}
+                defaultValue={amend?.premium?.currency ?? "CHF"}
+                options={currencies}
+              />
+              <WalletSelect
+                showLabel
+                name="period"
+                label={tr("picker.period")}
+                defaultValue={amend?.premium?.period ?? "month"}
+                icon={<I n="cal" />}
+                options={Object.entries(validPeriods).map(([value, label]) => ({ value, label }))}
+              />
               <label>
                 Début
                 <input type="date" name="startsOn" defaultValue={amend?.startsOn ?? ""} />
@@ -1544,7 +1587,7 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
             {bar(kind === "claim" ? "Déclarer un sinistre" : "CoverView", () =>
               go(previous.current),
             )}
-            <h2>{kind === "claim" ? "Que s’est-il passé ?" : titles[kind]}</h2>
+            <h2>{kind === "claim" ? "Que s’est-il passé ?" : requestTitle || titles[kind]}</h2>
             <small>Profil · {p.displayName}</small>
             {kind === "assistance" && <p>Demande non urgente, traitée par votre conseiller.</p>}
             {kind === "claim" && (
@@ -1560,7 +1603,10 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
                 const input: WalletRequest = {
                   profileId: pid,
                   kind,
-                  subject: [titles[kind], title].filter(Boolean).join(" · ").slice(0, 140),
+                  subject: [requestTitle || titles[kind], title]
+                    .filter(Boolean)
+                    .join(" · ")
+                    .slice(0, 140),
                   policyId,
                   documentId: read(f, "documentId") || null,
                   occurredOn: read(f, "occurredOn") || null,
@@ -1582,17 +1628,22 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
               }}
             >
               {items.length > 0 && (
-                <label>
-                  Contrat
-                  <select name="policyId" defaultValue={which}>
-                    <option value="">Sans contrat précis</option>
-                    {items.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.title} · {c.company}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <WalletSelect
+                  showLabel
+                  name="policyId"
+                  label={tr("picker.contract")}
+                  defaultValue={which}
+                  icon={<I n="wallet" />}
+                  options={[
+                    { value: "", label: tr("picker.none") },
+                    ...items.map((c) => ({
+                      value: c.id,
+                      label: c.title,
+                      description: c.company,
+                      icon: <img alt="" src={"/nitro/" + c.theme + ".webp"} />,
+                    })),
+                  ]}
+                />
               )}
               {kind === "claim" && (
                 <label>
@@ -1617,23 +1668,20 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
                 />
               </label>
               {portfolio.data?.documentsEnabled && !!docs.data?.documents.length && (
-                <label>
-                  Document du profil
-                  <select
-                    name="documentId"
-                    value={attached}
-                    onChange={(e) => attach(e.target.value)}
-                  >
-                    <option value="">Aucun</option>
-                    {docs.data.documents
+                <WalletSelect
+                  showLabel
+                  name="documentId"
+                  label={tr("picker.document")}
+                  value={attached}
+                  onValueChange={attach}
+                  icon={<I n="file" />}
+                  options={[
+                    { value: "", label: tr("picker.empty") },
+                    ...docs.data.documents
                       .filter((d) => d.state === "ready" && !d.purpose)
-                      .map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.title || d.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
+                      .map((d) => ({ value: d.id, label: d.title || d.name })),
+                  ]}
+                />
               )}
               {portfolio.data?.documentsEnabled && (
                 <Upload id={pid} me={identity} title="Joindre un fichier" done={attach} />
@@ -1823,7 +1871,8 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
                 ? "add"
                 : page === id ||
                     (page === "detail" && id === "home") ||
-                    (page === "thread" && id === "track")
+                    (page === "document" && id === "docs") ||
+                    (["thread", "proposal", "compare"].includes(page) && id === "track")
                   ? "selected"
                   : ""
             }
@@ -1840,7 +1889,13 @@ function Content({ identity, initial, entry = "home", selectProfile, leave }: Pr
           </button>
         ))}
       </div>
-      {modal === "profile" ? profileMenu : modal === "new" ? plus : null}
+      {modal === "profile" ? (
+        profileMenu
+      ) : modal === "new" ? (
+        plus
+      ) : modal ? (
+        <CoverageSheet item={modal} close={() => show(null)} openFile={openFile} />
+      ) : null}
     </>
   );
 }

@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { IdentityMe } from "@coverview/api-client";
 import { PartnerApiError } from "@coverview/api-client/partner";
 import { leadCommandSchema, type LeadCommand, type LeadDetail } from "@coverview/contracts/partner";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Label,
@@ -19,7 +20,6 @@ import {
   LoadingState,
   ErrorState,
   EmptyState,
-  SelectField,
 } from "@coverview/ui";
 import { partnerApi } from "../../partner-api";
 
@@ -161,7 +161,7 @@ export function FinalPolicyLinkDialog({
             <fieldset disabled={pending || frozen} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="policy-offer">{tr("chooseOffer")}</Label>
-                <SelectField
+                <WalletSelect
                   id="policy-offer"
                   value={form.watch("offerId")}
                   placeholder={tr("chooseOffer")}
@@ -213,7 +213,7 @@ export function FinalPolicyLinkDialog({
               )}
               <div className="space-y-2">
                 <Label htmlFor="policy-document">{tr("chooseDocument")}</Label>
-                <SelectField
+                <WalletSelect
                   id="policy-document"
                   value={form.watch("documentId")}
                   placeholder={tr("chooseDocument")}

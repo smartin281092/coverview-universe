@@ -105,6 +105,8 @@ export function registerNitroRoutes(
     "/admin/wallet/terms",
     {
       ...access(true, true),
+      // Full per-policy replacement may include long clauses and a pension series.
+      bodyLimit: 1_048_576,
       schema: { body: walletEditTerms, response: { 200: nitroReceipt } },
     },
     async (req) => {

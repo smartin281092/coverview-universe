@@ -1,10 +1,21 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { IdentityMe } from "@coverview/api-client";
-import { walletEditTerms, type WalletTermRow, type WalletTerms } from "@coverview/contracts";
+import { useTranslation } from "react-i18next";
+import {
+  walletClauseLimit,
+  walletCoverageChecklist,
+  walletEditTerms,
+  type WalletPolicy,
+  type WalletTermRow,
+  type WalletTerms,
+} from "@coverview/contracts";
 import { api } from "../../api";
+import { CoverageValuesEditor } from "./CoverageValuesEditor";
 
 type Props = { identity: IdentityMe; userId: string; profileId: string };
+type Clause = WalletTerms["clauses"][number];
+type Draft = Omit<Clause, "kind"> & { kind: Clause["kind"] | "" };
 const field = "mt-1 block w-full border border-border rounded-lg px-3 py-2 bg-background text-sm";
 const button = "rounded-full border px-4 py-2 text-sm disabled:opacity-60";
 export function WalletTermsEditor(props: Props) {
@@ -99,7 +110,7 @@ function Edit({
   say,
   reload,
 }: Props & {
-  policy: { id: string; theme: string; documentIds: string[] };
+  policy: Pick<WalletPolicy, "id" | "theme" | "documentIds">;
   row: WalletTermRow | undefined;
   busy: boolean;
   wait: (v: boolean) => void;
@@ -109,7 +120,15 @@ function Edit({
   const terms = row?.terms,
     p = terms?.pillar;
   const [kind, setKind] = useState<string>(p?.kind ?? "");
-  const [clauses, change] = useState<WalletTerms["clauses"]>(terms?.clauses ?? []);
+  const { t } = useTranslation("serviceRequests", { keyPrefix: "walletCoverage" });
+  const [clauses, change] = useState<Draft[]>(terms?.clauses ?? []);
+  const names = new Set(clauses.map((c) => c.risk.trim().toLocaleLowerCase("fr-CH")));
+  const suggestions = walletCoverageChecklist[policy.theme].filter(
+    (name) => !names.has(name.toLocaleLowerCase("fr-CH")),
+  );
+  function addClause(risk = "") {
+    change([...clauses, { kind: "", risk, detail: "", page: null }]);
+  }
   const operation = useRef({ input: "", id: "" }),
     locked = useRef(false);
   function decimal(n: number | null | undefined) {
@@ -133,6 +152,10 @@ function Edit({
   }
   async function save(form: HTMLFormElement) {
     if (locked.current) return;
+    if (clauses.some((c) => !c.kind)) {
+      say(t("confirm"));
+      return;
+    }
     const data = new FormData(form);
     const val = (k: string) => String(data.get(k) ?? "").trim();
     const cents = (s: string | undefined) =>
@@ -256,42 +279,70 @@ function Edit({
           Assistance de la compagnie
           <input className={field} type="tel" name="phone" defaultValue={terms?.assistance ?? ""} />
         </label>
+        <section className="space-y-2">
+          <h3 className="font-medium">{t("intro")}</h3>
+          {row?.revision === 0 && <p className="rounded-lg bg-muted p-3">{t("auto")}</p>}
+          <details open={!terms?.clauses.length}>
+            <summary className="cursor-pointer">{t("checklist")}</summary>
+            <p className="my-2 text-muted-foreground">{t("hint")}</p>
+            <div className="flex flex-wrap gap-2">
+              {suggestions.map((name) => (
+                <button
+                  type="button"
+                  className={button}
+                  key={name}
+                  disabled={clauses.length >= walletClauseLimit}
+                  onClick={() => addClause(name)}
+                >
+                  <span aria-hidden="true">{t("plus")}</span>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </details>
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {t("total", { count: clauses.length, max: walletClauseLimit })}
+          </p>
+        </section>
         {clauses.map((c, i) => {
           const patch = (next: Partial<typeof c>) =>
             change(clauses.map((clause, j) => (i === j ? { ...clause, ...next } : clause)));
           return (
             <fieldset key={i} className="grid gap-2 rounded-lg border p-3">
+              <legend className="px-1 font-medium">{c.risk || t("risk")}</legend>
               <select
                 className={field}
-                aria-label="Statut"
+                required
+                aria-label={t("classify")}
                 value={c.kind}
                 onChange={(e) => patch({ kind: e.target.value as typeof c.kind })}
               >
-                {Object.entries({
-                  included: "Couvert",
-                  excluded: "Exclusion",
-                  conditional: "Sous conditions",
-                  missing: "Lacune",
-                }).map(([v, label]) => (
+                <option disabled value="">
+                  {t("classify")}
+                </option>
+                {(["included", "conditional", "missing", "excluded"] as const).map((v) => (
                   <option key={v} value={v}>
-                    {label}
+                    {t("status." + v)}
                   </option>
                 ))}
               </select>
               <label>
-                Risque
+                {t("risk")}
                 <input
                   required
+                  maxLength={200}
                   value={c.risk}
                   onChange={(e) => patch({ risk: e.target.value })}
                   className={field}
                 />
               </label>
+              <CoverageValuesEditor values={c.values} onChange={(values) => patch({ values })} />
               <label>
                 Étendue, limites et franchise
                 <textarea
                   className={field}
                   required
+                  maxLength={1500}
                   value={c.detail}
                   onChange={(e) => patch({ detail: e.target.value })}
                 />
@@ -302,6 +353,7 @@ function Edit({
                   className={field}
                   type="number"
                   min={1}
+                  max={10000}
                   value={c.page ?? ""}
                   onChange={(e) => patch({ page: Number(e.target.value) || null })}
                 />
@@ -311,7 +363,7 @@ function Edit({
                 className={button}
                 onClick={() => change(clauses.filter((_, j) => j !== i))}
               >
-                Retirer ce point
+                {t("remove", { risk: c.risk || t("risk") })}
               </button>
             </fieldset>
           );
@@ -319,12 +371,10 @@ function Edit({
         <button
           type="button"
           className={button}
-          disabled={clauses.length >= 60}
-          onClick={() =>
-            change([...clauses, { kind: "included", risk: "", detail: "", page: null }])
-          }
+          disabled={clauses.length >= walletClauseLimit}
+          onClick={() => addClause()}
         >
-          Ajouter une garantie ou une exclusion
+          {t("add")}
         </button>
         {policy.theme === "prevoyance" && (
           <label>
@@ -360,6 +410,7 @@ function Edit({
               {amount("disability", "Rente (CHF / mois)", p?.disabilityMinor)}
               {amount("death", "Capital décès (CHF / mois)", p?.deathMinor)}
             </div>
+            <small>{t("pillar")}</small>
             <label>
               Historique annuel · une ligne par année, séparateur point-virgule
               <textarea

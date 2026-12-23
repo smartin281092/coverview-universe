@@ -18,6 +18,7 @@ import { IdentityBoundary } from "../features/identity/IdentityBoundary";
 import { useWalletProfileScope } from "../features/profile/use-wallet-profile-scope";
 import { LeadWorkspace, walletLeadsKey } from "../features/offers/LeadWorkspace";
 import type { OfferAction } from "../features/offers/OfferCard";
+import { OfferRecord } from "../features/nitro/OfferRecord";
 import { OfferDetails } from "../features/offers/OfferDetails";
 import { OfferDocuments } from "../features/offers/OfferDocuments";
 import { OfferHero } from "../features/offers/OfferHero";
@@ -121,7 +122,7 @@ function OfferView({ identity }: { identity: IdentityMe }) {
   );
   const index = siblings.findIndex((item) => item.offer.id === offerId);
   const current = siblings[index];
-  if (!current)
+  if (!current || current.lead.id !== leadId)
     return (
       <div className="mx-auto max-w-3xl space-y-6">
         {back}
@@ -132,6 +133,11 @@ function OfferView({ identity }: { identity: IdentityMe }) {
       </div>
     );
   const { offer, lead } = current;
+  const nitro = import.meta.env.VITE_WALLET_NITRO !== "false";
+  const disabled =
+    !offer.canChoose ||
+    !["published", "viewed", "selected"].includes(offer.state) ||
+    (!!offer.validUntil && new Date(offer.validUntil).getTime() < Date.now());
   const selected = offer.state === "selected";
   const move = (position: number) => {
     const next = siblings[position];
@@ -152,87 +158,112 @@ function OfferView({ identity }: { identity: IdentityMe }) {
       (event) => event.offer?.id === offer.id && commentKinds.includes(event.kind),
     ) ?? [];
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <OfferHero
-        offer={offer}
-        category={lead.category}
-        siblings={siblings.map((item) => item.offer)}
-        index={index}
-        onMove={move}
-        onBack={goBack}
-      />
-      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="-mt-3 gap-6">
-        <LineTabsList
-          tabs={tabs.map((item) => ({ ...item, label: t(`offerPage.tabs.${item.id}`) }))}
-          value={tab}
-          label={t("offerPage.tabsLabel")}
+    <div className={nitro ? "record-offer" : "mx-auto max-w-3xl space-y-6"}>
+      {nitro && tab === "details" ? (
+        <OfferRecord
+          key={offer.id}
+          current={current}
+          siblings={siblings}
+          identity={identity}
+          move={move}
+          choose={() => act("select")}
+          disabled={disabled}
+          section={setTab}
         />
-        <TabsContent value="details" className="space-y-6 text-sm">
-          <OfferDetails offer={offer} />
-          <Button
-            disabled={
-              !offer.canChoose ||
-              !["published", "viewed", "selected"].includes(offer.state) ||
-              (!!offer.validUntil && new Date(offer.validUntil).getTime() < Date.now())
-            }
-            onClick={() => act("select")}
-          >
-            {selected && <Check className="size-4" aria-hidden="true" />}
-            {t(selected ? "selected" : "choose")}
-          </Button>
-        </TabsContent>
-        <TabsContent value="comments" className="space-y-5 text-sm">
-          {detail.isPending ? (
-            <LoadingState label={t("offerPage.loading")} />
-          ) : detail.isError ? (
-            <ErrorState
-              title={t("offerPage.error")}
-              description=""
-              retryLabel={t("retry")}
-              pendingLabel={t("offerPage.loading")}
-              onRetry={() => void detail.refetch()}
-            />
-          ) : comments.length ? (
-            <ul className="space-y-3">
-              {comments.map((event) => (
-                <li key={event.id} className="space-y-1 rounded-xl border border-border p-4">
-                  <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span>
-                      {`${t("offerPage.comments.you")} · ${t(
-                        `offerPage.comments.kinds.${event.kind.replace("client.", "")}`,
-                      )}`}
-                    </span>
-                    <time dateTime={event.createdAt}>{day(event.createdAt)}</time>
-                  </p>
-                  {event.text && <p className="whitespace-pre-wrap">{event.text}</p>}
-                  {event.responsePending && (
-                    <p className="text-xs text-muted-foreground">
-                      {t("offerPage.comments.pending")}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
+      ) : (
+        <>
+          {nitro ? (
+            <div className="record-bar">
+              <button type="button" onClick={() => setTab("details")}>
+                <ArrowLeft size={20} aria-hidden="true" />
+                {offer.company}
+              </button>
+            </div>
           ) : (
-            <EmptyState
-              title={t("offerPage.comments.emptyTitle")}
-              description={t("offerPage.comments.emptyDescription")}
+            <OfferHero
+              offer={offer}
+              category={lead.category}
+              siblings={siblings.map((item) => item.offer)}
+              index={index}
+              onMove={move}
+              onBack={goBack}
             />
           )}
-          <Button variant="outline" disabled={!offer.canChoose} onClick={() => act("question")}>
-            <MessageSquare className="size-4" aria-hidden="true" />
-            {t("offerPage.comments.ask")}
-          </Button>
-        </TabsContent>
-        <TabsContent value="documents" className="text-sm">
-          <OfferDocuments
-            key={`${identity.session.id}:${offer.id}:${offer.version}`}
-            identity={identity}
-            leadId={lead.id}
-            offer={offer}
-          />
-        </TabsContent>
-      </Tabs>
+          <Tabs
+            value={tab}
+            onValueChange={(value) => setTab(value as Tab)}
+            className={nitro ? "gap-3" : "-mt-3 gap-6"}
+          >
+            {nitro ? (
+              <h1 className="record-subtitle">{t(`offerPage.tabs.${tab}`)}</h1>
+            ) : (
+              <LineTabsList
+                tabs={tabs.map((item) => ({ ...item, label: t(`offerPage.tabs.${item.id}`) }))}
+                value={tab}
+                label={t("offerPage.tabsLabel")}
+              />
+            )}
+            <TabsContent value="details" className="space-y-6 text-sm">
+              <OfferDetails offer={offer} />
+              <Button disabled={disabled} onClick={() => act("select")}>
+                {selected && <Check className="size-4" aria-hidden="true" />}
+                {t(selected ? "selected" : "choose")}
+              </Button>
+            </TabsContent>
+            <TabsContent value="comments" className="space-y-5 text-sm">
+              {detail.isPending ? (
+                <LoadingState label={t("offerPage.loading")} />
+              ) : detail.isError ? (
+                <ErrorState
+                  title={t("offerPage.error")}
+                  description=""
+                  retryLabel={t("retry")}
+                  pendingLabel={t("offerPage.loading")}
+                  onRetry={() => void detail.refetch()}
+                />
+              ) : comments.length ? (
+                <ul className="space-y-3">
+                  {comments.map((event) => (
+                    <li key={event.id} className="space-y-1 rounded-xl border border-border p-4">
+                      <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span>
+                          {`${t("offerPage.comments.you")} · ${t(
+                            `offerPage.comments.kinds.${event.kind.replace("client.", "")}`,
+                          )}`}
+                        </span>
+                        <time dateTime={event.createdAt}>{day(event.createdAt)}</time>
+                      </p>
+                      {event.text && <p className="whitespace-pre-wrap">{event.text}</p>}
+                      {event.responsePending && (
+                        <p className="text-xs text-muted-foreground">
+                          {t("offerPage.comments.pending")}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState
+                  title={t("offerPage.comments.emptyTitle")}
+                  description={t("offerPage.comments.emptyDescription")}
+                />
+              )}
+              <Button variant="outline" disabled={!offer.canChoose} onClick={() => act("question")}>
+                <MessageSquare className="size-4" aria-hidden="true" />
+                {t("offerPage.comments.ask")}
+              </Button>
+            </TabsContent>
+            <TabsContent value="documents" className="text-sm">
+              <OfferDocuments
+                key={`${identity.session.id}:${offer.id}:${offer.version}`}
+                identity={identity}
+                leadId={lead.id}
+                offer={offer}
+              />
+            </TabsContent>
+          </Tabs>
+        </>
+      )}
       <LeadWorkspace
         identity={identity}
         leadId={workspace ? lead.id : null}

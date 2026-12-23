@@ -1,3 +1,4 @@
+import { WalletSelect, useCurrencyChoices } from "./WalletSelect";
 import { useState, useRef } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { IdentityMe } from "@coverview/api-client";
@@ -149,6 +150,7 @@ function Editor({
   sections,
   prefs,
 }: Props & { sections: ProfileSection[]; prefs: WalletPreferences }) {
+  const currencies = useCurrencyChoices();
   const cache = useQueryClient();
   const [src] = useState(() => structuredClone({ sections, prefs }));
   const [fields] = useState(() => groups(p.kind === "legal_entity", signing));
@@ -335,16 +337,13 @@ function Editor({
                           <label htmlFor={key}>{label}</label>
                           <div className="pf-in">
                             {kind === "currency" ? (
-                              <select
+                              <WalletSelect
                                 id={key}
+                                label={label}
                                 value={String(v ?? "")}
-                                onChange={(e) => update(key, e.target.value)}
-                              >
-                                <option value="">Devise</option>
-                                {["CHF", "EUR", "USD"].map((c) => (
-                                  <option key={c}>{c}</option>
-                                ))}
-                              </select>
+                                onValueChange={(value) => update(key, value)}
+                                options={[{ value: "", label }, ...currencies]}
+                              />
                             ) : kind === "checkbox" ? (
                               <input
                                 type="checkbox"

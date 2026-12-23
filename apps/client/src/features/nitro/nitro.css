@@ -113,26 +113,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .shade{background:#11224250;position:absolute;inset:0;display:flex;align-items:flex-end;z-index:5}.sheet{position:relative;width:100%;background:#fff;border-radius:24px 24px 0 0;padding:9px 20px 26px;max-height:95%;overflow:auto}.handle{border-radius:4px;background:#d6dfe9;width:42px;height:4px;margin:1px auto 13px}.sheet .row{padding:17px 0}.sheet h2{font-size:22px}.sheet>.bar{margin-bottom:5px}
 .field{display:flex;flex-direction:column;gap:5px;margin:12px 0}.field>span{font-weight:500;font-size:12px}.field div{padding:13px 12px;border:1px solid #dedbd8;border-radius:11px;font-size:14px;background:white;line-height:1.45}.quote{border-radius:16px 16px 3px 16px;padding:13px 16px;background:#173975;color:white;line-height:1.5;margin:15px 0 14px 33px;font-size:14px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.metrics .box{margin:0}.metrics strong{display:block;font-size:18px;letter-spacing:-.04em;margin-top:4px}.meter{display:flex;gap:3px;justify-content:space-between;overflow:hidden;height:9px;border-radius:8px;margin:15px 0}.meter span{border-radius:4px}
 table{border-collapse:collapse;width:100%;margin:7px 0 12px;font-size:12px;font-variant-numeric:tabular-nums}th,td{padding:12px 5px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left;padding-left:0;color:var(--gray)}td:last-child,th:last-child{padding-right:0}th{color:#191614}td{font-weight:500}td:first-child{font-weight:400}.app .footnote{margin:14px 0;color:#6c6864;font-size:11px}
-.art{display:block;position:relative;flex:none;isolation:isolate;aspect-ratio:1.31;container-type:size;width:100%;overflow:visible;pointer-events:auto}
-.art .disc{position:absolute;left:50%;top:48%;height:76%;aspect-ratio:1;transform:translate(-50%,-50%);background:transparent;isolation:isolate;overflow:hidden;border-radius:50%;transition:transform .38s cubic-bezier(.19,.72,.25,1);clip-path:circle(49.95%)}
-.art .disc>*{position:absolute;width:100%;height:100%;left:0;top:0}
-.art .object{display:block;position:absolute;left:50%;top:51%;height:95%;width:auto;max-width:none;transform:translate(-50%,-50%);pointer-events:none}
-.art-auto .object{height:auto;width:101%;top:61%}
-.art-sante .object{height:92%;top:54%}
-.art-menage .object{height:auto;width:94%;top:54%}
-.art-prevoyance .object{height:89%;top:55%}
-.art-voyages .object{height:101%;top:50%}
-.art-juridique .object{height:97%;top:50%}
 @media(hover:hover){.item:hover .disc,.card:hover .disc,.sample:hover .disc{transform:translate(-50%,-50%) scale(1.06)}}
 
-.art .disc{height:84%;top:46%}
-.art-auto .disc{height:82%}
-.art-sante .object{height:84%;top:57.5%}
-.art-prevoyance .object{height:84%;top:58%}
-.art-menage .object{width:93%;top:56%}
-.art-auto .object{top:62%}
-.art-juridique .object{height:94%;top:51%}
-.art-juridique .disc{height:87%}.art-prevoyance .disc,.art-sante .disc{top:44.5%}
 /* Palette et échelle mobile de la feuille Nitro */
 :host{--paper:#fdfcfc;--cloud:#f5f3f1;--edge:#ebe8e6;--dim:#777169;--muted:#a09991;--ink:#090807;--hot:#ff542a;--line:#eae7e5;--fill:#1d1916;--rail:1178px;--pad:32px;--display:Waldenburg,WalletInter,Arial,sans-serif;--text:WalletInter,Arial,sans-serif;--gray:#6e6963;--blue:var(--ink);--wash:var(--cloud);--pale:var(--cloud);--green:#21634c;--shadow:0 0 0 1px rgba(31,23,15,.085),0 1.5px 1.5px rgba(31,23,15,.045),0 3px 7.5px rgba(31,23,15,.045);--subtle:0 0 0 1px #1f170f17,0 1px 1px #0000000a,0 2px 4px #0000000a;--round:999px;--tween:.36s cubic-bezier(.19,.72,.25,1)}
 :host{background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--text);letter-spacing:0}
@@ -738,13 +720,6 @@ dialog .spread .icon{height:36px;width:36px;box-shadow:var(--subtle);border-radi
  .screen .p3-main .p3-plot{height:108px}
 }
 
-/* Les véhicules et les autres sujets gardent un fond indépendant. */
-.art-moto .object,.art-scooter .object{width:60%;height:auto;top:65%}
-.art-scooter .object{width:65.4%}
-.art-moto .disc,.art-scooter .disc{top:45%;height:82%}
-.art-entreprise .object{height:84%;top:56%}
-.art-autre .object{height:98%;top:55%}
-.art-entreprise .disc,.art-autre .disc{top:44%}
 .policies{min-width:0}
 .policies .covered,.policies .grow,.policies .txt,.intro .grow,.app .kv{overflow-wrap:anywhere}
 .policies.grid .card{min-width:0}
@@ -949,28 +924,6 @@ dialog .spread .icon{height:36px;width:36px;box-shadow:var(--subtle);border-radi
  .screen .sg-controls{padding-block:2px}
  .screen .sg-only{margin-top:1px}
 }
-.art-laa .object{height:107%;top:51%;left:50.6%}
-.art-laa .disc{height:80%;top:46%}
-.art-pgm .object{height:auto;width:96%;top:55%}
-.art-pgm .disc{height:88%;top:45%}
-.art-cyber .object{height:78.12%;top:54%}
-.art-cyber .disc{height:86%;top:45%}
-.art-lpp .object{height:92%;top:53%;left:53%}
-.art-complementaire .object{height:104%;top:51%;left:52%}
-.art-laac .object{height:105%;top:51%;left:51.25%}
-.art-batiment .object{width:91%;height:auto;top:58%}
-.art-rcprivee .object{height:78%;top:58%}
-.art-rcpro .object{height:105%;top:51%;left:48%}
-.art-deces .object{height:97%;top:51%}
-.art-invalidite .object{height:94%;top:54%}
-.art-animaux .object{height:87%;top:56%}
-.art-velo .object{width:92%;height:auto;top:56%}
-.art-bateau .object{width:97%;height:auto;top:60%}
-.art-valeurs .object{height:82%;top:56%}
-.art-inventaire .object{height:78%;top:57%}
-.art-exploitation .object{height:76%;top:57%}
-.art-construction .object{height:92%;top:52%}
-.art-loyer .object{height:82%;top:55%}
 
 .board .sample{padding:7px 0 16px}
 .board .sample .art{margin:7px auto 13px}
@@ -1204,18 +1157,12 @@ dialog .spread .icon{height:36px;width:36px;box-shadow:var(--subtle);border-radi
 .app .cv-document dl>div{display:flex;justify-content:space-between;gap:10px;padding:.15em 0}
 .app .cv-document dd{margin:0;text-align:right}
 .app .pf-field input[type=checkbox]{appearance:auto;accent-color:#171614;width:20px;height:20px}
-.app .cv-pill{position:relative;cursor:pointer;max-width:100%;overflow:hidden}
-.app .cv-pill select{position:absolute;cursor:pointer;width:100%;height:100%;inset:0;opacity:0;font-size:16px}
-.app .cv-pill:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .app .cv-tooltip{position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:4px 8px;border-radius:7px;background:var(--ink);color:white;white-space:nowrap;pointer-events:none}
 .app .p3-plot{position:relative}
 .app .cv-note{line-height:1.45;font-size:12px;color:#68625c;margin:14px 0}
 .app .cv-note summary{cursor:pointer}
 .app .cv-note p{font-size:inherit}
 .app .cv-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.app .cv-pair .box{overflow-wrap:anywhere;padding:12px}
-.app .cv-pair p{font-size:13px}
-.app .cv-pair .primary{padding-inline:6px}
 .app .kv{gap:8px}
 .app .kv b{max-width:64%;white-space:pre-line}
 .app .cv-fields>button.row{text-align:left}
@@ -1224,3 +1171,20 @@ dialog .spread .icon{height:36px;width:36px;box-shadow:var(--subtle);border-radi
 .app .cv-line b{flex:none}
 .app .cv-line span{overflow-wrap:anywhere}
 .app .p3-toggle{background:transparent}
+
+.app .cv-compare {overflow-wrap:anywhere}
+.app .cv-compare > p{margin:8px 0 15px}
+.app .cv-compare table{table-layout:fixed}
+.app .cv-compare th:first-child{width:30%;text-align:left}
+.app .cv-compare tbody th{font-weight:390;color:var(--gray)}
+.app .cv-compare th small,.app .cv-compare td small{font-weight:400;font-size:11px;margin-top:4px}
+.app .cv-compare .wp-trigger{font-size:13px}
+.app .cv-compare .cv-pair{margin-block:12px}
+.app .cv-compare .box h4{margin-bottom:6px}
+.app .cv-compare .box p+p{margin-top:7px}
+.app .cv-compare .box.warm{background:#fcf6f1}
+.app .cv-fields{grid-template-columns:minmax(0,1fr)}
+.app .cv-fields input[type=hidden]{display:none}
+.app .wp-trigger:disabled{pointer-events:none}
+.app .wp-pill .wp-value{color:inherit;font:inherit}
+.app .row>.art{width:clamp(50px,15cqw,60px)}

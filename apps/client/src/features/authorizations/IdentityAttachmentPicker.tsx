@@ -8,6 +8,7 @@ import {
   type DocumentSummary,
   type DocumentIdentityDocumentType,
 } from "@coverview/contracts";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Dialog,
@@ -21,11 +22,6 @@ import {
   TabsList,
   TabsTrigger,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from "@coverview/ui";
 import { api } from "../../api";
 import { DocumentFailure } from "../documents/DocumentFailure";
@@ -58,8 +54,7 @@ export function IdentityAttachmentPicker({
   onRefresh: () => Promise<Attachment>;
 }) {
   const { t } = useTranslation("authorizations");
-  const piece = (key: string) =>
-    t(`identityPiece.${key}`, company ? { context: "company" } : {});
+  const piece = (key: string) => t(`identityPiece.${key}`, company ? { context: "company" } : {});
   const { t: td } = useTranslation("documents");
   const client = useQueryClient();
   const [base, setBase] = useState(attachment);
@@ -282,7 +277,8 @@ export function IdentityAttachmentPicker({
             {!company && (
               <div className="space-y-2">
                 <Label htmlFor="identity-document-type">{t("identityPiece.typeLabel")}</Label>
-                <Select
+                <WalletSelect
+                  id="identity-document-type"
                   value={documentType}
                   disabled={pending}
                   onValueChange={(value) => {
@@ -292,22 +288,15 @@ export function IdentityAttachmentPicker({
                       mutation.reset();
                     }
                   }}
-                >
-                  <SelectTrigger id="identity-document-type" className="min-h-11 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent portalContainer={portalContainer}>
-                    {documentIdentityDocumentTypeSchema.options.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {t(
-                          type === "unknown"
-                            ? "identityPiece.automaticType"
-                            : `identityPiece.types.${type}`,
-                        )}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={documentIdentityDocumentTypeSchema.options.map((value) => ({
+                    value,
+                    label: t(
+                      value === "unknown"
+                        ? "identityPiece.automaticType"
+                        : "identityPiece.types." + value,
+                    ),
+                  }))}
+                />
                 <p className="text-xs text-muted-foreground">{t("identityPiece.typeHelp")}</p>
               </div>
             )}
@@ -368,7 +357,6 @@ export function IdentityAttachmentPicker({
                       disabled={pending}
                       loading={candidates.isPending}
                       error={errors[side]}
-                      portalContainer={portalContainer}
                       onFile={(file) => {
                         const invalidSize = file.size === 0 || file.size > 20 * 1024 * 1024;
                         const invalidFormat = ![
