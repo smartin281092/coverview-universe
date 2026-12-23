@@ -33,6 +33,18 @@ try {
     assert.equal(await page.locator("html").evaluate((root) => root.scrollWidth), width);
   }
   const title = page.locator("h1");
+  const art = page.locator(".n-cv-mark");
+  for (const profile of ["retraite", "independants"]) {
+    const card = page.locator(`.n-profile-card[href="#${profile}"]`);
+    await card.hover();
+    await title.hover();
+    assert.equal(await art.getAttribute("data-skin"), profile);
+    assert.equal(
+      await art.locator(".n-cv-person").evaluate((img) => img.src),
+      await card.locator("img").evaluate((img) => img.src),
+    );
+    assert.equal(new URL(page.url()).hash, "");
+  }
   const original = await title.innerText();
   await tool("launch").click();
   await tool("text").click();

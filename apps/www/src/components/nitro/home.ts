@@ -133,15 +133,11 @@ function profiles(root: HTMLElement) {
   };
   for (const link of links) {
     link.addEventListener("pointerenter", (e) => {
-      if (e.pointerType !== "touch") show(link);
+      if (e.pointerType !== "touch") select(link);
     });
     link.addEventListener("focus", () => show(link));
     link.addEventListener("click", () => select(link));
   }
-  cards.addEventListener("pointerleave", (e) => {
-    if (e.pointerType !== "touch")
-      show(links.find((link) => link.matches(":focus-visible")) ?? chosen);
-  });
   cards.addEventListener("focusout", (e) => {
     if (!(e.relatedTarget instanceof Node && cards.contains(e.relatedTarget))) show(chosen);
   });

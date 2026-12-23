@@ -255,11 +255,10 @@ function coverHero(root){
  }
  function select(link){chosen=link;current=null;show(link)}
  for(const link of links){
-   link.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")show(link)});
+   link.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")select(link)});
    link.addEventListener("focus",()=>show(link));
    link.addEventListener("click",()=>select(link));
  }
- doors.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")show(links.find(a=>a.matches(":focus-visible"))||chosen)});
  doors.addEventListener("focusout",e=>{if(!doors.contains(e.relatedTarget))show(chosen)});
  // Sur écran tactile, un balayage de l’illustration permet de comparer sans quitter l’ouverture.
  let start;
