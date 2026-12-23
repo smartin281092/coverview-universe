@@ -23,6 +23,7 @@ import {
 import { api } from "../api";
 import { AdminBoundary } from "../features/users/AdminBoundary";
 import { ServiceRequestFailure } from "../features/service-requests/ServiceRequestFailure";
+import { WalletInbox, WalletPending } from "../features/service-requests/WalletInbox";
 import { ServiceRequestDetails } from "../features/service-requests/ServiceRequestDetails";
 import { ActionManualReviews } from "../features/service-requests/ActionManualReviews";
 
@@ -132,7 +133,8 @@ function ServiceRequests({ identity, blocked }: { identity: IdentityMe; blocked:
   const [notice, setNotice] = useState(false);
   const search = useSearch({ from: "/service-requests" });
   const navigate = useNavigate();
-  const tab = search.tab ?? "coordinates";
+  const wallet = import.meta.env.VITE_WALLET_INBOX === "true";
+  const tab = !wallet && search.tab === "wallet" ? "coordinates" : search.tab ?? "coordinates";
   return (
     <div ref={setPortalContainer} className="space-y-8">
       <header className="space-y-3">
@@ -147,7 +149,7 @@ function ServiceRequests({ identity, blocked }: { identity: IdentityMe; blocked:
           if (!pending)
             void navigate({
               to: "/service-requests",
-              search: value === "reviews" ? { tab: "reviews" } : {},
+              search: value === "reviews" || value === "wallet" ? { tab: value } : {},
             });
         }}
       >
@@ -158,7 +160,14 @@ function ServiceRequests({ identity, blocked }: { identity: IdentityMe; blocked:
           <TabsTrigger value="reviews" disabled={pending}>
             {t("tabs.reviews")}
           </TabsTrigger>
+          {wallet && <TabsTrigger value="wallet" disabled={pending}>Wallet<WalletPending identity={identity} blocked={blocked}/></TabsTrigger>}
         </TabsList>
+        {wallet && <TabsContent value="wallet">
+          {tab === "wallet" && <WalletInbox
+            key={identity.user.id + "." + identity.session.id}
+            identity={identity} blocked={blocked} onPending={setPending}
+          />}
+        </TabsContent>}
         <TabsContent value="reviews">
           {tab === "reviews" && (
             <ActionManualReviews identity={identity} blocked={blocked} onPending={setPending} />

@@ -110,6 +110,9 @@ export function AppShell() {
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
+  if (signedIn && pathname === "/" && import.meta.env.VITE_WALLET_NITRO === "true") {
+    return <main id="main" className="ph-no-capture"><Outlet key={scope} /></main>;
+  }
   return (
     <div
       className="wallet-shell flex min-h-svh flex-col"
@@ -302,7 +305,7 @@ export function AppShell() {
         config={{
           key: import.meta.env.VITE_POSTHOG_KEY,
           host: import.meta.env.VITE_POSTHOG_HOST,
-          replay: true,
+          replay: import.meta.env.VITE_WALLET_NITRO !== "true",
           singlePage: true,
         }}
         texts={{

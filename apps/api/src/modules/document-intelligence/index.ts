@@ -3,6 +3,8 @@ import type { Environment } from "../../platform/config.js";
 import { createDatabase } from "../../platform/db/database.js";
 import { createS3Storage } from "../../platform/file-storage.js";
 import { documentConfig } from "./document.config.js";
+import { createNitroRepository } from "./wallet-nitro.repository.js";
+import { registerNitroRoutes } from "./wallet-nitro.routes.js";
 import { createDocumentRepository } from "./document.repository.js";
 import { createDocumentService } from "./document.service.js";
 import { registerDocumentRoutes } from "./document.routes.js";
@@ -61,6 +63,9 @@ export async function registerDocuments(
   const service = createDocumentService(repository, storage);
   if (leadSources) registerLeadDocumentRoutes(app, database.pool, service, leadSources);
   registerDocumentRoutes(app, repository, service, identity);
+  if (environment.AUTH_ENABLED && environment.WALLET_NITRO_API) {
+    registerNitroRoutes(app, createNitroRepository(database.pool, repository), identity);
+  }
   registerAdminDocumentRoutes(app, repository, service, identity);
   const actions = createCompanyActionRepository(database.db);
   registerCompanyActionRoutes(app, actions, identity);
@@ -113,6 +118,9 @@ function registerActionCenter(
     wallet: environment.AUTH_WALLET_ORIGIN,
     api: environment.AUTH_API_ORIGIN,
   });
+  if (environment.AUTH_ENABLED && environment.WALLET_NITRO_API) {
+    registerNitroRoutes(app, createNitroRepository(database.pool, null), identity);
+  }
   let maintenance: Promise<void> | null = null;
   const timer = setInterval(() => {
     if (maintenance) return;

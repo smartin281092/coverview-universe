@@ -23,11 +23,16 @@ export const managedProfiles = pgTable(
       .references(() => identityUsers.id),
     kind: text("kind").$type<ManagedProfile["kind"]>().notNull(),
     displayName: text("display_name").notNull(),
+    relationship: text("wallet_relationship").$type<"partner" | "child" | "other">(),
     revision: integer("revision").notNull().default(0),
     createdAt: instant("created_at").notNull().defaultNow(),
     updatedAt: instant("updated_at").notNull().defaultNow(),
   },
   (table) => [
+    check(
+      "managed_profiles_relationship",
+      sql`${table.relationship} is null or (${table.kind} = 'person' and ${table.relationship} in ('partner','child','other'))`,
+    ),
     check("managed_profiles_kind", sql`${table.kind} in ('person','legal_entity')`),
     check(
       "managed_profiles_bounds",

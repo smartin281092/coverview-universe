@@ -58,8 +58,8 @@ const serviceRequestsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/service-requests",
   component: lazyRouteComponent(() => import("./pages/ServiceRequestsPage"), "ServiceRequestsPage"),
-  validateSearch: (search: Record<string, unknown>): { tab?: "reviews" } =>
-    search.tab === "reviews" ? { tab: "reviews" } : {},
+  validateSearch: (search: Record<string, unknown>): { tab?: "reviews" | "wallet" } =>
+    search.tab === "reviews" || search.tab === "wallet" ? { tab: search.tab } : {},
 });
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: HomePage });
 const healthRecommendationRoute = createRoute({

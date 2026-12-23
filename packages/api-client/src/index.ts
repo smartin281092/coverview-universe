@@ -61,6 +61,7 @@ import {
 import type { z } from "zod";
 import type { ActionStreamOptions } from "./action-stream.js";
 export type { ActionStreamOptions } from "./action-stream.js";
+import { walletNitroMethods } from "./wallet-nitro.js";
 import { clientActivityMethods } from "./client-activities.js";
 import { createAdminProfileTransferClient } from "./admin-profile-transfer.js";
 import {
@@ -201,6 +202,7 @@ export function createApiClient({
       return createActionStream(base.origin, options, (code, status) => new ApiError(code, status));
     },
     ...clientActivityMethods(request),
+    ...walletNitroMethods(request),
     ...createAdminProfileTransferClient(request),
     authorizationNotice: (options?: RequestOptions) =>
       request("/identity/notices/lsa45", authorizationNoticeSchema, options, undefined, true),

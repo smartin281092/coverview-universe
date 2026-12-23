@@ -10,6 +10,7 @@ export * from "./client-activities.js";
 import { adminProfileTransferErrorCodes } from "./admin-profile-transfer.js";
 export * from "./admin-profile-transfer.js";
 export * from "./managed-profiles.js";
+export * from "./wallet-nitro.js";
 export * from "./profile.js";
 export * from "./profile-completion.js";
 export * from "./companies.js";

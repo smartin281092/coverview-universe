@@ -113,6 +113,7 @@ function profileDto(
     id,
     kind,
     isSelf: !subject,
+    ...(subject?.relationship ? { relationship: subject.relationship } : {}),
     displayName:
       subject?.displayName ??
       ([self.fields.firstName?.value, self.fields.lastName?.value]
@@ -405,10 +406,21 @@ export function createManagedProfileRepository(db: Database) {
             userId: actor.userId,
             kind: input.kind,
             displayName: input.displayName,
+            relationship: input.relationship ?? null,
           })
           .returning();
         if (!row) throw new ManagedProfileError("MANAGED_PROFILE_CONFLICT", 409);
-        const response = profileDto(row, toProfile(profile), []);
+        const initial = input.initial
+          ? await tx.insert(managedProfileSections).values({
+              id: `psec_${randomUUID()}`,
+              userId: actor.userId,
+              managedProfileId: row.id,
+              section: "general",
+              revision: 1,
+              values: input.initial,
+            }).returning()
+          : [];
+        const response = profileDto(row, toProfile(profile), initial);
         await record(tx, actor, "create", key, hash, response);
         return response;
       });

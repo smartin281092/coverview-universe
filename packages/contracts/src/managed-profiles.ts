@@ -85,6 +85,7 @@ export const managedProfileSchema = z.object({
   kind: managedProfileKindSchema,
   displayName: z.string().min(1).max(160),
   isSelf: z.boolean(),
+  relationship: z.enum(["partner", "child", "other"]).optional(),
   revision: z.number().int().nonnegative(),
   completion: z.object({
     general: z.number().int().min(0).max(100),
@@ -97,8 +98,19 @@ export const profileScopeQuerySchema = z
   .object({ profileId: managedProfileIdSchema.optional() })
   .strict();
 export const managedProfileCreateInputSchema = z
-  .object({ kind: managedProfileKindSchema, displayName: z.string().trim().min(1).max(160) })
-  .strict();
+  .object({
+    kind: managedProfileKindSchema,
+    displayName: z.string().trim().min(1).max(160),
+    relationship: z.enum(["partner", "child", "other"]).optional(),
+    initial: z.union([
+      profileValuesSchema.pick({ firstName: true, lastName: true, birthDate: true }).strict(),
+      entityProfileValuesSchema.pick({ companyName: true, registrationNumber: true }).strict(),
+    ]).optional(),
+  })
+  .strict()
+  .refine((p) => p.kind === "person"
+    ? !p.initial || !("companyName" in p.initial || "registrationNumber" in p.initial)
+    : p.relationship === undefined && (!p.initial || !("firstName" in p.initial || "lastName" in p.initial || "birthDate" in p.initial)));
 export const profileSectionSchema = z.object({
   profileId: managedProfileIdSchema,
   section: profileSectionNameSchema,

@@ -59,6 +59,7 @@ export const environmentSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((value) => value === "true"),
+    WALLET_NITRO_API: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
     DOCUMENTS_ENABLED: z
       .enum(["true", "false"])
       .default("true")
