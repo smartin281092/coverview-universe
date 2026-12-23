@@ -63,7 +63,7 @@ export async function registerDocuments(
   const service = createDocumentService(repository, storage);
   if (leadSources) registerLeadDocumentRoutes(app, database.pool, service, leadSources);
   registerDocumentRoutes(app, repository, service, identity);
-  if (environment.AUTH_ENABLED && environment.WALLET_NITRO_API) {
+  if (environment.AUTH_ENABLED && environment.WALLET_NITRO_API !== false) {
     registerNitroRoutes(app, createNitroRepository(database.pool, repository), identity);
   }
   registerAdminDocumentRoutes(app, repository, service, identity);
@@ -118,7 +118,7 @@ function registerActionCenter(
     wallet: environment.AUTH_WALLET_ORIGIN,
     api: environment.AUTH_API_ORIGIN,
   });
-  if (environment.AUTH_ENABLED && environment.WALLET_NITRO_API) {
+  if (environment.AUTH_ENABLED && environment.WALLET_NITRO_API !== false) {
     registerNitroRoutes(app, createNitroRepository(database.pool, null), identity);
   }
   let maintenance: Promise<void> | null = null;

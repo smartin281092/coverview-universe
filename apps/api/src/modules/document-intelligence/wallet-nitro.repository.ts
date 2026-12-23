@@ -1,3 +1,12 @@
+import {
+  walletTermRow,
+  walletAdminTerms,
+  walletPreferences,
+  walletAnalysis,
+  type WalletEditTerms,
+  type WalletPreferences,
+} from "@coverview/contracts";
+import { project } from "./wallet-projection.js";
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import {
@@ -117,7 +126,10 @@ function totals(items: WalletPolicy[]) {
   }
   return {
     partial,
-    lines: Array.from(sums, ([currency, annualMinor]) => ({ currency, annualMinor })),
+    lines: Array.from(sums, ([currency, annualMinor]) => ({
+      currency,
+      annualMinor,
+    })),
   };
 }
 export function createNitroRepository(pool: Pool, source: Source | null) {
@@ -302,7 +314,116 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
       ),
     };
   }
+  async function facts(user: string, profile: string) {
+    const { policies } = await portfolio(user, profile);
+    const { rows } = await pool.query(
+      'SELECT subject,revision,vals FROM (SELECT subject,revision,"values" AS vals FROM wallet_records WHERE user_id=$1 AND profile_key=$2 AND subject=ANY($3::text[])) AS records LIMIT 400',
+      [user, profile, policies.map((c) => c.id)],
+    );
+    const terms = rows.flatMap((row) => {
+      const policy = policies.find((c) => c.id === row.subject);
+      const item = walletTermRow.parse({
+        policyId: row.subject,
+        revision: row.revision,
+        terms: row.vals,
+      });
+      if (!policy || (item.terms.documentId && !policy.documentIds.includes(item.terms.documentId)))
+        return [];
+      return [item];
+    });
+    return { policies, terms };
+  }
+  async function store(
+    a: Actor,
+    key: string,
+    user: string,
+    profile: string,
+    subject: string,
+    revision: number,
+    values: unknown,
+  ) {
+    return transact(a, key, ["record", user, profile, subject, revision, values], async (db) => {
+      await own(db, user, profile);
+      const args = [user, profile, subject, JSON.stringify(values), a.userId];
+      const next =
+        revision === 0
+          ? await db.query(
+              `INSERT INTO wallet_records (id,user_id,managed_profile_id,profile_key,subject,revision,"values",updated_by) VALUES($6,$1,nullif($2,'self'),$2,$3,1,$4,$5) ON CONFLICT DO NOTHING RETURNING id,revision`,
+              [...args, randomUUID()],
+            )
+          : await db.query(
+              `UPDATE wallet_records SET "values"=$4,updated_by=$5,revision=revision+1,updated_at=clock_timestamp() WHERE user_id=$1 AND profile_key=$2 AND subject=$3 AND revision=$6 RETURNING id,revision`,
+              [...args, revision],
+            );
+      if (!next.rowCount) fail(409);
+      return next.rows[0];
+    });
+  }
+  async function preferences(user: string, p: string) {
+    await own(pool, user, p);
+    const row = (
+      await pool.query(
+        'SELECT revision,"values" FROM wallet_records WHERE user_id=$1 AND profile_key=$2 AND subject=$3',
+        [user, p, "settings"],
+      )
+    ).rows[0];
+    return walletPreferences.parse({
+      profileId: p,
+      revision: row?.revision ?? 0,
+      values: row?.values ?? {},
+    });
+  }
   return {
+    preferences,
+    async analysis(user: string, p: string) {
+      const { policies, terms } = await facts(user, p);
+      const pref = await preferences(user, p);
+      const today = new Date().toLocaleDateString("sv-SE", {
+        timeZone: "Europe/Zurich",
+      });
+      const forecast = project(policies, terms, pref, today);
+      return walletAnalysis.parse({ terms, forecast, preferences: pref });
+    },
+    savePreferences(a: Actor, key: string, v: WalletPreferences) {
+      if (a.admin) fail(403);
+      const today = new Date().toLocaleDateString("sv-SE", {
+        timeZone: "Europe/Zurich",
+      });
+      if (v.values.drivingSince && v.values.drivingSince > today) fail(422);
+      return store(a, key, a.userId, v.profileId, "settings", v.revision, v.values);
+    },
+    async adminFacts(a: Actor, user: string, p: string) {
+      if (!a.admin) fail(403);
+      return walletAdminTerms.parse(
+        await facts(user, p).then((result) => ({
+          ...result,
+          policies: result.policies.map(({ id, title, company, theme, documentIds }) => ({
+            id,
+            title,
+            company,
+            theme,
+            documentIds,
+          })),
+        })),
+      );
+    },
+    async saveTerms(a: Actor, key: string, v: WalletEditTerms) {
+      if (!a.admin) fail(403);
+      const { policies } = await portfolio(v.userId, v.profileId);
+      const policy = policies.find((c) => c.id === v.policyId);
+      if (!policy || (v.terms.documentId && !policy.documentIds.includes(v.terms.documentId)))
+        fail(404);
+      if (
+        v.terms.pillar &&
+        (policy.theme !== "prevoyance" ||
+          v.terms.pillar.asOf >
+            new Date().toLocaleDateString("sv-SE", {
+              timeZone: "Europe/Zurich",
+            }))
+      )
+        fail(422);
+      return store(a, key, v.userId, v.profileId, v.policyId, v.revision, v.terms);
+    },
     pending,
     portfolio,
     list,

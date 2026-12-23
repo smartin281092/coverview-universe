@@ -1,5 +1,10 @@
 import type { z } from "zod";
 import {
+  walletPreferences,
+  walletAnalysis,
+  walletAdminScope,
+  walletAdminTerms,
+  walletEditTerms,
   nitroScope,
   nitroPortfolio,
   nitroPolicyInput,
@@ -39,6 +44,11 @@ export function walletNitroMethods(request: Request) {
       request(path, nitroReceipt, o, { body: schema.parse(value), credentials: o }, true);
   }
   return {
+    walletAnalysis: get("/wallet/analysis", nitroScope, walletAnalysis),
+    walletPreferences: get("/wallet/preferences", nitroScope, walletPreferences),
+    walletSavePreferences: post("/wallet/preferences", walletPreferences),
+    adminWalletTerms: get("/admin/wallet/terms", walletAdminScope, walletAdminTerms),
+    adminWalletSaveTerms: post("/admin/wallet/terms", walletEditTerms),
     walletPortfolio: get("/wallet/portfolio", nitroScope, nitroPortfolio),
     walletAddPolicy: post("/wallet/manual-policies", nitroPolicyInput),
     walletThreads: get("/wallet/threads", nitroList, nitroQueue),

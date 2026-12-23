@@ -1186,3 +1186,36 @@ dialog .spread .icon{height:36px;width:36px;box-shadow:var(--subtle);border-radi
 .app button:disabled{opacity:.48;cursor:default}
 .app .bottom{padding-bottom:max(env(safe-area-inset-bottom),10px)}
 .app .intro .art,.app .item .art,.app .card .art{flex-shrink:0}
+
+.app .cv-ink>div:first-child,.app .cv-ink svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.app .cv-ink svg{pointer-events:auto;touch-action:none}
+.app .cv-ink svg:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.app .cv-ink button{display:none}
+.app .cv-ink p{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.app .cv-ink .sg-invite{pointer-events:none}
+.app .cv-document{background:white;overflow-wrap:anywhere}
+.app .cv-paper .cv-document{margin:12px 5%;box-shadow:0 3px 16px #33230f14;padding:7%;min-height:120cqw}
+.app .cv-text .cv-document{padding:18px 22px;min-height:100%}
+.app .cv-document h2{font-size:1.65em;letter-spacing:-.04em;margin:1em 0 .25em}
+.app .cv-document h4{font-size:1em;margin:1em 0 .25em}
+.app .cv-paper .cv-document{font-size:clamp(11px,3cqw,14px)}
+.app .cv-document p,.app .cv-document small{white-space:pre-line;font-size:1em;line-height:1.5;color:#3b3937}
+.app .cv-document dl{margin:1em 0;border-block:1px solid var(--line);padding:.7em 0}
+.app .cv-document dl>div{display:flex;justify-content:space-between;gap:10px;padding:.15em 0}
+.app .cv-document dd{margin:0;text-align:right}
+.app .pf-field input[type=checkbox]{appearance:auto;accent-color:#171614;width:20px;height:20px}
+.app .cv-pill{position:relative;cursor:pointer;max-width:100%;overflow:hidden}
+.app .cv-pill select{position:absolute;cursor:pointer;width:100%;height:100%;inset:0;opacity:0;font-size:16px}
+.app .cv-pill:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.app .cv-tooltip{position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:4px 8px;border-radius:7px;background:var(--ink);color:white;white-space:nowrap;pointer-events:none}
+.app .p3-plot{position:relative}
+.app .cv-note{line-height:1.45;font-size:12px;color:#68625c;margin:14px 0}
+.app .cv-note summary{cursor:pointer}
+.app .cv-note p{font-size:inherit}
+.app .cv-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.app .cv-pair .box{overflow-wrap:anywhere;padding:12px}
+.app .cv-pair p{font-size:13px}
+.app .cv-pair .primary{padding-inline:6px}
+.app .kv{gap:8px}
+.app .kv b{max-width:64%;white-space:pre-line}
+.app .cv-fields>button.row{text-align:left}

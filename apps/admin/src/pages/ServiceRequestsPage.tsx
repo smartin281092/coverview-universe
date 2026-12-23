@@ -89,7 +89,9 @@ function RequestColumn({
                   <span className="block text-xs text-amber-900">{t("previousValues")}</span>
                 )}
                 <span className="block text-xs text-muted-foreground">
-                  {t("created", { date: date.format(new Date(request.createdAt)) })}
+                  {t("created", {
+                    date: date.format(new Date(request.createdAt)),
+                  })}
                 </span>
                 <span className="block text-sm font-medium text-indigo-600">{t("details")}</span>
               </button>
@@ -133,8 +135,8 @@ function ServiceRequests({ identity, blocked }: { identity: IdentityMe; blocked:
   const [notice, setNotice] = useState(false);
   const search = useSearch({ from: "/service-requests" });
   const navigate = useNavigate();
-  const wallet = import.meta.env.VITE_WALLET_INBOX === "true";
-  const tab = !wallet && search.tab === "wallet" ? "coordinates" : search.tab ?? "coordinates";
+  const wallet = import.meta.env.VITE_WALLET_INBOX !== "false";
+  const tab = !wallet && search.tab === "wallet" ? "coordinates" : (search.tab ?? "coordinates");
   return (
     <div ref={setPortalContainer} className="space-y-8">
       <header className="space-y-3">
@@ -142,7 +144,9 @@ function ServiceRequests({ identity, blocked }: { identity: IdentityMe; blocked:
         <h1 className="cv-app-heading">{t("title")}</h1>
         <p className="max-w-2xl text-muted-foreground">{t("description")}</p>
       </header>
-      <Button asChild variant="outline"><Link to="/insurance-requests">{t("insuranceOffers")}</Link></Button>
+      <Button asChild variant="outline">
+        <Link to="/insurance-requests">{t("insuranceOffers")}</Link>
+      </Button>
       <Tabs
         value={tab}
         onValueChange={(value) => {
@@ -160,14 +164,25 @@ function ServiceRequests({ identity, blocked }: { identity: IdentityMe; blocked:
           <TabsTrigger value="reviews" disabled={pending}>
             {t("tabs.reviews")}
           </TabsTrigger>
-          {wallet && <TabsTrigger value="wallet" disabled={pending}>Wallet<WalletPending identity={identity} blocked={blocked}/></TabsTrigger>}
+          {wallet && (
+            <TabsTrigger value="wallet" disabled={pending}>
+              Wallet
+              <WalletPending identity={identity} blocked={blocked} />
+            </TabsTrigger>
+          )}
         </TabsList>
-        {wallet && <TabsContent value="wallet">
-          {tab === "wallet" && <WalletInbox
-            key={identity.user.id + "." + identity.session.id}
-            identity={identity} blocked={blocked} onPending={setPending}
-          />}
-        </TabsContent>}
+        {wallet && (
+          <TabsContent value="wallet">
+            {tab === "wallet" && (
+              <WalletInbox
+                key={identity.user.id + "." + identity.session.id}
+                identity={identity}
+                blocked={blocked}
+                onPending={setPending}
+              />
+            )}
+          </TabsContent>
+        )}
         <TabsContent value="reviews">
           {tab === "reviews" && (
             <ActionManualReviews identity={identity} blocked={blocked} onPending={setPending} />

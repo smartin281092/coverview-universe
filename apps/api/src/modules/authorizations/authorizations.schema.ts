@@ -22,13 +22,16 @@ export const authorizationSignatures = pgTable(
       .references(() => identityUsers.id),
     managedProfileId: text("managed_profile_id"),
     profileId: text("profile_id").notNull(),
-    kind: text("kind").$type<"procuration" | "mandate">().notNull(),
+    kind: text("kind").$type<"procuration" | "mandate" | "information">().notNull(),
     version: text("version").notNull(),
     sessionId: text("session_id").notNull(),
     commandKey: text("command_key").notNull(),
     requestHash: text("request_hash").notNull(),
     receipt: jsonb("receipt").$type<AuthorizationReceipt>().notNull(),
-    signedAt: timestamp("signed_at", { withTimezone: true, precision: 3 }).notNull(),
+    signedAt: timestamp("signed_at", {
+      withTimezone: true,
+      precision: 3,
+    }).notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true, precision: 3 }),
   },
   (table) => [
@@ -36,7 +39,10 @@ export const authorizationSignatures = pgTable(
       columns: [table.userId, table.managedProfileId],
       foreignColumns: [managedProfiles.userId, managedProfiles.id],
     }),
-    check("authorization_signatures_kind", sql`${table.kind} in ('procuration','mandate')`),
+    check(
+      "authorization_signatures_kind",
+      sql`${table.kind} in ('procuration','mandate','information')`,
+    ),
     check(
       "authorization_signatures_target",
       sql`(${table.profileId} = 'self' and ${table.managedProfileId} is null) or (${table.profileId} = ${table.managedProfileId} and ${table.managedProfileId} is not null)`,

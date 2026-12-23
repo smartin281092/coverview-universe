@@ -109,7 +109,10 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = { signal?: AbortSignal };
-type MutationOptions = RequestOptions & { csrfToken: string; idempotencyKey: string };
+type MutationOptions = RequestOptions & {
+  csrfToken: string;
+  idempotencyKey: string;
+};
 type ProfileScope = z.infer<typeof profileScopeQuerySchema>;
 const scopeParams = (scope: ProfileScope = {}) =>
   new URLSearchParams(
@@ -165,7 +168,9 @@ export function createApiClient({
         credentials: authenticated ? "include" : "omit",
         cache: authenticated ? "no-store" : "default",
         ...(mutation
-          ? { body: mutation.binary ? (mutation.body as Blob) : JSON.stringify(mutation.body) }
+          ? {
+              body: mutation.binary ? (mutation.body as Blob) : JSON.stringify(mutation.body),
+            }
           : {}),
       });
     } catch (cause) {
@@ -212,7 +217,9 @@ export function createApiClient({
         authorizationNoticeSchema,
         options,
         {
-          body: authorizationNoticeOpenedInputSchema.parse({ version: lsa45NoticeVersion }),
+          body: authorizationNoticeOpenedInputSchema.parse({
+            version: lsa45NoticeVersion,
+          }),
           credentials: options,
         },
         true,
@@ -274,7 +281,10 @@ export function createApiClient({
         `/admin/users/${encodeURIComponent(adminUserIdSchema.parse(userId))}/profiles`,
         managedProfileSchema,
         options,
-        { body: managedProfileCreateInputSchema.parse(input), credentials: options },
+        {
+          body: managedProfileCreateInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     adminManagedProfile: (userId: string, profileId: string, options?: RequestOptions) =>
@@ -309,7 +319,10 @@ export function createApiClient({
         `/admin/users/${encodeURIComponent(adminUserIdSchema.parse(userId))}/profiles/${encodeURIComponent(managedProfileIdSchema.parse(profileId))}/sections/${profileSectionNameSchema.parse(section)}`,
         profileSectionSchema,
         options,
-        { body: profileSectionSaveInputSchema.parse(input), credentials: options },
+        {
+          body: profileSectionSaveInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     adminDocuments: (
@@ -494,7 +507,10 @@ export function createApiClient({
         `/documents/${encodeURIComponent(id)}/category`,
         documentSchema,
         options,
-        { body: documentCategoryInputSchema.parse(input), credentials: options },
+        {
+          body: documentCategoryInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     assignDocumentProfile: (
@@ -506,7 +522,10 @@ export function createApiClient({
         `/documents/${encodeURIComponent(id)}/profile`,
         documentSchema,
         options,
-        { body: documentAssignProfileInputSchema.parse(input), credentials: options },
+        {
+          body: documentAssignProfileInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     reviewDocument: (
@@ -530,7 +549,10 @@ export function createApiClient({
         `/documents/${encodeURIComponent(id)}/fields`,
         documentSchema,
         options,
-        { body: documentFieldReviewInputSchema.parse(input), credentials: options },
+        {
+          body: documentFieldReviewInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     deleteDocument: (id: string, options: MutationOptions) =>
@@ -567,7 +589,7 @@ export function createApiClient({
       return response.blob();
     },
     authorization: (
-      kind: "procuration" | "mandate",
+      kind: "procuration" | "mandate" | "information",
       profileId = "self",
       options?: RequestOptions,
     ) =>
@@ -605,7 +627,7 @@ export function createApiClient({
       );
     },
     signAuthorization: (
-      kind: "procuration" | "mandate",
+      kind: "procuration" | "mandate" | "information",
       input: z.infer<typeof authorizationSignInputSchema>,
       options: MutationOptions,
     ) =>
@@ -613,7 +635,10 @@ export function createApiClient({
         `/authorizations/${authorizationKindSchema.parse(kind)}/sign`,
         authorizationReceiptSchema,
         options,
-        { body: authorizationSignInputSchema.parse(input), credentials: options },
+        {
+          body: authorizationSignInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     profile: (options?: RequestOptions) =>
@@ -637,7 +662,10 @@ export function createApiClient({
         "/documents/identity-attachment",
         documentIdentityAttachmentSchema,
         options,
-        { body: documentIdentityAttachmentInputSchema.parse(input), credentials: options },
+        {
+          body: documentIdentityAttachmentInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     profiles: (options?: RequestOptions) =>
@@ -658,7 +686,10 @@ export function createApiClient({
         "/profiles",
         managedProfileSchema,
         options,
-        { body: managedProfileCreateInputSchema.parse(input), credentials: options },
+        {
+          body: managedProfileCreateInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     profileSection: (
@@ -683,7 +714,10 @@ export function createApiClient({
         `/profiles/${encodeURIComponent(managedProfileIdSchema.parse(id))}/sections/${profileSectionNameSchema.parse(section)}`,
         profileSectionSchema,
         options,
-        { body: profileSectionSaveInputSchema.parse(input), credentials: options },
+        {
+          body: profileSectionSaveInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     insuranceCompany: (
@@ -804,7 +838,10 @@ export function createApiClient({
         `/action-center/${encodeURIComponent(actionCenterIdSchema.parse(id))}/resolve`,
         actionCenterResolveResultSchema,
         options,
-        { body: actionCenterResolveInputSchema.parse(input), credentials: options },
+        {
+          body: actionCenterResolveInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     actionManualReviews: (
@@ -832,7 +869,10 @@ export function createApiClient({
         "/admin/action-reviews/transition",
         actionCenterManualReviewSchema,
         options,
-        { body: actionCenterManualTransitionInputSchema.parse(input), credentials: options },
+        {
+          body: actionCenterManualTransitionInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     requestCompanyAction: (
@@ -843,7 +883,10 @@ export function createApiClient({
         "/actions/request",
         serviceRequestSchema,
         options,
-        { body: companyActionRequestInputSchema.parse(input), credentials: options },
+        {
+          body: companyActionRequestInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     serviceRequests: (
@@ -871,7 +914,10 @@ export function createApiClient({
         "/admin/service-requests/transition",
         serviceRequestSchema,
         options,
-        { body: serviceRequestTransitionInputSchema.parse(input), credentials: options },
+        {
+          body: serviceRequestTransitionInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     saveProfile: (input: z.infer<typeof profileSaveInputSchema>, options: MutationOptions) =>
@@ -1006,7 +1052,11 @@ export function createApiClient({
         "/identity/mfa/enrollment/confirm",
         identitySuccessSchema,
         options,
-        { body: identityMfaVerifyInputSchema.parse(input), credentials: options, timeoutMs: 20000 },
+        {
+          body: identityMfaVerifyInputSchema.parse(input),
+          credentials: options,
+          timeoutMs: 20000,
+        },
         true,
       ),
     cancelMfaEnrollment: (options: MutationOptions) =>
@@ -1022,12 +1072,18 @@ export function createApiClient({
         "/identity/mfa/verify",
         identitySuccessSchema,
         options,
-        { body: identityMfaVerifyInputSchema.parse(input), credentials: options },
+        {
+          body: identityMfaVerifyInputSchema.parse(input),
+          credentials: options,
+        },
         true,
       ),
     loginUrl: (
       surface: "wallet" | "admin" | "www" | "partners",
-      options: { reauthenticate?: boolean; continuation?: "profile" | "activation" } = {},
+      options: {
+        reauthenticate?: boolean;
+        continuation?: "profile" | "activation";
+      } = {},
     ) =>
       new URL(
         `/auth/login?${new URLSearchParams({ surface, ...(options.reauthenticate ? { reauthenticate: "true" } : {}), ...(options.continuation ? { continuation: options.continuation } : {}) })}`,

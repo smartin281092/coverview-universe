@@ -58,6 +58,7 @@
     "states": { "pending": "À faire", "in_progress": "En cours", "complete": "Terminé" },
     "topics": {
       "lsa45": "Information LSA45",
+      "information": "LSA 45",
       "procuration": "Procuration",
       "management_mandate": "Mandat de gestion",
       "profile_information": "Informations du profil",

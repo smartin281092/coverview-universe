@@ -25,6 +25,11 @@ import {
   money,
   type Item,
 } from "./components";
+import { ProfileEditor } from "./Profile";
+import { Files, Upload } from "./Files";
+import { DocumentsToSign, Signature, type Paper } from "./Signature";
+import { Offers } from "./Offers";
+import { Pension } from "./Pension";
 import "./font.css";
 import css from "./nitro.css?raw";
 
@@ -40,7 +45,13 @@ type Screen =
   | "budget"
   | "write"
   | "thread"
-  | "manual";
+  | "manual"
+  | "person"
+  | "signature"
+  | "alerts"
+  | "assistance"
+  | "themes"
+  | "audit";
 type Write = { csrfToken: string; idempotencyKey: string };
 const nav = [
   ["home", "wallet", "Contrats"],
@@ -56,9 +67,6 @@ function visit(path: string, p: string) {
     path + (path.includes("?") ? "&" : "?") + "profile=" + encodeURIComponent(p),
   );
 }
-function edit(p: string) {
-  visit("/profile?person=" + encodeURIComponent(p), p);
-}
 const validPeriods = {
   month: "Mois",
   quarter: "Trimestre",
@@ -68,7 +76,10 @@ const validPeriods = {
   unknown: "Inconnue",
 };
 const stamp = (s: string) =>
-  new Date(s).toLocaleString("fr-CH", { dateStyle: "short", timeStyle: "short" });
+  new Date(s).toLocaleString("fr-CH", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 
 export default function Wallet(props: Props) {
   const host = useRef<HTMLDivElement>(null),
@@ -99,6 +110,13 @@ function Content({ identity, initial }: Props) {
     [page, to] = useState<Screen>("home"),
     [modal, show] = useState<"new" | "profile" | null>(null),
     [grid, toggle] = useState(false);
+  const [editing, setEditing] = useState(initial),
+    [paper, pickPaper] = useState<Paper>("mandate");
+  const [tab, setTab] = useState(0),
+    [trackTab, track] = useState(0);
+  const [message, prefill] = useState(""),
+    [attached, attach] = useState("");
+  const [chosen, choose] = useState<Item["theme"]>("auto");
   const [which, pick] = useState(""),
     [ticket, setTicket] = useState(""),
     [kind, setKind] = useState<WalletRequest["kind"]>("chat");
@@ -131,12 +149,16 @@ function Content({ identity, initial }: Props) {
     queryKey: [...key, pid, "policies"],
     queryFn: ({ signal }) => api.walletPortfolio({ profileId: pid }, { signal }),
   });
+  const analysis = useQuery({
+    ...opts,
+    enabled: !!profile && ["detail", "alerts", "assistance", "audit"].includes(page),
+    refetchInterval: false,
+    queryKey: [...key, pid, "analysis"],
+    queryFn: ({ signal }) => api.walletAnalysis({ profileId: pid }, { signal }),
+  });
   const docs = useQuery({
     ...opts,
-    enabled:
-      !!profile &&
-      portfolio.data?.documentsEnabled === true &&
-      (page === "docs" || page === "write"),
+    enabled: !!profile && portfolio.data?.documentsEnabled === true && page === "write",
     queryKey: [...key, pid, "docs"],
     queryFn: ({ signal }) =>
       api.documents(undefined, { signal }, { profileId: pid, scope: "profile" }),
@@ -199,6 +221,8 @@ function Content({ identity, initial }: Props) {
     if (lock.current) return;
     historyBefore(undefined);
     previous.current = page;
+    if (screen === "detail") setTab(0);
+    if (screen === "track" && page !== "signature" && page !== "thread") track(0);
     alert("");
     show(null);
     to(screen);
@@ -254,7 +278,20 @@ function Content({ identity, initial }: Props) {
       setPending(false);
     }
   }
-  function write(k: WalletRequest["kind"], p = "") {
+  function edit(id: string) {
+    setEditing(id);
+    go("person");
+  }
+  function openSigner(kind: Paper) {
+    pickPaper(kind);
+    go("signature");
+  }
+  function openFile(id: string) {
+    visit("/documents/" + encodeURIComponent(id), pid);
+  }
+  function write(k: WalletRequest["kind"], p = "", text = "") {
+    prefill(text);
+    attach("");
     setKind(k);
     pick(p);
     go("write");
@@ -306,7 +343,10 @@ function Content({ identity, initial }: Props) {
         ? {
             kind: "legal_entity" as const,
             displayName: company,
-            initial: { companyName: company, ...(ide ? { registrationNumber: ide } : {}) },
+            initial: {
+              companyName: company,
+              ...(ide ? { registrationNumber: ide } : {}),
+            },
           }
         : {
             kind: "person" as const,
@@ -347,6 +387,81 @@ function Content({ identity, initial }: Props) {
       />
     );
   const p = profile;
+  if (page === "person") {
+    const subject = members.find((m) => m.id === editing);
+    const exit = () => {
+      go("home");
+      if (editing !== pid) show("profile");
+    };
+    return subject ? (
+      <ProfileEditor key={editing} p={subject} identity={identity} back={exit} ready={exit} />
+    ) : (
+      <button onClick={exit}>Retour</button>
+    );
+  }
+  if (page === "signature")
+    return (
+      <Signature
+        me={identity}
+        p={p}
+        kind={paper}
+        back={() => go(previous.current === "docs" ? "docs" : "track")}
+      />
+    );
+  const terms = analysis.data?.terms ?? [];
+  const tabs = (labels: string[], value: number, click: (n: number) => void) => (
+    <div className="tabs">
+      {labels.map((v, n) => (
+        <button
+          key={v}
+          className={value === n ? "on" : ""}
+          aria-pressed={value === n}
+          onClick={() => click(n)}
+        >
+          {v}
+        </button>
+      ))}
+    </div>
+  );
+  const dateLabel = (iso: string) => iso.split("-").reverse().join(".");
+  const pendingFile =
+    attached &&
+    !docs.data?.documents.some((d) => d.id === attached && d.state === "ready" && !d.purpose);
+  const labelFor = {
+    included: "Garanties principales",
+    excluded: "Exclusions",
+    conditional: "Sous conditions",
+    missing: "Non couvert",
+  };
+  const loadTerms = analysis.isPending ? (
+    <p>Chargement…</p>
+  ) : analysis.isError ? (
+    <button className="link" onClick={() => void analysis.refetch()}>
+      Données indisponibles · Réessayer
+    </button>
+  ) : null;
+  const scope = items.flatMap((c) => {
+    const t = terms.find((r) => r.policyId === c.id)?.terms;
+    return t ? [{ c, t }] : [];
+  });
+  const expiry = items.filter(
+    (c) => c.endsOn && Date.parse(c.endsOn) - Date.now() <= 90 * 86400000,
+  );
+  const selectedCategory = design.categories.find((v) => v === chosen);
+  const groups: [string, Item["theme"][]][] = [
+    ["Mobilité", ["auto", "moto", "scooter", "velo", "bateau"]],
+    [
+      "Santé et prévoyance",
+      ["sante", "complementaire", "prevoyance", "deces", "invalidite", "lpp"],
+    ],
+    [
+      "Habitation et loisirs",
+      ["menage", "batiment", "loyer", "animaux", "valeurs", "voyages", "construction"],
+    ],
+    ["Protection", ["rcprivee", "juridique", "cyber"]],
+    ["Entreprise", ["entreprise", "laa", "laac", "pgm", "inventaire", "exploitation", "rcpro"]],
+    ["Autre", ["autre"]],
+  ];
   function member(m: ManagedProfile, j: number) {
     const active = m.id === pid;
     const count = (active ? portfolio : previews[j])?.data?.policies.filter(
@@ -530,72 +645,179 @@ function Content({ identity, initial }: Props) {
         </>
       );
     const c = selected;
-    const fields = [
-      ["Compagnie", c.company],
-      ["N° de police", c.number],
-      [
-        "Prime",
-        c.premium
-          ? money(c.premium.amountMinor, c.premium.currency) +
-            " · " +
-            validPeriods[c.premium.period]
-          : null,
-      ],
-      ["Début", c.startsOn],
-      ["Échéance", c.endsOn],
-      ["Source", c.source === "manual" ? "Saisie manuelle" : "Police"],
+    const details = terms.find((t) => t.policyId === c.id)?.terms;
+    const files = [
+      ...new Set([...c.documentIds, ...(details?.documentId ? [details.documentId] : [])]),
     ];
+    const pillar = c.theme === "prevoyance";
+    const solutions = items.filter((i) => i.theme === "prevoyance");
+    const premium = c.premium
+      ? money(c.premium.amountMinor, c.premium.currency) +
+        " / " +
+        validPeriods[c.premium.period].toLowerCase()
+      : "À compléter";
+    const coverage = (all: boolean) => (
+      <>
+        {loadTerms}
+        {details && (
+          <>
+            {(["included", "conditional", "excluded", "missing"] as const).map((k) => {
+              const list = details.clauses.filter((v) => v.kind === k);
+              if (!list.length || (!all && k !== "included")) return null;
+              return (
+                <div key={k}>
+                  <div className="sub">{labelFor[k]}</div>
+                  {(all ? list : list.slice(0, 3)).map((v, i) => (
+                    <div className="kv" key={i}>
+                      <span>{v.risk}</span>
+                      <b>
+                        {v.detail}
+                        {v.page && <small> · p. {v.page}</small>}
+                      </b>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+            {all && <small>{details.source}</small>}
+          </>
+        )}
+        {all && !details?.clauses.length && analysis.data && (
+          <p>Garanties à vérifier avec votre conseiller.</p>
+        )}
+      </>
+    );
     return (
       <>
-        {bar(
-          "Contrats",
-          () => go("home"),
-          items.length > 1 ? (
-            <span className="fl">
-              <button
-                className="icon"
-                aria-label="Précédent"
-                onClick={() => pick(items[(idx + items.length - 1) % items.length]!.id)}
-              >
-                <I n="left" />
-              </button>
-              <small>
-                {idx + 1} / {items.length}
-              </small>
-              <button
-                className="icon"
-                aria-label="Suivant"
-                onClick={() => pick(items[(idx + 1) % items.length]!.id)}
-              >
-                <I n="right" />
-              </button>
+        <div className={pillar ? "p3-heading" : ""}>
+          {bar(
+            "Contrats",
+            () => go("home"),
+            items.length > 1 ? (
+              <span className="fl">
+                <button
+                  className="icon"
+                  aria-label="Précédent"
+                  onClick={() => pick(items[(idx + items.length - 1) % items.length]!.id)}
+                >
+                  <I n="left" />
+                </button>
+                <small>
+                  {idx + 1} / {items.length}
+                </small>
+                <button
+                  className="icon"
+                  aria-label="Suivant"
+                  onClick={() => pick(items[(idx + 1) % items.length]!.id)}
+                >
+                  <I n="right" />
+                </button>
+              </span>
+            ) : null,
+          )}
+          <div className="intro">
+            <Art theme={c.theme} />
+            <span className="grow">
+              <h3>{pillar ? "3ème pilier" : c.title}</h3>
+              {pillar ? (
+                <small>
+                  <label className="p-choice p3-solution cv-pill">
+                    <span className="paint" />
+                    {c.company} · {details?.pillar?.kind ?? c.title}
+                    <I n="down" s={14} />
+                    <select
+                      aria-label="Choisir la solution"
+                      value={c.id}
+                      onChange={(e) => pick(e.target.value)}
+                    >
+                      {solutions.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.company} · {a.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </small>
+              ) : (
+                <small>{[c.company, c.subject].filter(Boolean).join(" · ")}</small>
+              )}
             </span>
-          ) : null,
-        )}
-        <div className="intro">
-          <Art theme={c.theme} />
-          <span className="grow">
-            <h3>{c.title}</h3>
-            <small>{[c.company, c.subject].filter(Boolean).join(" · ")}</small>
-          </span>
-        </div>
-        {fields.map(([k, v]) => (
-          <div key={k} className="kv">
-            <span>{k}</span>
-            <b>{v ?? "À compléter"}</b>
           </div>
-        ))}
-        {c.documentIds.map((id, n) => (
-          <Row
-            key={id}
-            title={"Police · " + (n + 1)}
-            icon="file"
-            run={() => visit("/documents/" + encodeURIComponent(id), pid)}
-          />
-        ))}
-        <Row icon="chat" title="Poser une question" run={() => write("chat", c.id)} />
+        </div>
+        {tabs(["Aperçu", "Garanties", "Documents"], tab, setTab)}
+        {tab === 0 ? (
+          pillar && analysis.data ? (
+            <Pension
+              key={c.id}
+              c={c}
+              items={items}
+              data={analysis.data}
+              me={identity}
+              refresh={() => analysis.refetch()}
+              ask={(text) => write("review", c.id, text)}
+            />
+          ) : (
+            <>
+              <div className="spread">
+                <div>
+                  <small>Prime facturée</small>
+                  <div className="money premium">{premium}</div>
+                </div>
+                <span className={"tag " + (c.state === "active" ? "ok" : "")}>
+                  {
+                    {
+                      active: "En vigueur",
+                      unknown: "À vérifier",
+                      expired: "Échu",
+                      upcoming: "À venir",
+                    }[c.state]
+                  }
+                </span>
+              </div>
+              {c.number && <small>N° {c.number}</small>}
+              <div className="space" />
+              <div className="actions">
+                <button className="primary" onClick={() => write("chat", c.id)}>
+                  <I n="chat" s={17} />
+                  Question
+                </button>
+                <button className="outline" onClick={() => write("claim", c.id)}>
+                  <I n="alert" s={17} />
+                  Sinistre
+                </button>
+              </div>
+              {coverage(false)}
+              <div className="kv">
+                <span>Début du contrat</span>
+                <b>{c.startsOn ? dateLabel(c.startsOn) : "À compléter"}</b>
+              </div>
+              <div className="kv">
+                <span>Échéance</span>
+                <b>{c.endsOn ? dateLabel(c.endsOn) : "À compléter"}</b>
+              </div>
+            </>
+          )
+        ) : tab === 1 ? (
+          coverage(true)
+        ) : (
+          <>
+            {loadTerms}
+            {files.map((id, i) => (
+              <Row
+                key={id}
+                title={details?.documentId === id ? details.source : "Police · " + (i + 1)}
+                icon="file"
+                run={() => openFile(id)}
+              />
+            ))}
+            {!files.length && <p>Aucun document lié.</p>}
+            <Row icon="folder" title="Tous les documents" run={() => go("docs")} />
+          </>
+        )}
+        {(tab !== 0 || pillar) && (
+          <Row icon="chat" title="Poser une question" run={() => write("chat", c.id)} />
+        )}
         <Row icon="shield" title="Vérifier mes couvertures" run={() => write("review", c.id)} />
-        <Row icon="alert" title="Déclarer un sinistre" run={() => write("claim", c.id)} />
       </>
     );
   }
@@ -614,26 +836,57 @@ function Content({ identity, initial }: Props) {
             <p>Profil · {p.displayName}</p>
             <div className="space" />
             {portfolio.data?.documentsEnabled && (
-              <Row
-                icon="scan"
+              <Upload
+                id={pid}
+                me={identity}
                 title="Importer une police"
-                sub="Ouvrir mes documents"
-                run={() => visit("/documents", pid)}
+                sub="Photo ou PDF"
+                done={openFile}
               />
             )}
             <Row
               icon="edit"
               title="Saisir les informations"
               sub="Sans document"
-              run={() => go("manual")}
+              run={() => go("themes")}
             />
             <Row icon="mail" title="Récupérer mes contrats" run={() => write("help")} />
+          </>
+        );
+      case "themes":
+        return (
+          <>
+            {bar("Nouveau contrat", () => go("add"))}
+            <h2>Quelle assurance ?</h2>
+            <div className="policy-types">
+              {groups.map(([name, types]) => (
+                <div key={name}>
+                  <div className="sub">{name}</div>
+                  {types.map((k) => (
+                    <button
+                      key={k}
+                      className="row"
+                      onClick={() => {
+                        choose(k);
+                        go("manual");
+                      }}
+                    >
+                      <Art theme={k} />
+                      <span className="grow">
+                        <b>{themeLabel(k)}</b>
+                      </span>
+                      <I n="right" s={17} />
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
           </>
         );
       case "manual":
         return (
           <>
-            {bar("Nouveau contrat", () => go("add"))}
+            {bar("Nouveau contrat", () => go("themes"))}
             <h2>Saisie manuelle</h2>
             <form
               className="cv-fields"
@@ -671,7 +924,7 @@ function Content({ identity, initial }: Props) {
             >
               <label>
                 Assurance
-                <select name="theme">
+                <select name="theme" defaultValue={selectedCategory}>
                   {design.categories.map((k) => (
                     <option value={k} key={k}>
                       {themeLabel(k)}
@@ -739,9 +992,9 @@ function Content({ identity, initial }: Props) {
             <Row
               icon="phone"
               title="Assistance ou dépannage"
-              sub="Envoyer une demande à CoverView"
+              sub="Contacts et demande d’assistance"
               focus
-              run={() => write("assistance")}
+              run={() => go("assistance")}
             />
             <Row
               icon="alert"
@@ -767,11 +1020,142 @@ function Content({ identity, initial }: Props) {
               icon="shield"
               title="Vérifier mes assurances"
               sub="Primes, doublons et lacunes"
-              run={() => write("review")}
+              run={() => go("audit")}
             />
             <Row icon="track" title="Suivre mes demandes" run={() => go("track")} />
           </>
         );
+      case "alerts":
+        return (
+          <>
+            {bar("Notifications")}
+            {threads.data?.items
+              .filter((r) => r.unread)
+              .map((r) => (
+                <Row
+                  key={r.id}
+                  icon="chat"
+                  title={r.subject}
+                  sub={stamp(r.updatedAt)}
+                  run={() => openThread(r.id)}
+                />
+              ))}
+            <DocumentsToSign me={identity} id={pid} open={openSigner} />
+            {loadTerms}
+            {analysis.data?.preferences.values.alerts && expiry.length > 0 && (
+              <>
+                <div className="sub">Échéances · 90 jours</div>
+                {expiry.map((c) => (
+                  <Row
+                    key={c.id}
+                    icon="clock"
+                    title={c.title}
+                    sub={dateLabel(c.endsOn!)}
+                    run={() => open(c.id)}
+                  />
+                ))}
+              </>
+            )}
+            <Row
+              icon="compare"
+              title="Notifications des offres"
+              run={() => visit("/offers/notifications", pid)}
+            />
+            <Row icon="track" title="Tout le suivi" run={() => go("track")} />
+          </>
+        );
+      case "assistance":
+        return (
+          <>
+            {bar("Assistance", () => go("help"))}
+            <h2>Assistance ou dépannage</h2>
+            {loadTerms}
+            {scope.map(({ c, t }) =>
+              t.assistance ? (
+                <Row
+                  key={c.id}
+                  icon="phone"
+                  title={c.title}
+                  sub={c.company + " · " + t.assistance}
+                  run={() => window.location.assign("tel:" + t.assistance!.replace(/[^0-9+]/g, ""))}
+                />
+              ) : null,
+            )}
+            <Row
+              icon="chat"
+              focus
+              title="Contacter CoverView"
+              sub="Pour une demande non urgente"
+              run={() => write("assistance")}
+            />
+            <Row icon="alert" title="Déclarer un sinistre" run={() => write("claim")} />
+          </>
+        );
+      case "audit": {
+        const matches = new Map<string, Set<string>>();
+        for (const { c, t } of scope)
+          for (const v of t.clauses)
+            if (v.kind === "included") {
+              const label = v.risk.trim().toLocaleLowerCase("fr-CH");
+              if (!matches.has(label)) matches.set(label, new Set());
+              matches.get(label)!.add(c.id);
+            }
+        return (
+          <>
+            {bar("Mes assurances", () => go(previous.current === "budget" ? "budget" : "help"))}
+            <h2>Points à vérifier</h2>
+            {loadTerms}
+            {Array.from(matches).map(([risk, ids]) =>
+              ids.size > 1 ? (
+                <Row
+                  key={risk}
+                  icon="compare"
+                  title={"Doublon possible · " + risk}
+                  sub={items
+                    .filter((c) => ids.has(c.id))
+                    .map((c) => c.title)
+                    .join(" · ")}
+                  run={() =>
+                    write(
+                      "review",
+                      "",
+                      "Vérifier les garanties pour " + risk + " sur ces contrats.",
+                    )
+                  }
+                />
+              ) : null,
+            )}
+            {scope.map(({ c, t }) =>
+              t.clauses
+                .filter((v) => v.kind !== "included")
+                .map((v, i) => (
+                  <Row
+                    key={c.id + i}
+                    icon="shield"
+                    title={c.title + " · " + v.risk}
+                    sub={labelFor[v.kind] + " · " + v.detail}
+                    run={() => {
+                      open(c.id);
+                      setTab(1);
+                    }}
+                  />
+                )),
+            )}
+            {analysis.data && (
+              <p>
+                {scope.filter(({ t }) => !!t.clauses.length).length} / {items.length} contrats avec
+                garanties renseignées.
+              </p>
+            )}
+            <Row
+              icon="chat"
+              title="Demander un audit"
+              sub="Besoins, primes et couvertures"
+              run={() => write("review")}
+            />
+          </>
+        );
+      }
       case "budget":
         return (
           <>
@@ -784,7 +1168,13 @@ function Content({ identity, initial }: Props) {
             {items.map((c) => (
               <Policy key={c.id} p={c} grid={false} run={() => open(c.id)} />
             ))}
-            <Row icon="shield" title="Demander un audit" run={() => write("review")} />
+            {portfolio.data?.totals.lines.map((l) => (
+              <div className="kv" key={l.currency}>
+                <span>Par an</span>
+                <b>{money(l.annualMinor, l.currency)}</b>
+              </div>
+            ))}
+            <Row icon="shield" title="Vérifier mes assurances" run={() => go("audit")} />
           </>
         );
       case "docs":
@@ -796,85 +1186,76 @@ function Content({ identity, initial }: Props) {
               <Row icon="chat" title="Contacter mon conseiller" run={() => write("help")} />
             </>
           );
-        return (
-          <>
-            <h2>Documents</h2>
-            <small>Profil · {p.displayName}</small>
-            <div className="space" />
-            {docs.isError ? (
-              error
-            ) : docs.isPending ? (
-              <p>Chargement…</p>
-            ) : docs.data.documents.length ? (
-              docs.data.documents.map((d) => (
-                <Row
-                  key={d.id}
-                  icon="file"
-                  title={d.title || d.name}
-                  run={() => visit("/documents/" + encodeURIComponent(d.id), pid)}
-                />
-              ))
-            ) : (
-              <p>Aucun document</p>
-            )}
-            <div className="space" />
-            <button className="outline" onClick={() => visit("/documents", pid)}>
-              Tous mes documents · Importer
-            </button>
-            <Row
-              icon="pen9"
-              title="Mandats et autorisations"
-              run={() =>
-                visit("/profile?person=" + encodeURIComponent(pid) + "&tab=authorizations", pid)
-              }
-            />
-          </>
-        );
+        return <Files id={pid} me={identity} sign={openSigner} open={openFile} />;
       case "track":
         return (
           <>
             <h2>Suivi</h2>
-            <small>Profil · {p.displayName}</small>
-            <Row icon="pen9" title="Mes actions et signatures" run={() => visit("/actions", pid)} />
-            <Row icon="compare" title="Offres à consulter" run={() => visit("/offers", pid)} />
-            <Row
-              icon="file"
-              title="Demandes d’assurance"
-              run={() => visit("/insurance-requests", pid)}
-            />
-            <div className="sub">Échanges avec CoverView</div>
-            {threads.isError ? (
-              error
-            ) : threads.isPending ? (
-              <p>Chargement…</p>
-            ) : threads.data.items.length ? (
-              threads.data.items.map((r) => (
-                <Row
-                  key={r.id}
-                  icon={r.kind === "claim" ? "alert" : "chat"}
-                  title={r.subject}
-                  sub={states[r.status] + " · " + stamp(r.updatedAt)}
-                  focus={r.unread}
-                  run={() => openThread(r.id)}
-                />
-              ))
+            {tabs(["En cours", "À faire", "Offres", "Terminés"], trackTab, (n) => {
+              track(n);
+              next(0);
+            })}
+            {trackTab === 2 ? (
+              <Offers id={pid} me={identity} ask={() => write("offer")} />
             ) : (
-              <small>Aucun échange pour le moment.</small>
+              <>
+                <DocumentsToSign
+                  me={identity}
+                  id={pid}
+                  open={openSigner}
+                  archive={trackTab === 3}
+                />
+                {trackTab === 1 && (
+                  <Row icon="pen9" title="Mes autres actions" run={() => visit("/actions", pid)} />
+                )}
+                <Row
+                  icon="file"
+                  title="Demandes d’assurance"
+                  run={() => visit("/insurance-requests", pid)}
+                />
+                <div className="sub">Échanges avec CoverView</div>
+                {threads.isError ? (
+                  error
+                ) : threads.isPending ? (
+                  <p>Chargement…</p>
+                ) : threads.data.items.length ? (
+                  threads.data.items
+                    .filter((r) =>
+                      trackTab === 3
+                        ? r.status === "resolved"
+                        : trackTab === 1
+                          ? r.status === "waiting"
+                          : r.status !== "resolved",
+                    )
+                    .map((r) => (
+                      <Row
+                        key={r.id}
+                        icon={r.kind === "claim" ? "alert" : "chat"}
+                        title={r.subject}
+                        sub={states[r.status] + " · " + stamp(r.updatedAt)}
+                        focus={r.unread}
+                        run={() => openThread(r.id)}
+                      />
+                    ))
+                ) : (
+                  <small>Aucun échange pour le moment.</small>
+                )}
+                {offset > 0 && (
+                  <button className="link" onClick={() => next(Math.max(0, offset - 30))}>
+                    Précédents
+                  </button>
+                )}
+                {threads.data?.nextOffset != null && (
+                  <button className="link" onClick={() => next(offset + 30)}>
+                    Suivants
+                  </button>
+                )}
+                <div className="space" />
+                <button className="outline" onClick={() => write("chat")}>
+                  Écrire à mon conseiller
+                </button>
+              </>
             )}
-            {offset > 0 && (
-              <button className="link" onClick={() => next(Math.max(0, offset - 30))}>
-                Précédents
-              </button>
-            )}
-            {threads.data?.nextOffset != null && (
-              <button className="link" onClick={() => next(offset + 30)}>
-                Suivants
-              </button>
-            )}
-            <div className="space" />
-            <button className="outline" onClick={() => write("chat")}>
-              Écrire à mon conseiller
-            </button>
           </>
         );
       case "write":
@@ -934,12 +1315,22 @@ function Content({ identity, initial }: Props) {
               )}
               <label>
                 Message
-                <textarea name="body" required maxLength={4000} placeholder="Votre message…" />
+                <textarea
+                  name="body"
+                  defaultValue={message}
+                  required
+                  maxLength={4000}
+                  placeholder="Votre message…"
+                />
               </label>
               {portfolio.data?.documentsEnabled && !!docs.data?.documents.length && (
                 <label>
                   Document du profil
-                  <select name="documentId">
+                  <select
+                    name="documentId"
+                    value={attached}
+                    onChange={(e) => attach(e.target.value)}
+                  >
                     <option value="">Aucun</option>
                     {docs.data.documents
                       .filter((d) => d.state === "ready" && !d.purpose)
@@ -951,7 +1342,18 @@ function Content({ identity, initial }: Props) {
                   </select>
                 </label>
               )}
-              <button disabled={pending} className="primary">
+              {portfolio.data?.documentsEnabled && (
+                <Upload id={pid} me={identity} title="Joindre un fichier" done={attach} />
+              )}
+              {pendingFile && (
+                <>
+                  <small>Fichier en attente de validation.</small>
+                  <button type="button" className="link" onClick={() => attach("")}>
+                    Retirer la pièce jointe
+                  </button>
+                </>
+              )}
+              <button disabled={pending || !!pendingFile} className="primary">
                 <I n="send" s={18} />
                 {pending ? "Envoi…" : "Envoyer"}
               </button>
@@ -1103,7 +1505,7 @@ function Content({ identity, initial }: Props) {
           <button
             className={"icon " + (unread ? "bell" : "")}
             aria-label="Notifications"
-            onClick={() => go("track")}
+            onClick={() => go("alerts")}
           >
             <I n="bell" />
           </button>

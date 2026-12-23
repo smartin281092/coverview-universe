@@ -610,6 +610,13 @@
       "when": 1798038446256,
       "tag": "0086_wallet_nitro",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798038725966,
+      "tag": "0087_wallet_records",
+      "breakpoints": true
     }
   ]
 }

@@ -24,7 +24,11 @@ import { sameProfileValue } from "./document.reconciliation.js";
 type Database = ReturnType<typeof createDatabase>["db"];
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Resolution = typeof actionCenterResolutions.$inferSelect;
-type CenterAction = { item: ActionCenterItem; observedHash: string; profileHash: string };
+type CenterAction = {
+  item: ActionCenterItem;
+  observedHash: string;
+  profileHash: string;
+};
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value !== null && typeof value === "object")
@@ -155,7 +159,11 @@ export async function readActionCenter(tx: Database | Tx, userId: string, profil
           source.group.fields.map((field) => [field.field, field.value]),
         );
         const variantId = `var_${actionValuesHash(values).slice(0, 24)}`;
-        const variant = grouped.get(variantId) ?? { id: variantId, values, sources: [] };
+        const variant = grouped.get(variantId) ?? {
+          id: variantId,
+          values,
+          sources: [],
+        };
         const reference: ActionCenterSource = {
           documentId: source.documentId,
           title: source.title,
@@ -324,9 +332,19 @@ export async function readActionCenter(tx: Database | Tx, userId: string, profil
       actions.push({ item, observedHash, profileHash });
     }
     const authorizationChecks = [
-      ...(profileId === "self" ? [{ kind: "lsa45" as const, at: notice.firstOpenedAt }] : []),
+      ...(profileId === "self"
+        ? [
+            {
+              kind: "lsa45" as const,
+              at: authorizations.information?.signedAt ?? null,
+            },
+          ]
+        : []),
       { kind: "procuration" as const, at: authorizations.procuration.signedAt },
-      { kind: "management_mandate" as const, at: authorizations.mandate.signedAt },
+      {
+        kind: "management_mandate" as const,
+        at: authorizations.mandate.signedAt,
+      },
     ];
     for (const check of authorizationChecks) {
       const topic = `authorization:${check.kind}`;
@@ -336,7 +354,7 @@ export async function readActionCenter(tx: Database | Tx, userId: string, profil
         check.kind === "lsa45" ? notice.version : authorizationTexts.version,
       ]);
       const profileHash = actionValuesHash({});
-      // Only the recorded signature (or notice opening) completes an authorization.
+      // Only the recorded signature completes an authorization.
       // Historical free-text requests never replace that evidence or move it in progress.
       const state = check.at ? "complete" : "pending";
       const item = actionCenterItemSchema.parse({
@@ -388,7 +406,12 @@ export async function readActionCenter(tx: Database | Tx, userId: string, profil
           variants: [],
           companies: [],
           choices: [
-            { id: "custom", labelKey: "choices.custom", recommended: false, enabled: false },
+            {
+              id: "custom",
+              labelKey: "choices.custom",
+              recommended: false,
+              enabled: false,
+            },
           ],
           requirements: [],
           requiredFields: [],

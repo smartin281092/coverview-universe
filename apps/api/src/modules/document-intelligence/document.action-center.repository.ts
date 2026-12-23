@@ -214,7 +214,13 @@ export function createActionCenterRepository(db: Database) {
       const scope = query.profileId ?? "all";
       const cursor = decode(
         query.cursor,
-        z.object({ at: z.iso.datetime(), id: z.uuid(), scope: z.string().max(100) }).strict(),
+        z
+          .object({
+            at: z.iso.datetime(),
+            id: z.uuid(),
+            scope: z.string().max(100),
+          })
+          .strict(),
       );
       if (cursor && cursor.scope !== scope) throw invalid();
       if (query.profileId) await assertDocumentProfileTarget(db, userId, query.profileId);
@@ -245,7 +251,10 @@ export function createActionCenterRepository(db: Database) {
           : Promise.resolve({ entries: [], incomplete: false }),
         readDocumentProfile(db, userId),
         db
-          .select({ id: managedProfiles.id, displayName: managedProfiles.displayName })
+          .select({
+            id: managedProfiles.id,
+            displayName: managedProfiles.displayName,
+          })
           .from(managedProfiles)
           .where(eq(managedProfiles.userId, userId))
           .limit(51),
@@ -259,7 +268,7 @@ export function createActionCenterRepository(db: Database) {
       );
       const activity: ActionCenterHistoryItem[] = [
         ...signatures.entries.map((signature): ActionCenterHistoryItem => {
-          const topic = `authorization:${signature.kind === "mandate" ? "management_mandate" : "procuration"}`;
+          const topic = `authorization:${signature.kind === "mandate" ? "management_mandate" : signature.kind === "information" ? "lsa45" : "procuration"}`;
           return {
             id: activityId(["signature", signature.id]),
             actionId: actionCenterIdentity(userId, signature.profileId, topic),
@@ -295,7 +304,11 @@ export function createActionCenterRepository(db: Database) {
           sources: [],
           createdAt: notice.firstOpenedAt,
           actor: "owner",
-          authorizationEvidence: { version: notice.version, signatureId: null, revokedAt: null },
+          authorizationEvidence: {
+            version: notice.version,
+            signatureId: null,
+            revokedAt: null,
+          },
         })),
       ];
       const merged = [

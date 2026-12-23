@@ -8,6 +8,7 @@ import {
   integer,
   date,
   index,
+  uniqueIndex,
   check,
   foreignKey,
   primaryKey,
@@ -125,4 +126,31 @@ export const walletReceipts = pgTable(
     at: instant("at"),
   },
   (t) => [primaryKey({ columns: [t.actor, t.key] }), index("wallet_receipt_date").on(t.at)],
+);
+
+export const walletRecords = pgTable(
+  "wallet_records",
+  {
+    id: uuid("id").primaryKey(),
+    ...owner(),
+    profileKey: text("profile_key").notNull(),
+    subject: text("subject").notNull(),
+    revision: integer("revision").notNull(),
+    values: jsonb("values").notNull(),
+    updatedAt: instant("updated_at"),
+    updatedBy: text("updated_by")
+      .notNull()
+      .references(() => identityUsers.id),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.userId, t.managedProfileId],
+      foreignColumns: [managedProfiles.userId, managedProfiles.id],
+    }),
+    uniqueIndex("wallet_records_scope").on(t.userId, t.profileKey, t.subject),
+    check(
+      "wallet_record_key",
+      sql`${t.profileKey}=coalesce(${t.managedProfileId},'self') and ${t.revision}>0 and jsonb_typeof(${t.values})='object'`,
+    ),
+  ],
 );

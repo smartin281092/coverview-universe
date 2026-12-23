@@ -1,3 +1,4 @@
+import { WalletTermsEditor } from "../features/service-requests/WalletTerms";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -153,6 +154,14 @@ function User({
             )}
           </div>
         </header>
+        {selected && !blocked && import.meta.env.VITE_WALLET_INBOX !== "false" && (
+          <WalletTermsEditor
+            key={userId + "." + profileId}
+            identity={identity}
+            userId={userId}
+            profileId={profileId}
+          />
+        )}
         {!selected ? (
           <NotFoundState
             title={t("missing.title")}

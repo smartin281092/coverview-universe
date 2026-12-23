@@ -3,6 +3,11 @@ import type {} from "@fastify/rate-limit";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import {
+  walletPreferences,
+  walletAnalysis,
+  walletAdminScope,
+  walletAdminTerms,
+  walletEditTerms,
   nitroScope,
   nitroPortfolio,
   nitroPolicyInput,
@@ -53,38 +58,118 @@ export function registerNitroRoutes(
     };
   }
   app.get(
+    "/wallet/preferences",
+    {
+      ...access(false),
+      schema: { querystring: nitroScope, response: { 200: walletPreferences } },
+    },
+    (req) => db.preferences(actor(req).userId, req.query.profileId),
+  );
+  app.post(
+    "/wallet/preferences",
+    {
+      ...access(false, true),
+      schema: { body: walletPreferences, response: { 200: nitroReceipt } },
+    },
+    (req) => db.savePreferences(actor(req), key(req), req.body),
+  );
+  app.get(
+    "/wallet/analysis",
+    {
+      ...access(false),
+      schema: { querystring: nitroScope, response: { 200: walletAnalysis } },
+    },
+    (req) => db.analysis(actor(req).userId, req.query.profileId),
+  );
+  app.get(
+    "/admin/wallet/terms",
+    {
+      ...access(true),
+      schema: {
+        querystring: walletAdminScope,
+        response: { 200: walletAdminTerms },
+      },
+    },
+    async (req) => {
+      await identity.auditAdministratorAccess(
+        req,
+        req.query.userId,
+        req.query.profileId,
+        "wallet_terms.detail",
+      );
+      return db.adminFacts(actor(req), req.query.userId, req.query.profileId);
+    },
+  );
+  app.post(
+    "/admin/wallet/terms",
+    {
+      ...access(true, true),
+      schema: { body: walletEditTerms, response: { 200: nitroReceipt } },
+    },
+    async (req) => {
+      await identity.auditAdministratorAccess(
+        req,
+        req.body.userId,
+        req.body.policyId,
+        "wallet_terms.update",
+      );
+      return db.saveTerms(actor(req), key(req), req.body);
+    },
+  );
+  app.get(
     "/wallet/portfolio",
-    { ...access(false), schema: { querystring: nitroScope, response: { 200: nitroPortfolio } } },
+    {
+      ...access(false),
+      schema: { querystring: nitroScope, response: { 200: nitroPortfolio } },
+    },
     (req) => db.portfolio(actor(req).userId, req.query.profileId),
   );
   app.post(
     "/wallet/manual-policies",
-    { ...access(false, true), schema: { body: nitroPolicyInput, response: { 200: nitroReceipt } } },
+    {
+      ...access(false, true),
+      schema: { body: nitroPolicyInput, response: { 200: nitroReceipt } },
+    },
     (req) => db.manual(actor(req), key(req), req.body),
   );
   app.get(
     "/wallet/threads",
-    { ...access(false), schema: { querystring: nitroList, response: { 200: nitroQueue } } },
+    {
+      ...access(false),
+      schema: { querystring: nitroList, response: { 200: nitroQueue } },
+    },
     (req) => db.list(actor(req), req.query.profileId, req.query.offset),
   );
   app.get(
     "/wallet/threads/detail",
-    { ...access(false), schema: { querystring: nitroTarget, response: { 200: nitroThread } } },
+    {
+      ...access(false),
+      schema: { querystring: nitroTarget, response: { 200: nitroThread } },
+    },
     (req) => db.read(actor(req), req.query.id, req.query.profileId, req.query.beforeVersion),
   );
   app.post(
     "/wallet/threads",
-    { ...access(false, true), schema: { body: nitroCreate, response: { 200: nitroReceipt } } },
+    {
+      ...access(false, true),
+      schema: { body: nitroCreate, response: { 200: nitroReceipt } },
+    },
     (req) => db.start(actor(req), key(req), req.body),
   );
   app.post(
     "/wallet/threads/reply",
-    { ...access(false, true), schema: { body: nitroReply, response: { 200: nitroReceipt } } },
+    {
+      ...access(false, true),
+      schema: { body: nitroReply, response: { 200: nitroReceipt } },
+    },
     (req) => db.change(actor(req), key(req), req.body),
   );
   app.post(
     "/wallet/threads/read",
-    { ...access(false, true), schema: { body: nitroAck, response: { 200: nitroReceipt } } },
+    {
+      ...access(false, true),
+      schema: { body: nitroAck, response: { 200: nitroReceipt } },
+    },
     (req) => db.ack(actor(req), req.body),
   );
   app.get(
@@ -97,7 +182,10 @@ export function registerNitroRoutes(
   );
   app.get(
     "/admin/wallet/threads",
-    { ...access(true), schema: { querystring: nitroAdminList, response: { 200: nitroQueue } } },
+    {
+      ...access(true),
+      schema: { querystring: nitroAdminList, response: { 200: nitroQueue } },
+    },
     async (req) => {
       await identity.auditAdministratorAccess(req, null, "wallet_cases", "wallet_cases.list");
       return db.list(actor(req), null, req.query.offset, req.query.status);
@@ -105,7 +193,10 @@ export function registerNitroRoutes(
   );
   app.get(
     "/admin/wallet/threads/detail",
-    { ...access(true), schema: { querystring: nitroAdminTarget, response: { 200: nitroThread } } },
+    {
+      ...access(true),
+      schema: { querystring: nitroAdminTarget, response: { 200: nitroThread } },
+    },
     async (req) => {
       const t = await db.read(actor(req), req.query.id, null, req.query.beforeVersion);
       await identity.auditAdministratorAccess(req, t.userId ?? null, t.id, "wallet_cases.detail");
@@ -114,7 +205,10 @@ export function registerNitroRoutes(
   );
   app.post(
     "/admin/wallet/threads/action",
-    { ...access(true, true), schema: { body: nitroAdminCommand, response: { 200: nitroReceipt } } },
+    {
+      ...access(true, true),
+      schema: { body: nitroAdminCommand, response: { 200: nitroReceipt } },
+    },
     async (req) => {
       const t = await db.read(actor(req), req.body.id, null);
       await identity.auditAdministratorAccess(
