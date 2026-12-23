@@ -54,7 +54,15 @@ export const nitroPolicyInput = z
   .refine((p) => !p.startsOn || !p.endsOn || p.endsOn >= p.startsOn, {
     message: "Dates incohérentes",
   });
+const editTag = z.string().regex(/^[a-f0-9]{64}$/);
+export const nitroPolicyChange = z.strictObject({
+  id,
+  expected: editTag,
+  policy: nitroPolicyInput,
+});
+export type WalletPolicyChange = z.infer<typeof nitroPolicyChange>;
 export const nitroPolicy = nitroPolicyInput.safeExtend({
+  editTag: editTag.optional(),
   id: policyId,
   annualMinor: z.number().int().nonnegative().nullable(),
   source: z.enum(["manual", "document"]),
@@ -75,6 +83,7 @@ export const nitroPortfolio = z.object({
   documentsEnabled: z.boolean(),
   policies: z.array(nitroPolicy),
   unassigned: z.number().int().min(0),
+  billedIds: z.array(policyId).optional(),
 });
 export const nitroKinds = [
   "chat",

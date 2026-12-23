@@ -50,6 +50,23 @@ export const walletPillar = z
     disabilityMinor: amountOrNone,
     deathMinor: amountOrNone,
     maturityYear: year.nullable(),
+    alternatives: z
+      .array(
+        z.strictObject({
+          name: label,
+          source: label,
+          startingMinor: amount,
+          monthlyNetMinor: amount.max(100_000_000),
+          feeBps: integer.max(10000),
+          annual: z
+            .array(z.strictObject({ year, bps: z.number().int().min(-10000).max(100000) }))
+            .min(3)
+            .max(120)
+            .refine((rows) => rows.every((r, i) => i === 0 || r.year > rows[i - 1]!.year)),
+        }),
+      )
+      .max(10)
+      .optional(),
     series,
   })
   .refine((p) => p.series.every((r) => r.year <= Number(p.asOf.slice(0, 4))));
@@ -96,6 +113,16 @@ const solution = z.strictObject({
   projected: scenario,
   annualBps: z.number().nullable(),
   contributionMinor: integer,
+  alternatives: z
+    .array(
+      z.strictObject({
+        name: label,
+        source: label,
+        probability: z.number().min(0).max(1),
+        medianMinor: integer,
+      }),
+    )
+    .optional(),
 });
 export const walletForecast = z.strictObject({
   year,

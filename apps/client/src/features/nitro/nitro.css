@@ -1155,7 +1155,7 @@ dialog .spread .icon{height:36px;width:36px;box-shadow:var(--subtle);border-radi
  .app .sheet:has(.pf14-account){padding-inline:15px}
  .pf14-kinds button{padding:12px 14px;gap:9px}
 }
-@media(max-height:612px){
+@media(max-height:660px){
  .screen .app .sheet:has(.pf14-account) .row{padding:7px 0;min-height:45px}
  .screen .pf14-kinds{margin-block:12px}
  .screen .pf14-kinds button{min-height:63px;gap:8px;padding:10px 12px}
@@ -1219,3 +1219,8 @@ dialog .spread .icon{height:36px;width:36px;box-shadow:var(--subtle);border-radi
 .app .kv{gap:8px}
 .app .kv b{max-width:64%;white-space:pre-line}
 .app .cv-fields>button.row{text-align:left}
+
+.app .cv-line{display:flex;width:100%;align-items:center;text-align:left}
+.app .cv-line b{flex:none}
+.app .cv-line span{overflow-wrap:anywhere}
+.app .p3-toggle{background:transparent}

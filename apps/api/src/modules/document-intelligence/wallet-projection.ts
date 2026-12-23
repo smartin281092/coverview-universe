@@ -93,7 +93,7 @@ export function project(
   const final = Array<number>(sims).fill(0),
     unit = Array<number>(sims).fill(0);
   const vectors: number[][] = [];
-  const solutions = found.map(({ id, p }) => {
+  const solutions: WalletForecast["solutions"] = found.map(({ id, p }) => {
     let history = p.capitalMinor,
       paid = p.totalPaidMinor;
     const rates = years.map((k) => growth(p, rate(p, k)!));
@@ -155,6 +155,37 @@ export function project(
     targetMinor !== null && !empty.missing.length
       ? final.filter((v) => v >= targetMinor).length / sims
       : null;
+  // Reprice only the selected solution, keeping the same market years,
+  // maturity, gross budget and all other contracts on every trajectory.
+  if (ratio != null && ratio < 0.5 && targetMinor != null && steps > 0) {
+    found.forEach(({ p }, j) => {
+      const alternatives = (p.alternatives ?? []).flatMap((product) => {
+        if (product.monthlyNetMinor > p.monthlyMinor || product.startingMinor > p.capitalMinor)
+          return [];
+        const rates = years.map((y) => product.annual.find((r) => r.year === y)?.bps);
+        if (rates.some((n) => n == null)) return [];
+        const totals = final
+          .map((total, i) => {
+            let balance = product.startingMinor;
+            for (let step = 0; step < steps; step++) {
+              if (p.maturityYear !== null && y + step >= p.maturityYear) break;
+              const bps = rates[draw[step]![i]!]!;
+              balance =
+                balance * Math.max(0, 1 + (bps - product.feeBps) / 10000) +
+                product.monthlyNetMinor * 12;
+            }
+            return total - minor(vectors[j]![i]!) + minor(balance);
+          })
+          .sort((a, b) => a - b);
+        const probability = totals.filter((t) => t >= targetMinor).length / sims;
+        if (probability < 0.5 || totals.at(-1)! > cap) return [];
+        return [
+          { name: product.name, source: product.source, probability, medianMinor: totals[499]! },
+        ];
+      });
+      solutions[j]!.alternatives = alternatives.sort((a, b) => b.probability - a.probability);
+    });
+  }
   const needed =
     targetMinor != null && ratio != null && ratio < 0.5
       ? final

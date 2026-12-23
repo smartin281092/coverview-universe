@@ -33,7 +33,14 @@ import { Pension } from "./Pension";
 import "./font.css";
 import css from "./nitro.css?raw";
 
-type Props = { identity: IdentityMe; initial: string };
+import type { WalletEntry } from "./routes";
+type Props = {
+  identity: IdentityMe;
+  initial: string;
+  entry?: WalletEntry;
+  selectProfile?: (profile: string) => void;
+  leave?: () => void;
+};
 type Screen =
   | "home"
   | "add"
@@ -45,6 +52,8 @@ type Screen =
   | "budget"
   | "write"
   | "thread"
+  | "offer"
+  | "calendar"
   | "manual"
   | "person"
   | "signature"
@@ -105,17 +114,26 @@ export default function Wallet(props: Props) {
     </div>
   );
 }
-function Content({ identity, initial }: Props) {
+function Content({ identity, initial, entry = "home", selectProfile, leave }: Props) {
+  const firstPaper =
+    entry === "mandate" || entry === "procuration" || entry === "information" ? entry : null;
+  const initialScreen: Screen =
+    entry === "mandate" || entry === "procuration" || entry === "information"
+      ? "signature"
+      : entry === "offers"
+        ? "track"
+        : entry;
   const [pid, setPid] = useState(initial),
-    [page, to] = useState<Screen>("home"),
+    [page, to] = useState<Screen>(initialScreen),
     [modal, show] = useState<"new" | "profile" | null>(null),
     [grid, toggle] = useState(false);
   const [editing, setEditing] = useState(initial),
-    [paper, pickPaper] = useState<Paper>("mandate");
+    [paper, pickPaper] = useState<Paper>(firstPaper ?? "mandate");
   const [tab, setTab] = useState(0),
-    [trackTab, track] = useState(0);
+    [trackTab, track] = useState(entry === "offers" ? 2 : 0);
   const [message, prefill] = useState(""),
     [attached, attach] = useState("");
+  const [amend, setAmend] = useState<Item | null>(null);
   const [chosen, choose] = useState<Item["theme"]>("auto");
   const [which, pick] = useState(""),
     [ticket, setTicket] = useState(""),
@@ -151,7 +169,7 @@ function Content({ identity, initial }: Props) {
   });
   const analysis = useQuery({
     ...opts,
-    enabled: !!profile && ["detail", "alerts", "assistance", "audit"].includes(page),
+    enabled: !!profile && ["detail", "alerts", "assistance", "audit", "manual"].includes(page),
     refetchInterval: false,
     queryKey: [...key, pid, "analysis"],
     queryFn: ({ signal }) => api.walletAnalysis({ profileId: pid }, { signal }),
@@ -219,9 +237,14 @@ function Content({ identity, initial }: Props) {
   }, [pid, page, ticket, t?.revision]);
   function go(screen: Screen) {
     if (lock.current) return;
+    if (screen === "home" && entry !== "home" && leave) {
+      leave();
+      return;
+    }
     historyBefore(undefined);
     previous.current = page;
     if (screen === "detail") setTab(0);
+    if (screen !== "manual") setAmend(null);
     if (screen === "track" && page !== "signature" && page !== "thread") track(0);
     alert("");
     show(null);
@@ -231,6 +254,10 @@ function Content({ identity, initial }: Props) {
   }
   function switchProfile(id: string) {
     if (lock.current) return;
+    if (selectProfile && pid !== id) {
+      selectProfile(id);
+      return;
+    }
     setPid(id);
     pick("");
     setTicket("");
@@ -405,7 +432,9 @@ function Content({ identity, initial }: Props) {
         me={identity}
         p={p}
         kind={paper}
-        back={() => go(previous.current === "docs" ? "docs" : "track")}
+        back={() =>
+          firstPaper && leave ? leave() : go(previous.current === "docs" ? "docs" : "track")
+        }
       />
     );
   const terms = analysis.data?.terms ?? [];
@@ -538,7 +567,7 @@ function Content({ identity, initial }: Props) {
         icon="compare"
         title="Demander une offre"
         sub="Je veux m’assurer ou comparer."
-        run={() => write("offer")}
+        run={() => go("offer")}
       />
       <div className="tiny" />
       <small>Pour une panne ou un sinistre, ouvrez Aide.</small>
@@ -573,7 +602,7 @@ function Content({ identity, initial }: Props) {
             Ajouter un contrat
           </button>
           <div className="tiny" />
-          <button className="outline" onClick={() => write("offer")}>
+          <button className="outline" onClick={() => go("offer")}>
             <I n="compare" s={18} />
             Demander une offre
           </button>
@@ -722,7 +751,15 @@ function Content({ identity, initial }: Props) {
               {pillar ? (
                 <small>
                   <label className="p-choice p3-solution cv-pill">
-                    <span className="paint" />
+                    <span
+                      className="paint"
+                      style={{
+                        backgroundImage:
+                          "url(/nitro/fond-" +
+                          (design.badge[solutions.indexOf(c) % design.badge.length] ?? 0) +
+                          ".webp)",
+                      }}
+                    />
                     {c.company} · {details?.pillar?.kind ?? c.title}
                     <I n="down" s={14} />
                     <select
@@ -817,6 +854,17 @@ function Content({ identity, initial }: Props) {
         {(tab !== 0 || pillar) && (
           <Row icon="chat" title="Poser une question" run={() => write("chat", c.id)} />
         )}
+        {tab === 0 && c.source === "manual" && c.editTag && (
+          <Row
+            icon="edit"
+            title="Modifier le contrat"
+            run={() => {
+              setAmend(c);
+              choose(c.theme);
+              go("manual");
+            }}
+          />
+        )}
         <Row icon="shield" title="Vérifier mes couvertures" run={() => write("review", c.id)} />
       </>
     );
@@ -828,29 +876,112 @@ function Content({ identity, initial }: Props) {
         return home();
       case "detail":
         return detail();
+      case "offer": {
+        const existing = threads.data?.items.find(
+          (t) => t.kind === "offer" && t.status !== "resolved",
+        );
+        return (
+          <>
+            {bar("Demander une offre", () => go(previous.current === "track" ? "track" : "home"))}
+            <h2>Que voulez-vous assurer ?</h2>
+            <p>Reprenez un contrat ou partez d’un nouveau besoin.</p>
+            {existing && (
+              <Row
+                icon="track"
+                title={existing.subject}
+                sub="Une demande existe déjà"
+                focus
+                run={() => openThread(existing.id)}
+              />
+            )}
+            <Row
+              icon="car13"
+              title="Une nouvelle voiture"
+              sub="Même sans assurance actuelle"
+              run={() => write("offer", "", "Je souhaite une offre pour une nouvelle voiture. ")}
+            />
+            <Row
+              icon="car13"
+              title="Une moto"
+              run={() => write("offer", "", "Je souhaite assurer une moto. ")}
+            />
+            <Row
+              icon="car13"
+              title="Un scooter"
+              run={() => write("offer", "", "Je souhaite assurer un scooter. ")}
+            />
+            <Row
+              icon="heart13"
+              title="Santé"
+              run={() => write("offer", "", "Je souhaite comparer mes assurances maladie. ")}
+            />
+            {items.map((c) => (
+              <Row
+                key={c.id}
+                icon="compare"
+                title={"Comparer · " + c.title}
+                sub={c.company}
+                run={() =>
+                  write("offer", c.id, "Je souhaite comparer mon contrat " + c.title + ". ")
+                }
+              />
+            ))}
+            <Row
+              icon="chart"
+              title="Prévoyance"
+              sub="Nouveau besoin ou adaptation"
+              run={() => write("offer", "", "Je souhaite une offre de prévoyance. ")}
+            />
+            <Row
+              icon="chat"
+              title="Autre demande"
+              sub="Décrire mon besoin"
+              run={() => write("offer")}
+            />
+          </>
+        );
+      }
       case "add":
         return (
           <>
             {bar("Nouveau contrat")}
             <h2>Comment l’ajouter ?</h2>
-            <p>Profil · {p.displayName}</p>
+            <p>Le contrat sera rattaché au profil de {p.displayName.split(" ")[0]}.</p>
             <div className="space" />
+            <Row
+              icon="wallet"
+              title="Choisir une assurance"
+              sub="Ajouter par type de contrat"
+              run={() => go("themes")}
+            />
             {portfolio.data?.documentsEnabled && (
               <Upload
                 id={pid}
                 me={identity}
                 title="Importer une police"
-                sub="Photo ou PDF"
+                sub="Prendre une photo ou choisir un PDF."
                 done={openFile}
               />
             )}
             <Row
               icon="edit"
               title="Saisir les informations"
-              sub="Sans document"
-              run={() => go("themes")}
+              sub="Quelques détails suffisent pour commencer."
+              run={() => {
+                choose("auto");
+                go("manual");
+              }}
             />
-            <Row icon="mail" title="Récupérer mes contrats" run={() => write("help")} />
+            <Row
+              icon="mail"
+              title="Demander à CoverView"
+              sub="Nous contactons la compagnie avec votre accord."
+              run={() => write("help", "", "Pouvez-vous m’aider à récupérer mes contrats ? ")}
+            />
+            <div className="box blue">
+              <h4>Déjà assuré ailleurs ?</h4>
+              <p>Vous pouvez aussi ajouter une police souscrite sans passer par CoverView.</p>
+            </div>
           </>
         );
       case "themes":
@@ -886,8 +1017,15 @@ function Content({ identity, initial }: Props) {
       case "manual":
         return (
           <>
-            {bar("Nouveau contrat", () => go("themes"))}
-            <h2>Saisie manuelle</h2>
+            {bar(amend ? "Modifier le contrat" : "Ajout manuel", () =>
+              go(amend ? "detail" : previous.current === "themes" ? "themes" : "add"),
+            )}
+            <h2>{themeLabel(chosen)}</h2>
+            {amend && terms.some((x) => x.policyId === amend.id) && (
+              <small>
+                Modification de la compagnie, du numéro ou de l’objet assuré avec votre conseiller.
+              </small>
+            )}
             <form
               className="cv-fields"
               onSubmit={(e) => {
@@ -900,7 +1038,7 @@ function Content({ identity, initial }: Props) {
                 }
                 const input: WalletPolicyInput = {
                   profileId: pid,
-                  theme: read(f, "theme") as Item["theme"],
+                  theme: chosen,
                   company: read(f, "company"),
                   title: read(f, "title"),
                   subject: read(f, "subject") || null,
@@ -917,14 +1055,25 @@ function Content({ identity, initial }: Props) {
                 };
                 void submit(
                   input,
-                  (o) => api.walletAddPolicy(input, o),
+                  (o) =>
+                    amend?.editTag
+                      ? api.walletEditPolicy(
+                          { id: amend.id, expected: amend.editTag, policy: input },
+                          o,
+                        )
+                      : api.walletAddPolicy(input, o),
                   () => go("home"),
                 );
               }}
             >
               <label>
                 Assurance
-                <select name="theme" defaultValue={selectedCategory}>
+                <select
+                  name="theme"
+                  disabled={!!amend}
+                  value={selectedCategory}
+                  onChange={(e) => choose(e.target.value as Item["theme"])}
+                >
                   {design.categories.map((k) => (
                     <option value={k} key={k}>
                       {themeLabel(k)}
@@ -934,27 +1083,47 @@ function Content({ identity, initial }: Props) {
               </label>
               <label>
                 Nom du contrat
-                <input name="title" maxLength={140} required />
+                <input name="title" defaultValue={amend?.title ?? ""} maxLength={140} required />
               </label>
               <label>
                 Compagnie
-                <input name="company" maxLength={160} required />
+                <input
+                  readOnly={!!amend && terms.some((t) => t.policyId === amend.id)}
+                  name="company"
+                  defaultValue={amend?.company ?? ""}
+                  maxLength={160}
+                  required
+                />
               </label>
               <label>
                 Objet assuré
-                <input name="subject" maxLength={240} />
+                <input
+                  readOnly={!!amend && terms.some((t) => t.policyId === amend.id)}
+                  name="subject"
+                  defaultValue={amend?.subject ?? ""}
+                  maxLength={240}
+                />
               </label>
               <label>
                 N° de police
-                <input name="number" maxLength={240} />
+                <input
+                  readOnly={!!amend && terms.some((t) => t.policyId === amend.id)}
+                  name="number"
+                  defaultValue={amend?.number ?? ""}
+                  maxLength={240}
+                />
               </label>
               <label>
                 Prime
-                <input name="amount" inputMode="decimal" />
+                <input
+                  defaultValue={amend?.premium ? amend.premium.amountMinor / 100 : ""}
+                  name="amount"
+                  inputMode="decimal"
+                />
               </label>
               <label>
                 Devise
-                <select name="currency">
+                <select name="currency" defaultValue={amend?.premium?.currency}>
                   <option>CHF</option>
                   <option>EUR</option>
                   <option>USD</option>
@@ -962,7 +1131,7 @@ function Content({ identity, initial }: Props) {
               </label>
               <label>
                 Périodicité
-                <select name="period">
+                <select name="period" defaultValue={amend?.premium?.period}>
                   {Object.entries(validPeriods).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
@@ -972,11 +1141,11 @@ function Content({ identity, initial }: Props) {
               </label>
               <label>
                 Début
-                <input type="date" name="startsOn" />
+                <input type="date" name="startsOn" defaultValue={amend?.startsOn ?? ""} />
               </label>
               <label>
                 Échéance
-                <input name="endsOn" type="date" />
+                <input name="endsOn" defaultValue={amend?.endsOn ?? ""} type="date" />
               </label>
               <button className="primary" disabled={pending}>
                 Enregistrer
@@ -992,7 +1161,7 @@ function Content({ identity, initial }: Props) {
             <Row
               icon="phone"
               title="Assistance ou dépannage"
-              sub="Contacts et demande d’assistance"
+              sub="Voir les numéros de mes contrats."
               focus
               run={() => go("assistance")}
             />
@@ -1009,7 +1178,12 @@ function Content({ identity, initial }: Props) {
               run={() => write("chat")}
             />
             <div className="sub">Une question de couverture ?</div>
-            <Row icon="search" title="Suis-je couvert si…" run={() => write("help")} />
+            <Row
+              icon="search"
+              title="Suis-je couvert si…"
+              sub="Exemple · une panne en Italie"
+              run={() => write("help", "", "Suis-je couvert si ")}
+            />
             <Row
               icon="home"
               title="Ma situation change"
@@ -1059,7 +1233,9 @@ function Content({ identity, initial }: Props) {
             <Row
               icon="compare"
               title="Notifications des offres"
-              run={() => visit("/offers/notifications", pid)}
+              run={() =>
+                visit("/offers/notifications?clientProfileId=" + encodeURIComponent(pid), pid)
+              }
             />
             <Row icon="track" title="Tout le suivi" run={() => go("track")} />
           </>
@@ -1156,33 +1332,137 @@ function Content({ identity, initial }: Props) {
           </>
         );
       }
-      case "budget":
+      case "calendar":
         return (
           <>
-            {bar("Mon bilan")}
-            <h2>Primes mensuelles</h2>
-            {split.lines.map((v) => (
-              <h3 key={v}>{v}</h3>
-            ))}
-            <small>{split.partial ? "Total partiel · " : ""}Hors prévoyance</small>
-            {items.map((c) => (
-              <Policy key={c.id} p={c} grid={false} run={() => open(c.id)} />
-            ))}
-            {portfolio.data?.totals.lines.map((l) => (
-              <div className="kv" key={l.currency}>
-                <span>Par an</span>
-                <b>{money(l.annualMinor, l.currency)}</b>
-              </div>
-            ))}
-            <Row icon="shield" title="Vérifier mes assurances" run={() => go("audit")} />
+            {bar("Mon bilan", () => go("budget"))}
+            <h2>Échéances</h2>
+            {items
+              .filter((i) => i.endsOn)
+              .sort((a, b) => a.endsOn!.localeCompare(b.endsOn!))
+              .map((c) => (
+                <Row
+                  key={c.id}
+                  icon="clock"
+                  title={c.title}
+                  sub={dateLabel(c.endsOn!)}
+                  run={() => open(c.id)}
+                />
+              ))}
+            {items.filter((i) => !i.endsOn).length > 0 && (
+              <div className="sub">Sans échéance connue</div>
+            )}
+            {items
+              .filter((i) => !i.endsOn)
+              .map((c) => (
+                <Row
+                  key={c.id}
+                  icon="file"
+                  title={c.title}
+                  sub={c.company}
+                  run={() => open(c.id)}
+                />
+              ))}
           </>
         );
+      case "budget": {
+        const colors = [
+          "#151413",
+          "#cf865b",
+          "#a1b5b3",
+          "#dab69f",
+          "#c2ad89",
+          "#7588a7",
+          "#a693ae",
+        ];
+        const billed = new Set(portfolio.data?.billedIds);
+        return (
+          <>
+            {bar("Mes contrats")}
+            <h2>Mon bilan</h2>
+            <div className="space" />
+            <small>Primes hors prévoyance · équivalent mensuel</small>
+            {portfolio.data?.totals.lines.map((l) => {
+              const paid = items
+                .filter((c) => billed.has(c.id) && c.premium?.currency === l.currency)
+                .sort((a, b) => b.annualMinor! - a.annualMinor!);
+              return (
+                <div key={l.currency}>
+                  <div className="money">{money(l.annualMinor / 12, l.currency)}</div>
+                  <small>
+                    {money(l.annualMinor, l.currency)} / an · {paid.length} contrat
+                    {paid.length === 1 ? "" : "s"} renseigné{paid.length === 1 ? "" : "s"}
+                  </small>
+                  <div className="meter">
+                    {paid.map((c, i) => (
+                      <span
+                        key={c.id}
+                        style={{ flex: c.annualMinor ?? 0, background: colors[i % colors.length] }}
+                      />
+                    ))}
+                  </div>
+                  {paid.map((c, i) => (
+                    <button key={c.id} className="kv cv-line" onClick={() => open(c.id)}>
+                      <span>
+                        <span style={{ color: colors[i % colors.length] }}>●</span> {c.title}
+                      </span>
+                      <b>{money(c.annualMinor! / 12, l.currency)}</b>
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+            {split.partial && <div className="sub">Total partiel · à vérifier</div>}
+            {items
+              .filter((c) => !billed.has(c.id) && c.theme !== "prevoyance" && c.theme !== "lpp")
+              .map((c) => (
+                <Row
+                  key={c.id}
+                  icon="file"
+                  title={c.title}
+                  sub={c.company}
+                  run={() => open(c.id)}
+                />
+              ))}
+            {items
+              .filter((c) => c.theme === "prevoyance" || c.theme === "lpp")
+              .map((c) => (
+                <Row
+                  key={c.id}
+                  icon="chart"
+                  title={c.theme === "lpp" ? "LPP" : "3ème pilier"}
+                  sub={[
+                    c.company,
+                    c.annualMinor != null && c.premium
+                      ? money(c.annualMinor / 12, c.premium.currency) + " / mois"
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  run={() => open(c.id)}
+                />
+              ))}
+            <div className="space" />
+            <button className="primary" onClick={() => go("audit")}>
+              Vérifier mes couvertures
+            </button>
+            <Row
+              icon="clock"
+              title="Voir les échéances"
+              sub="Dates de fin des contrats"
+              run={() => go("calendar")}
+            />
+          </>
+        );
+      }
       case "docs":
+        if (portfolio.isPending) return <p role="status">Chargement…</p>;
         if (!portfolio.data?.documentsEnabled)
           return (
             <>
               {bar("Documents")}
-              <p>Documents indisponibles</p>
+              <DocumentsToSign me={identity} id={pid} open={openSigner} archive />
+              <p>Import de documents indisponible</p>
               <Row icon="chat" title="Contacter mon conseiller" run={() => write("help")} />
             </>
           );
@@ -1196,7 +1476,7 @@ function Content({ identity, initial }: Props) {
               next(0);
             })}
             {trackTab === 2 ? (
-              <Offers id={pid} me={identity} ask={() => write("offer")} />
+              <Offers id={pid} me={identity} ask={() => go("offer")} />
             ) : (
               <>
                 <DocumentsToSign
@@ -1261,12 +1541,14 @@ function Content({ identity, initial }: Props) {
       case "write":
         return (
           <>
-            {bar("CoverView", () => go(previous.current))}
-            <h2>{titles[kind]}</h2>
+            {bar(kind === "claim" ? "Déclarer un sinistre" : "CoverView", () =>
+              go(previous.current),
+            )}
+            <h2>{kind === "claim" ? "Que s’est-il passé ?" : titles[kind]}</h2>
             <small>Profil · {p.displayName}</small>
             {kind === "assistance" && <p>Demande non urgente, traitée par votre conseiller.</p>}
             {kind === "claim" && (
-              <p>Transmis à CoverView pour suivi. La confirmation de l’assureur reste à venir.</p>
+              <p>Votre conseiller vérifie la déclaration avant sa transmission à la compagnie.</p>
             )}
             <form
               className="cv-fields"
@@ -1282,7 +1564,12 @@ function Content({ identity, initial }: Props) {
                   policyId,
                   documentId: read(f, "documentId") || null,
                   occurredOn: read(f, "occurredOn") || null,
-                  message: read(f, "body"),
+                  message: [
+                    kind === "claim" && read(f, "place") ? "Lieu · " + read(f, "place") : null,
+                    read(f, "body"),
+                  ]
+                    .filter(Boolean)
+                    .join("\n"),
                 };
                 void submit(
                   input,
@@ -1313,13 +1600,19 @@ function Content({ identity, initial }: Props) {
                   <input type="date" name="occurredOn" />
                 </label>
               )}
+              {kind === "claim" && (
+                <label>
+                  Lieu du sinistre
+                  <input name="place" maxLength={160} placeholder="Localité" />
+                </label>
+              )}
               <label>
-                Message
+                {kind === "claim" ? "Description" : "Message"}
                 <textarea
                   name="body"
                   defaultValue={message}
                   required
-                  maxLength={4000}
+                  maxLength={kind === "claim" ? 3800 : 4000}
                   placeholder="Votre message…"
                 />
               </label>
@@ -1355,7 +1648,7 @@ function Content({ identity, initial }: Props) {
               )}
               <button disabled={pending || !!pendingFile} className="primary">
                 <I n="send" s={18} />
-                {pending ? "Envoi…" : "Envoyer"}
+                {pending ? "Envoi…" : kind === "claim" ? "Envoyer à CoverView" : "Envoyer"}
               </button>
             </form>
           </>

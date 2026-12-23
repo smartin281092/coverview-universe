@@ -1,3 +1,5 @@
+import { HomePage } from "./pages/HomePage";
+import { walletEntry, returnAction } from "./features/nitro/routes";
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -110,10 +112,15 @@ export function AppShell() {
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
-  if (signedIn && pathname === "/" && import.meta.env.VITE_WALLET_NITRO !== "false") {
+  const entry = walletEntry(pathname, searchStr);
+  if (signedIn && entry && import.meta.env.VITE_WALLET_NITRO !== "false") {
     return (
       <main id="main" className="ph-no-capture">
-        <Outlet key={scope} />
+        {entry === "home" ? (
+          <Outlet key={scope} />
+        ) : (
+          <HomePage key={scope + entry} entry={entry} action={returnAction(searchStr)} />
+        )}
       </main>
     );
   }

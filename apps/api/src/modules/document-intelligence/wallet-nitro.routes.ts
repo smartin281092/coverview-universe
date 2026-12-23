@@ -11,6 +11,7 @@ import {
   nitroScope,
   nitroPortfolio,
   nitroPolicyInput,
+  nitroPolicyChange,
   nitroCreate,
   nitroList,
   nitroAdminList,
@@ -131,6 +132,14 @@ export function registerNitroRoutes(
       schema: { body: nitroPolicyInput, response: { 200: nitroReceipt } },
     },
     (req) => db.manual(actor(req), key(req), req.body),
+  );
+  app.post(
+    "/wallet/manual-policies/update",
+    {
+      ...access(false, true),
+      schema: { body: nitroPolicyChange, response: { 200: nitroReceipt } },
+    },
+    (req) => db.updateManual(actor(req), key(req), req.body),
   );
   app.get(
     "/wallet/threads",

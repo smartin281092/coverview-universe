@@ -169,6 +169,24 @@ function Edit({
                 totalPaidMinor: cents(val("paid")),
                 monthlyMinor: cents(val("monthly")),
                 annualFeeBps: cents(val("fee")),
+                alternatives: val("comparisons")
+                  .split(/\r?\n/)
+                  .filter((x) => !!x.trim())
+                  .map((line) => {
+                    const [name, source, starting, net, fee, ...returns] = line.split(";");
+                    const annual = returns.map((pair) => {
+                      const [year, rate] = pair.split("=");
+                      return { year: Number(year), bps: cents(rate) };
+                    });
+                    return {
+                      name,
+                      source,
+                      startingMinor: cents(starting),
+                      monthlyNetMinor: cents(net),
+                      feeBps: cents(fee),
+                      annual,
+                    };
+                  }),
                 waiverMinor: cents(val("waiver")),
                 disabilityMinor: cents(val("disability")),
                 deathMinor: cents(val("death")),
@@ -364,6 +382,32 @@ function Edit({
               Année, cumul versé en CHF, valeur en CHF, rendement brut en %. Laisser les données
               personnelles vides avant la souscription. Trois années complètes communes au minimum
               pour les scénarios.
+            </small>
+            <label>
+              Produits à comparer · facultatif
+              <textarea
+                name="comparisons"
+                className={field}
+                rows={4}
+                defaultValue={p?.alternatives
+                  ?.map((a) =>
+                    [
+                      a.name,
+                      a.source,
+                      decimal(a.startingMinor),
+                      decimal(a.monthlyNetMinor),
+                      decimal(a.feeBps),
+                      ...a.annual.map((r) => r.year + "=" + decimal(r.bps)),
+                    ].join(";"),
+                  )
+                  .join("\n")}
+              />
+            </label>
+            <small>
+              Une ligne par produit. Séparer par un point-virgule le nom, la source, le capital net
+              transférable, le versement net mensuel à budget égal, les frais annuels en % et chaque
+              rendement brut au format année=%. Garder les mêmes années et la même échéance.
+              Vérifier l’éligibilité et les garanties avant publication.
             </small>
           </>
         )}

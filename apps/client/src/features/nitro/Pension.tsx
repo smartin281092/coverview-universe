@@ -5,6 +5,9 @@ import { api } from "../../api";
 import { I, Row, money, type Item } from "./components";
 
 const cash = (n: number) => money(n, "CHF");
+const whole = (n: number) => money(Math.round(n / 100) * 100, "CHF");
+const bare = (n: number) => whole(n).replace(/\s*CHF/, "");
+const odds = (n: number) => percent(Math.round(n * 1000) / 10);
 const percent = (v: number) =>
   new Intl.NumberFormat("fr-CH", { maximumFractionDigits: 2 }).format(v) + " %";
 const modes = {
@@ -13,7 +16,7 @@ const modes = {
   high: "Favorable",
   historical: "Historique",
 };
-const colors = ["#12100f", "#a58c70", "#6185a1", "#ba6a4b", "#60826a", "#a990ba"];
+const colors = ["#d4783c", "#9462b1", "#308fa7", "#ba6a4b", "#60826a", "#a990ba"];
 type Series = WalletForecast["solutions"][number]["projected"]["median"];
 function Graph({
   p,
@@ -43,8 +46,23 @@ function Graph({
   ];
   const maxVal = Math.max(1, ...rows.flatMap((r) => [r.paidMinor ?? 0, r.valueMinor ?? 0]));
   const maxRate = Math.max(100, ...rows.map((r) => Math.abs(r.returnBps ?? 0)));
-  const x = (t: number) => 14 + ((t - min) / (max - min)) * 302;
-  const y = (v: number) => (tab === 1 ? 67 - (v / maxRate) * 54 : 126 - (v / maxVal) * 110);
+  const base = Math.pow(10, Math.floor(Math.log10(maxVal)));
+  const top =
+    ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10].find((n) => n * base >= maxVal) ?? 10) * base;
+  const x = (t: number) => 6 + ((t - min) / (max - min)) * 274;
+  const years = [
+    ...new Set([
+      min,
+      ...(year - min >= 7 ? [year] : []),
+      ...(max - year >= 16 ? [Math.round((max + year) / 2)] : []),
+      max,
+    ]),
+  ];
+  const unit = (v: number) =>
+    new Intl.NumberFormat("fr-CH", { notation: "compact", maximumFractionDigits: 1 }).format(
+      v / 100,
+    );
+  const y = (v: number) => (tab === 1 ? 67 - (v / maxRate) * 54 : 126 - (v / top) * 114);
   function path(field: "paidMinor" | "valueMinor", projected: boolean) {
     let prev = -1;
     return rows
@@ -65,6 +83,7 @@ function Graph({
         aria-label="Évolution annuelle"
         role="img"
         viewBox="0 0 330 151"
+        preserveAspectRatio="none"
         style={{ width: "100%", height: "100%" }}
         onPointerLeave={() => set(null)}
         onPointerMove={(e) => {
@@ -72,16 +91,37 @@ function Graph({
           set(
             min +
               Math.round(
-                Math.max(0, Math.min(1, (((e.clientX - b.left) / b.width) * 330 - 14) / 302)) *
+                Math.max(0, Math.min(1, (((e.clientX - b.left) / b.width) * 330 - 6) / 274)) *
                   (max - min),
               ),
           );
         }}
       >
-        <rect x={14} y={6} width={Math.max(0, x(start) - 14)} height={120} fill="#f3f2f0" />
-        {[12, 40, 68, 97, 126].map((h) => (
-          <path key={h} d={"M14 " + h + "H316"} stroke="#eae7e4" strokeDasharray="3 4" />
+        <rect
+          x={6}
+          y={6}
+          width={Math.max(0, Math.min(280, x(start)) - 6)}
+          height={120}
+          fill="#f3f2f0"
+        />
+        {tab === 0 && max > year && (
+          <rect x={x(year)} y={6} width={280 - x(year)} height={120} fill="#11735308" />
+        )}
+        {[12, 40.5, 69, 97.5, 126].map((h, i) => (
+          <g key={i}>
+            <path
+              className="g-grid"
+              d={"M6 " + h + "H280"}
+              stroke="#eae7e4"
+              strokeDasharray="3 4"
+            />
+            <text x={326} y={h + 3} textAnchor="end">
+              {tab === 1 ? percent((maxRate * (2 - i)) / 200) : unit((top * (4 - i)) / 4)}
+            </text>
+          </g>
         ))}
+        {start > min && start <= max && <path className="g-start" d={"M" + x(start) + " 6V126"} />}
+        {max > year && <path className="g-now" d={"M" + x(year) + " 6V126"} />}
         {tab === 1 ? (
           rows.map(
             (r) =>
@@ -102,24 +142,43 @@ function Graph({
             {(["paidMinor", "valueMinor"] as const).map((field) => (
               <g
                 key={field}
-                stroke={field === "paidMinor" ? "#ae9679" : "#171513"}
+                stroke={field === "paidMinor" ? "#9a8266" : "#117353"}
                 fill="none"
                 strokeWidth={2.1}
               >
                 <path d={path(field, false)} />
-                <path d={path(field, true)} strokeDasharray="5 4" />
+                <path d={path(field, true)} strokeDasharray="3.1 3.8" />
                 <circle
                   r={2.8}
                   cx={x(year)}
                   cy={y(field === "paidMinor" ? p.totalPaidMinor : p.capitalMinor)}
-                  fill="white"
+                  stroke="white"
+                  strokeWidth={1.3}
+                  fill={field === "paidMinor" ? "#9a8266" : "#117353"}
                 />
+                {tab === 0 && line.length > 1 && (
+                  <circle
+                    r={3}
+                    cx={x(max)}
+                    cy={y(line.at(-1)![field])}
+                    stroke="white"
+                    strokeWidth={1.3}
+                    fill={field === "paidMinor" ? "#9a8266" : "#117353"}
+                  />
+                )}
               </g>
             ))}
           </>
         )}
-        {[...new Set([min, year, max])].map((k) => (
-          <text key={k} x={x(k)} y={145} textAnchor="middle" fontSize={10} fill="#82766c">
+        {years.map((k) => (
+          <text
+            key={k}
+            x={k === min ? 16 : k === max ? 266 : x(k)}
+            y={145}
+            textAnchor="middle"
+            fontSize={10}
+            fill="#82766c"
+          >
             {k}
           </text>
         ))}
@@ -190,7 +249,12 @@ export function Pension({
     <section className="p3-main">
       {p && (
         <div className="p3-figure">
-          <div className="spread p3-charthead">
+          <div
+            className={
+              "spread p3-charthead " +
+              ((line.at(-1)?.valueMinor ?? p.capitalMinor) > 99999999 ? "p3-big" : "")
+            }
+          >
             <div>
               <span className="p3-kicker">
                 {tab === 1
@@ -204,12 +268,20 @@ export function Pension({
                   ? sol?.annualBps == null
                     ? "À compléter"
                     : percent(sol.annualBps / 100)
-                  : cash(tab === 0 ? (line.at(-1)?.valueMinor ?? p.capitalMinor) : p.capitalMinor)}
+                  : whole(tab === 0 ? (line.at(-1)?.valueMinor ?? p.capitalMinor) : p.capitalMinor)}
               </h3>
             </div>
             {tab === 0 && (
               <label className="p-choice p3-solution p3-scenario cv-pill">
-                <span className="paint" />
+                <span
+                  className="paint"
+                  style={{
+                    backgroundImage:
+                      "url(/nitro/fond-" +
+                      { low: 4, median: 3, high: 6, historical: 0 }[mode] +
+                      ".webp)",
+                  }}
+                />
                 {modes[mode]}
                 <I n="down" s={14} />
                 <select
@@ -229,11 +301,14 @@ export function Pension({
           <div className="p3-legend">
             <span>
               <i />
-              Fonds {cash(p.capitalMinor)}
+              Fonds {bare(p.capitalMinor)}
             </span>
             <span>
               <i className="p3-beige" />
-              Versé {cash(p.totalPaidMinor)}
+              Versé {bare(p.totalPaidMinor)}
+            </span>
+            <span className="p3-unit">
+              CHF · {p.asOf.slice(5, 7)}.{p.asOf.slice(0, 4)}
             </span>
           </div>
           <Graph
@@ -268,7 +343,8 @@ export function Pension({
           <button
             disabled={busy}
             className="p3-toggle"
-            aria-pressed={pref.values.inflation}
+            role="switch"
+            aria-checked={pref.values.inflation}
             onClick={() => void save({ inflation: !pref.values.inflation })}
           >
             Inflation 4 % <span />
@@ -315,7 +391,8 @@ export function Pension({
           <>
             <div className="spread p3-gamount">
               <button className="p3-target" onClick={() => editGoal(true)}>
-                <strong>{f.targetMinor ? cash(f.targetMinor) : "À préciser"}</strong>
+                <strong>{f.targetMinor ? whole(f.targetMinor) : "À préciser"}</strong>
+                <I n="edit" s={13} />
               </button>
               {pref.values.inflation && (
                 <small>{cash(pref.values.goalMinor ?? 0)} aujourd’hui</small>
@@ -324,8 +401,8 @@ export function Pension({
             {!!f.solutions.length && (
               <div className="p3-split">
                 <span className="spread p3-aggregate">
-                  <b>{cash(f.medianMinor)} projetés</b>
-                  <span>{percent(ratio * 100)}</span>
+                  <b>{whole(f.medianMinor)} projetés</b>
+                  <span>{odds(ratio)}</span>
                 </span>
                 <span className="p3-stripe">
                   {f.solutions.map((s, i) => (
@@ -348,7 +425,7 @@ export function Pension({
                         <i style={{ background: colors[i % colors.length] }} />
                         {items.find((item) => item.id === s.policyId)?.title}
                       </span>
-                      <b>{cash(s.contributionMinor)}</b>
+                      <b>{bare(s.contributionMinor)}</b>
                     </span>
                   ))}
                 </span>
@@ -356,20 +433,26 @@ export function Pension({
             )}
             {f.probability != null && (
               <>
-                <p style={{ color: can ? "#117353" : "#b63c2a", fontSize: 13 }}>
-                  {percent(f.probability * 100)} de chances d’atteindre l’objectif
-                </p>
-                {!can && (
-                  <button className="outline" onClick={() => toggle(!more)}>
-                    Voir les options
-                  </button>
-                )}
+                <div className="spread p3-bottomline">
+                  <span className={"p3-odds " + (can ? "onplan" : "offplan")}>
+                    <I n={can ? "check" : "alert"} s={15} />
+                    <span>
+                      <b>{odds(f.probability)} de chances</b>
+                    </span>
+                  </span>
+                  {!can && (
+                    <button className="p3-black" aria-expanded={more} onClick={() => toggle(!more)}>
+                      Mes options
+                      <I n={more ? "down" : "next"} s={16} />
+                    </button>
+                  )}
+                </div>
                 {more && !can && (
                   <>
                     {f.extraMinor != null && (
                       <Row
                         icon="plus"
-                        title={"Simuler + " + cash(f.extraMinor) + " / mois"}
+                        title={"+ " + cash(f.extraMinor) + " / mois"}
                         sub="Montant indicatif à répartir entre vos solutions"
                         run={() =>
                           ask(
@@ -380,9 +463,35 @@ export function Pension({
                         }
                       />
                     )}
+                    {sol?.alternatives?.map((product, i) => (
+                      <Row
+                        key={i}
+                        icon="chart"
+                        title={product.name}
+                        sub={
+                          percent(product.probability * 100) +
+                          " · " +
+                          cash(product.medianMinor) +
+                          " · " +
+                          product.source
+                        }
+                        run={() =>
+                          ask(
+                            "Pouvez-vous vérifier l’offre " +
+                              product.name +
+                              " et ses garanties pour mon objectif ?",
+                          )
+                        }
+                      />
+                    ))}
+                    {!!sol?.alternatives?.length && (
+                      <small>
+                        Simulations à budget égal, sous réserve d’éligibilité et de transfert.
+                      </small>
+                    )}
                     <Row
                       icon="compare"
-                      title="Comparer les produits"
+                      title="Comparer d’autres produits"
                       sub="Demander une analyse au conseiller"
                       run={() =>
                         ask("Quels produits peuvent atteindre mon objectif en " + f.year + " ?")
@@ -407,18 +516,20 @@ export function Pension({
       {p && (
         <>
           {sol && (
-            <div className="p3-estimates">
-              {(["historical", "median"] as const).map((k) => (
-                <div key={k}>
-                  <small>{k === "historical" ? "Historique" : "Monte-Carlo · médiane"}</small>
-                  <b>{cash(sol.projected[k].at(-1)!.valueMinor)}</b>
-                </div>
-              ))}
+            <div className="p3-summary">
+              <div className="p3-estimates">
+                {(["historical", "median"] as const).map((k) => (
+                  <span key={k}>
+                    <small>{k === "historical" ? "Historique rejoué" : "Scénario médian"}</small>
+                    <b>{whole(sol.projected[k].at(-1)!.valueMinor)}</b>
+                  </span>
+                ))}
+              </div>
             </div>
           )}
           <div className="p3-facts">
             {[
-              ["Date de début", c.startsOn ?? "À compléter"],
+              ["Date de début", c.startsOn?.split("-").reverse().join(".") ?? "À compléter"],
               ["Versement mensuel", cash(p.monthlyMinor)],
               ["Valeur des fonds", cash(p.capitalMinor)],
               [
@@ -436,7 +547,10 @@ export function Pension({
             <h3>Frais et garanties</h3>
             <div className="kv">
               <span>Réduction du rendement</span>
-              <b>{p.annualFeeBps / 100} pt/an</b>
+              <b>
+                {p.annualFeeBps ? "−" : ""}
+                {String(p.annualFeeBps / 100).replace(".", ",")} pt/an
+              </b>
             </div>
             {(
               [

@@ -16,6 +16,8 @@ import {
   nitroPortfolio,
   type WalletPolicy,
   type WalletPolicyInput,
+  type WalletPolicyChange,
+  nitroPolicyInput,
   type WalletReceipt,
   type WalletReply,
   type WalletCommand,
@@ -81,6 +83,19 @@ function category(domain: string | null, label: string) {
     return "complementaire";
   return domains[domain ?? ""] ?? "autre";
 }
+const companyNames: Record<string, string> = {
+  allianz: "Allianz",
+  assura: "Assura",
+  automate: "AutoMate",
+  axa: "AXA",
+  baloise: "Baloise",
+  css: "CSS",
+  generali: "Generali",
+  "groupe-mutuel": "Groupe Mutuel",
+  helsana: "Helsana",
+  "liechtenstein-life": "Liechtenstein Life",
+  tsm: "TSM",
+};
 const header = `SELECT c.id, COALESCE(c.managed_profile_id,'self') AS "profileId", c.kind,c.status,c.subject,c.policy_id AS "policyId",c.revision,
  c.created_at AS "createdAt", c.updated_at AS "updatedAt", c.occurred_on::text AS "occurredOn", c.document_id AS "documentId",
  CASE WHEN $1::boolean THEN c.status='open' ELSE c.revision>c.seen END AS unread,
@@ -104,7 +119,21 @@ function recurring(p: Pick<WalletPolicy, "premium">) {
   if (!v || v.period === "once" || v.period === "unknown") return null;
   return v.amountMinor * { month: 12, quarter: 4, half_year: 2, year: 1 }[v.period];
 }
-function totals(items: WalletPolicy[]) {
+function manualTag(row: Record<string, unknown>, profileId: string) {
+  const normalized = nitroPolicyInput.parse({
+    profileId,
+    theme: row.theme,
+    company: row.company,
+    title: row.title,
+    subject: row.subject,
+    number: row.number,
+    startsOn: row.startsOn,
+    endsOn: row.endsOn,
+    premium: row.premium,
+  });
+  return createHash("sha256").update(JSON.stringify(normalized)).digest("hex");
+}
+function totals(items: WalletPolicy[], billedIds: string[]) {
   const sums = new Map<string, number>();
   const used = new Set<string>();
   let partial = false;
@@ -122,6 +151,7 @@ function totals(items: WalletPolicy[]) {
       continue;
     }
     used.add(key);
+    billedIds.push(p.id);
     sums.set(p.premium.currency, (sums.get(p.premium.currency) ?? 0) + value);
   }
   return {
@@ -171,7 +201,7 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
             theme: category(c.domain, c.title + " " + (c.insuredSubject ?? "")),
             title: c.title,
             subject: c.insuredSubject,
-            company: company.companyId,
+            company: companyNames[company.companyId] ?? company.companyId,
             number: c.policyNumber,
             startsOn: c.startsOn,
             endsOn: c.endsOn,
@@ -188,14 +218,18 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
           annualMinor: recurring({ premium: r.premium }),
           profileId: p,
           source: "manual",
+          editTag: manualTag(r, p),
           documentIds: [],
         }),
       );
+    const billedIds: string[] = [];
+    const budget = totals(policies, billedIds);
     return nitroPortfolio.parse({
       profileId: p,
       policies,
       documentsEnabled: !!source,
-      totals: totals(policies),
+      totals: budget,
+      billedIds,
       unassigned: current.unassigned.length,
     });
   }
@@ -428,6 +462,54 @@ export function createNitroRepository(pool: Pool, source: Source | null) {
     portfolio,
     list,
     read,
+    updateManual(a: Actor, key: string, input: WalletPolicyChange) {
+      if (a.admin) fail(403);
+      const { policy: v, id, expected } = input;
+      return transact(a, key, ["manual-edit", input], async (db) => {
+        await own(db, a.userId, v.profileId);
+        await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,1))", [
+          a.userId + "|" + v.profileId,
+        ]);
+        const params = [a.userId, pid(v.profileId), id];
+        const current = (
+          await db.query(
+            `SELECT theme,title,company,subject,policy_number AS number,starts_on::text AS "startsOn",ends_on::text AS "endsOn",premium
+          FROM wallet_manual_policies WHERE user_id=$1 AND managed_profile_id IS NOT DISTINCT FROM $2::text AND id=$3 FOR UPDATE`,
+            params,
+          )
+        ).rows[0];
+        if (!current) fail(404);
+        if (current.theme !== v.theme || manualTag(current, v.profileId) !== expected) fail(409);
+        if (
+          v.number &&
+          (
+            await db.query(
+              "SELECT 1 FROM wallet_manual_policies WHERE user_id=$1 AND managed_profile_id IS NOT DISTINCT FROM $2::text AND id<>$3 AND lower(company)=lower($4) AND lower(policy_number)=lower($5)",
+              [...params, v.company, v.number],
+            )
+          ).rowCount
+        )
+          fail(409);
+        if (
+          (current.company !== v.company ||
+            current.number !== v.number ||
+            current.subject !== v.subject) &&
+          (
+            await db.query(
+              "SELECT 1 FROM wallet_records WHERE user_id=$1 AND profile_key=$2 AND subject=$3",
+              [a.userId, v.profileId, id],
+            )
+          ).rowCount
+        )
+          fail(409);
+        await db.query(
+          `UPDATE wallet_manual_policies SET title=$4,company=$5,subject=$6,policy_number=$7,starts_on=$8,ends_on=$9,premium=$10
+          WHERE user_id=$1 AND managed_profile_id IS NOT DISTINCT FROM $2::text AND id=$3`,
+          [...params, v.title, v.company, v.subject, v.number, v.startsOn, v.endsOn, v.premium],
+        );
+        return { id, revision: 1 };
+      });
+    },
     manual(a: Actor, key: string, v: WalletPolicyInput) {
       if (a.admin) fail(403);
       return transact(a, key, ["manual", v], async (db) => {

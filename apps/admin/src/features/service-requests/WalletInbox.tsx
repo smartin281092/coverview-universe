@@ -97,6 +97,32 @@ export function WalletInbox({ identity, blocked, onPending }: Props) {
     historyBefore(undefined);
     run();
   }
+  async function attachment(thread: WalletThread) {
+    if (blocked || !thread.documentId || !thread.userId || lock.current) return;
+    notify("");
+    try {
+      const file = await api.downloadAdminDocument(
+        thread.userId,
+        thread.profileId,
+        thread.documentId,
+      );
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      const types: Record<string, string> = {
+        "application/pdf": "pdf",
+        "image/png": "png",
+        "image/jpeg": "jpg",
+        "image/webp": "webp",
+        "image/heic": "heic",
+      };
+      link.download = "piece-" + thread.documentId + "." + (types[file.type] ?? "bin");
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch {
+      notify("Pièce indisponible. Vérifiez les droits et le statut du document.");
+    }
+  }
   async function send(thread: WalletThread, action: WalletCommand["action"]) {
     if (lock.current || blocked) return;
     const revision = action === "reply" && version.current ? version.current : thread.revision;
@@ -223,7 +249,16 @@ export function WalletInbox({ identity, blocked, onPending }: Props) {
             </a>
           )}
           {t.policyId && <p className="break-all text-xs">Réf. contrat · {t.policyId}</p>}
-          {t.documentId && <p className="break-all text-xs">Pièce au dossier · {t.documentId}</p>}
+          {t.documentId && t.userId && (
+            <button
+              type="button"
+              className="underline"
+              disabled={writing || blocked}
+              onClick={() => void attachment(t)}
+            >
+              Télécharger la pièce jointe
+            </button>
+          )}
           <div ref={scroller} role="log" className="max-h-[48vh] space-y-3 overflow-auto">
             {(t.events[0]?.version ?? 0) > 1 && (
               <button

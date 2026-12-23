@@ -124,3 +124,31 @@ describe("Projection de prévoyance par profil", () => {
     );
   });
 });
+
+it("compare à budget égal, écarte les années absentes et les produits sous le seuil", () => {
+  const a = make(1, "3a"),
+    b = make(2, "3b");
+  const candidate = {
+    name: "Essai",
+    source: "Historique de test",
+    startingMinor: 500000,
+    monthlyNetMinor: 9000,
+    feeBps: 100,
+    annual: Array.from({ length: 10 }, (_, i) => ({ year: 2016 + i, bps: 1300 })),
+  };
+  a.row.terms.pillar!.alternatives = [
+    candidate,
+    { ...candidate, name: "Incomplet", annual: candidate.annual.slice(1) },
+    { ...candidate, name: "Hors budget", monthlyNetMinor: 40000 },
+    { ...candidate, name: "Sous le seuil", feeBps: 1300 },
+  ];
+  const result = project(
+    [a.policy, b.policy],
+    [a.row, b.row],
+    { ...settings, values: { ...settings.values, goalMinor: 3800000, inflation: false } },
+    at,
+  );
+  expect(result.probability).toBe(0);
+  expect(result.solutions[0]?.alternatives).toMatchObject([{ name: "Essai", probability: 1 }]);
+  expect(result.solutions[1]?.alternatives).toEqual([]);
+});
