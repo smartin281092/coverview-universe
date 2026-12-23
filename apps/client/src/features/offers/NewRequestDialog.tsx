@@ -22,6 +22,7 @@ import {
   leadRequestKindSchema,
 } from "@coverview/contracts/partner";
 import type { z } from "zod";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Dialog,
@@ -30,7 +31,6 @@ import {
   DialogHeader,
   DialogTitle,
   Label,
-  SelectField,
   SuccessCheck,
 } from "@coverview/ui";
 import { api } from "../../api";
@@ -268,7 +268,7 @@ export function NewRequestDialog({
             {choices.length > 1 && (
               <div className="space-y-2">
                 <Label htmlFor={ids.profile}>{t("newRequestFlow.profile")}</Label>
-                <SelectField
+                <WalletSelect
                   id={ids.profile}
                   value={profile}
                   placeholder={t("chooseProfile")}

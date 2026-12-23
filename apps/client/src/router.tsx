@@ -74,16 +74,28 @@ const leadSearch = (
           : {}),
       }
     : {};
+const offerPair = (search: Record<string, unknown>) => ({
+  ...(typeof search.compare === "string" && search.compare.length <= 100
+    ? { compare: search.compare }
+    : {}),
+  ...(typeof search.against === "string" && search.against.length <= 100
+    ? { against: search.against }
+    : {}),
+});
 const offersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/offers",
-  validateSearch: leadSearch,
+  validateSearch: (search: Record<string, unknown>) => ({
+    ...leadSearch(search),
+    ...offerPair(search),
+  }),
   component: lazyRouteComponent(() => import("./pages/OffersPage"), "OffersPage"),
 });
 // One offer's page (8 October 2026), reached from its card.
 const offerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/offers/$leadId/$offerId",
+  validateSearch: offerPair,
   component: lazyRouteComponent(() => import("./pages/OfferPage"), "OfferPage"),
 });
 const insuranceRequestsRoute = createRoute({

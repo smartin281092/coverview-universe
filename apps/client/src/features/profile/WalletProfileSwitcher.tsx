@@ -4,14 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Building2, Plus, UserRound, UsersRound } from "lucide-react";
 import type { IdentityMe } from "@coverview/api-client";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Button,
-} from "@coverview/ui";
+import { WalletSelect } from "../nitro/WalletSelect";
+import { Button } from "@coverview/ui";
 import { api } from "../../api";
 import { usePassiveIdentity } from "../identity/session-state";
 import { ProfileCreateDialog } from "./ProfileCreateDialog";
@@ -59,45 +53,29 @@ function ProfileSwitcher({ identity }: { identity: IdentityMe }) {
   return (
     <>
       <div className="min-w-0 max-w-60 sm:max-w-72">
-        <Select
+        <WalletSelect
+          ref={trigger}
+          label={t("scope.choose")}
+          displayValue={name}
+          placeholder={t(profiles.isPending ? "loading" : "scope.unavailable")}
           value={scope}
           disabled={profiles.isPending || profiles.isError}
           onValueChange={choose}
-        >
-          <SelectTrigger
-            ref={trigger}
-            className="min-h-11 w-full min-w-0 text-sm"
-            aria-label={t("scope.choose")}
-          >
-            <SelectValue
-              className="min-w-0 flex-1"
-              placeholder={t(profiles.isPending ? "loading" : "scope.unavailable")}
-            >
-              {name && <span className="truncate">{name}</span>}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent align="end">
-            <SelectItem value="all">
-              <UsersRound className="size-4" aria-hidden="true" />
-              {t("scope.all")}
-            </SelectItem>
-            {profiles.data?.profiles.map((profile) => {
-              const Icon = profile.kind === "legal_entity" ? Building2 : UserRound;
-              return (
-                <SelectItem key={profile.id} value={profile.id}>
-                  <Icon className="size-4" aria-hidden="true" />
-                  {profile.isSelf
-                    ? t("scope.self", { name: profile.displayName })
-                    : profile.displayName}
-                </SelectItem>
-              );
-            })}
-            <SelectItem value="create" disabled={(profiles.data?.profiles.length ?? 50) >= 50}>
-              <Plus className="size-4" aria-hidden="true" />
-              {t("scope.create")}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+          options={[
+            { value: "all", label: t("scope.all"), icon: <UsersRound /> },
+            ...(profiles.data?.profiles ?? []).map((p) => ({
+              value: p.id,
+              label: p.isSelf ? t("scope.self", { name: p.displayName }) : p.displayName,
+              icon: p.kind === "legal_entity" ? <Building2 /> : <UserRound />,
+            })),
+            {
+              value: "create",
+              label: t("scope.create"),
+              icon: <Plus />,
+              disabled: (profiles.data?.profiles.length ?? 50) >= 50,
+            },
+          ]}
+        />
         {profiles.isError && (
           <Button
             variant="link"

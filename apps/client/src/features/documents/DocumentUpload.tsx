@@ -5,15 +5,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowUp, Camera, FileText, Plus, Trash2 } from "lucide-react";
-import {
-  Button,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@coverview/ui";
+import { WalletSelect } from "../nitro/WalletSelect";
+import { Button, Label } from "@coverview/ui";
 import type { IdentityMe } from "@coverview/api-client";
 import type { DocumentRecord } from "@coverview/contracts";
 import { api } from "../../api";
@@ -376,26 +369,22 @@ export function DocumentUpload({
         {!pending && scope === "all" && !targetProfileId && (
           <div className="space-y-2">
             <Label htmlFor="upload-profile">{t("uploadProfile.label")}</Label>
-            <Select
+            <WalletSelect
+              id="upload-profile"
               value={targetProfile}
               disabled={locked}
               onValueChange={(value) => {
                 setTargetProfile(value);
                 resetPreparation();
               }}
-            >
-              <SelectTrigger id="upload-profile" className="min-h-11 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent portalContainer={portalContainer}>
-                <SelectItem value="detect">{t("uploadProfile.detect")}</SelectItem>
-                {profiles.data?.profiles.map((profile) => (
-                  <SelectItem key={profile.id} value={profile.id}>
-                    {profile.displayName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={[
+                { value: "detect", label: t("uploadProfile.detect") },
+                ...(profiles.data?.profiles ?? []).map((p) => ({
+                  value: p.id,
+                  label: p.displayName,
+                })),
+              ]}
+            />
             <p className="text-sm text-muted-foreground">{t("uploadProfile.help")}</p>
             {profiles.isError && (
               <DocumentFailure error={profiles.error} onRetry={() => void profiles.refetch()} />

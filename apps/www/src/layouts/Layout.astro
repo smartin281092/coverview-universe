@@ -8,10 +8,11 @@ import { marketing as copy } from '../content/fr/marketing';
 import { ConsentBanner } from '@coverview/ui/consent';
 import { SiteHeader } from '../components/site/SiteHeader';
 import { siteLinks } from '../components/site/site-links';
+import DevEditor from '../components/site/DevEditor.astro';
 // ownHeader: the page shows the site header itself (home page, comparator).
-interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; privatePage?: boolean; minimal?: boolean; ownHeader?: boolean; ogImage?: string; ogType?: 'website' | 'article'; }
+interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; privatePage?: boolean; minimal?: boolean; ownHeader?: boolean; nitro?: boolean; ogImage?: string; ogType?: 'website' | 'article'; }
 const socialImage = '/og/coverview-social-nebula-2026-12-03.jpg';
-const { title, description, markdown, structuredData, privatePage = false, minimal = false, ownHeader = false, ogImage = socialImage, ogType = 'website' } = Astro.props;
+const { title, description, markdown, structuredData, privatePage = false, minimal = false, ownHeader = false, nitro = false, ogImage = socialImage, ogType = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(ogImage, Astro.site);
 const imageType = ogImage.endsWith('.png') ? 'image/png' : ogImage.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
@@ -48,11 +49,14 @@ const links = siteLinks(Astro.site?.origin ?? Astro.url.origin);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={imageAlt} />
+    {import.meta.env.DEV && <DevEditor />}
   </head>
-  <body class:list={{ 'landing-page': minimal }}>
+  <body class:list={{ 'landing-page': minimal && !nitro, 'maree nitro': nitro }}
+    data-variant={nitro ? 'nitro-coverview' : undefined} data-site-editor={import.meta.env.DEV || undefined}>
     <a href="#main" class="skip-link">{content.skip}</a>
     {!ownHeader && <SiteHeader client:load pathname={Astro.url.pathname} {...links} />}
     <main id="main" tabindex="-1"><slot /></main>
+    <slot name="afterMain" />
     {!minimal && <footer class="site-footer">
       <Container>
         <div class="footer-main">

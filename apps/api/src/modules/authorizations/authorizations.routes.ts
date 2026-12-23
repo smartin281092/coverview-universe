@@ -12,7 +12,7 @@ import {
   adminNotificationsSchema,
   managedProfileIdSchema,
 } from "@coverview/contracts";
-import type { createAuthorizationRepository } from "./authorizations.repository.js";
+import type { createAuthorizationRepository } from "./authorizations.notice.js";
 
 export function registerAuthorizationRoutes(
   server: FastifyInstance,

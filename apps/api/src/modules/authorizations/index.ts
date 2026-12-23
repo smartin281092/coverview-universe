@@ -1,12 +1,9 @@
-export {
-  createAuthorizationRepository,
-  readAuthorizationStatus,
-} from "./authorizations.repository.js";
+export { createAuthorizationRepository, readAuthorizationStatus } from "./authorizations.notice.js";
 export { readAuthorizationActivity } from "./authorizations.activity.js";
 import type { FastifyInstance } from "fastify";
 import type { Environment } from "../../platform/config.js";
 import { createDatabase } from "../../platform/db/database.js";
-import { createAuthorizationRepository } from "./authorizations.repository.js";
+import { createAuthorizationRepository } from "./authorizations.notice.js";
 import { registerAuthorizationRoutes } from "./authorizations.routes.js";
 
 export function registerAuthorizations(

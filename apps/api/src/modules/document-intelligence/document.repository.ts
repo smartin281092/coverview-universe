@@ -329,6 +329,38 @@ export function createDocumentRepository(db: Database) {
       return schema.parse(result.response);
     });
   }
+  async function readProfileContracts(userId: string, profileId: string) {
+    await assertDocumentProfileTarget(db, userId, profileId);
+    const rows = await db
+      .select()
+      .from(documents)
+      .where(
+        and(
+          eq(documents.userId, userId),
+          targetCondition(profileId),
+          assignedDocumentCondition(),
+          isNull(documents.deletedAt),
+          ne(documents.state, "deleted"),
+        ),
+      )
+      .orderBy(desc(documents.createdAt), desc(documents.id))
+      .limit(201);
+    if (rows.length > 200) throw new DocumentError("DOCUMENT_LIMIT_REACHED", 422);
+    const entries = rows.map((row) => ({ document: summary(row), analysis: row.analysis }));
+    const companies = insuranceCompanyIdSchema.options
+      .map((companyId) => companyOverview(companyId, entries))
+      .filter((company) => company.contracts.length > 0);
+    const overview = adminProfileContractsSchema.parse({
+      companies,
+      unassigned: entries
+        .filter(
+          (entry) =>
+            entry.document.classification === "insurance_policy" && !entry.document.companyId,
+        )
+        .map((entry) => entry.document),
+    });
+    return { overview, entries };
+  }
   return {
     ...createIdentityAttachmentRepository(db, summary),
     async assertTarget(userId: string, profileId: string, id?: string) {
@@ -629,35 +661,21 @@ export function createDocumentRepository(db: Database) {
       );
     },
     async profileContracts(userId: string, profileId: string) {
-      await assertDocumentProfileTarget(db, userId, profileId);
-      const rows = await db
-        .select()
-        .from(documents)
-        .where(
-          and(
-            eq(documents.userId, userId),
-            targetCondition(profileId),
-            assignedDocumentCondition(),
-            isNull(documents.deletedAt),
-            ne(documents.state, "deleted"),
-          ),
+      return (await readProfileContracts(userId, profileId)).overview;
+    },
+    async walletContracts(userId: string, profileId: string) {
+      const { overview, entries } = await readProfileContracts(userId, profileId);
+      // Keep transcripts inside the document module, out of both public projections.
+      const pages = new Map<string, DocumentAnalysis["pages"]>();
+      for (const { document, analysis } of entries) {
+        if (
+          document.classification === "insurance_policy" &&
+          analysis &&
+          !analysis.warnings?.includes("pages")
         )
-        .orderBy(desc(documents.createdAt), desc(documents.id))
-        .limit(201);
-      if (rows.length > 200) throw new DocumentError("DOCUMENT_LIMIT_REACHED", 422);
-      const entries = rows.map((row) => ({ document: summary(row), analysis: row.analysis }));
-      const companies = insuranceCompanyIdSchema.options
-        .map((companyId) => companyOverview(companyId, entries))
-        .filter((company) => company.contracts.length > 0);
-      return adminProfileContractsSchema.parse({
-        companies,
-        unassigned: entries
-          .filter(
-            (entry) =>
-              entry.document.classification === "insurance_policy" && !entry.document.companyId,
-          )
-          .map((entry) => entry.document),
-      });
+          pages.set(document.id, analysis.pages);
+      }
+      return { overview, pages };
     },
     async get(userId: string, id: string, profileId?: string) {
       if (profileId) await assertDocumentProfileTarget(db, userId, profileId);

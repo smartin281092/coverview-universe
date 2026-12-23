@@ -1,0 +1,203 @@
+/* Même cadrage pour les illustrations des contrats et des offres dans les deux arbres DOM. */
+.art {
+  display: block;
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  aspect-ratio: 1.31;
+  container-type: size;
+  width: 100%;
+  overflow: visible;
+  pointer-events: auto;
+}
+.art .disc {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  height: 84%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 50%;
+  transition: transform 0.38s cubic-bezier(0.19, 0.72, 0.25, 1);
+  clip-path: circle(49.95%);
+}
+.art .disc > * {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+}
+.art .object {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  height: 95%;
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.art-auto .object {
+  height: auto;
+  width: 101%;
+  top: 62%;
+}
+.art-sante .object {
+  height: 84%;
+  top: 57.5%;
+}
+.art-menage .object {
+  height: auto;
+  width: 93%;
+  top: 56%;
+}
+.art-prevoyance .object {
+  height: 84%;
+  top: 58%;
+}
+.art-voyages .object {
+  height: 101%;
+  top: 50%;
+}
+.art-juridique .object {
+  height: 94%;
+  top: 51%;
+}
+.art-auto .disc {
+  height: 82%;
+}
+.art-juridique .disc {
+  height: 87%;
+}
+.art-prevoyance .disc,
+.art-sante .disc {
+  top: 44.5%;
+}
+.art-moto .object,
+.art-scooter .object {
+  width: 60%;
+  height: auto;
+  top: 65%;
+}
+.art-scooter .object {
+  width: 65.4%;
+}
+.art-moto .disc,
+.art-scooter .disc {
+  top: 45%;
+  height: 82%;
+}
+.art-entreprise .object {
+  height: 84%;
+  top: 56%;
+}
+.art-autre .object {
+  height: 98%;
+  top: 55%;
+}
+.art-entreprise .disc,
+.art-autre .disc {
+  top: 44%;
+}
+.art-laa .object {
+  height: 107%;
+  top: 51%;
+  left: 50.6%;
+}
+.art-laa .disc {
+  height: 80%;
+  top: 46%;
+}
+.art-pgm .object {
+  height: auto;
+  width: 96%;
+  top: 55%;
+}
+.art-pgm .disc {
+  height: 88%;
+  top: 45%;
+}
+.art-cyber .object {
+  height: 78.12%;
+  top: 54%;
+}
+.art-cyber .disc {
+  height: 86%;
+  top: 45%;
+}
+.art-lpp .object {
+  height: 92%;
+  top: 53%;
+  left: 53%;
+}
+.art-complementaire .object {
+  height: 104%;
+  top: 51%;
+  left: 52%;
+}
+.art-laac .object {
+  height: 105%;
+  top: 51%;
+  left: 51.25%;
+}
+.art-batiment .object {
+  width: 91%;
+  height: auto;
+  top: 58%;
+}
+.art-rcprivee .object {
+  height: 78%;
+  top: 58%;
+}
+.art-rcpro .object {
+  height: 105%;
+  top: 51%;
+  left: 48%;
+}
+.art-deces .object {
+  height: 97%;
+  top: 51%;
+}
+.art-invalidite .object {
+  height: 94%;
+  top: 54%;
+}
+.art-animaux .object {
+  height: 87%;
+  top: 56%;
+}
+.art-velo .object {
+  width: 92%;
+  height: auto;
+  top: 56%;
+}
+.art-bateau .object {
+  width: 97%;
+  height: auto;
+  top: 60%;
+}
+.art-valeurs .object {
+  height: 82%;
+  top: 56%;
+}
+.art-inventaire .object {
+  height: 78%;
+  top: 57%;
+}
+.art-exploitation .object {
+  height: 76%;
+  top: 57%;
+}
+.art-construction .object {
+  height: 92%;
+  top: 52%;
+}
+.art-loyer .object {
+  height: 82%;
+  top: 55%;
+}

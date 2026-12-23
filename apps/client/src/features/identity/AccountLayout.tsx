@@ -9,6 +9,8 @@ export function AccountLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const identity = useQuery({ ...identityOptions(client), enabled: false });
+  if (identity.data === null && import.meta.env.VITE_WALLET_NITRO !== "false")
+    return <>{children}</>;
   const items = [
     { key: "account", icon: UserRound },
     { key: "access", icon: ShieldCheck },

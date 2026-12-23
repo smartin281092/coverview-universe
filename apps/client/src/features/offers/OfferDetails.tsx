@@ -75,7 +75,7 @@ const club = (fact: EvidenceBenefit) =>
   fact.classification === "supplementary";
 
 /** The facts the 2027 comparator publishes for the model the offer names. */
-function ModelFacts({ modelId }: { modelId: string }) {
+export function ModelFacts({ modelId }: { modelId: string }) {
   const { t, i18n } = useTranslation("offers");
   const evidence = useQuery({
     queryKey: ["health-model-evidence", 2027, modelId],

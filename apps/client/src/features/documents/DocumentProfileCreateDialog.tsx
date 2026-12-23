@@ -1,4 +1,4 @@
-import { useState, type RefObject } from "react";
+import { type RefObject } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import {
   managedProfileCreateInputSchema,
   type ManagedProfileCreateInput,
 } from "@coverview/contracts";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Dialog,
@@ -16,11 +17,6 @@ import {
   DialogTitle,
   Input,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from "@coverview/ui";
 import { DocumentFailure } from "./DocumentFailure";
 
@@ -41,7 +37,6 @@ export function DocumentProfileCreateDialog({
 }) {
   const { t } = useTranslation("documents");
   const { t: profileText } = useTranslation("profile");
-  const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const form = useForm<ManagedProfileCreateInput>({
     resolver: zodResolver(managedProfileCreateInputSchema),
     defaultValues: proposal ?? { kind: "person", displayName: "" },
@@ -58,7 +53,6 @@ export function DocumentProfileCreateDialog({
       }}
     >
       <DialogContent
-        ref={setContainer}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:max-w-lg"
         onCloseAutoFocus={(event) => {
           if (returnFocus.current) {
@@ -80,21 +74,18 @@ export function DocumentProfileCreateDialog({
         >
           <div className="space-y-2">
             <Label htmlFor="document-profile-kind">{profileText("workspace.kind")}</Label>
-            <Select
+            <WalletSelect
+              id="document-profile-kind"
               value={kind}
               disabled={pending}
               onValueChange={(value) => {
                 if (value === "person" || value === "legal_entity") form.setValue("kind", value);
               }}
-            >
-              <SelectTrigger id="document-profile-kind" className="min-h-11 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent portalContainer={container}>
-                <SelectItem value="person">{profileText("workspace.person")}</SelectItem>
-                <SelectItem value="legal_entity">{profileText("workspace.entity")}</SelectItem>
-              </SelectContent>
-            </Select>
+              options={[
+                { value: "person", label: profileText("workspace.person") },
+                { value: "legal_entity", label: profileText("workspace.entity") },
+              ]}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="document-profile-name">

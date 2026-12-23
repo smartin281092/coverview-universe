@@ -87,9 +87,12 @@ export async function registerIdentity(
     const current = token(request);
     if (
       !origin ||
-      ![config.AUTH_WALLET_ORIGIN, config.AUTH_ADMIN_ORIGIN, config.AUTH_WWW_ORIGIN, config.AUTH_PARTNER_ORIGIN].includes(
-        origin,
-      ) ||
+      ![
+        config.AUTH_WALLET_ORIGIN,
+        config.AUTH_ADMIN_ORIGIN,
+        config.AUTH_WWW_ORIGIN,
+        config.AUTH_PARTNER_ORIGIN,
+      ].includes(origin) ||
       !current ||
       typeof supplied !== "string" ||
       !matchesSecret(supplied, auth.csrf(current))
@@ -125,12 +128,22 @@ export async function registerIdentity(
     },
     async (request, reply) => {
       checkHost(request);
-      const result = await requiredService().login(
-        request.query.surface,
-        request.query.reauthenticate === "true",
-        request.query.continuation,
-      );
+      const auth = requiredService();
+      const { surface, reauthenticate, continuation } = request.query;
       reply.header("referrer-policy", "no-referrer");
+      reply.header("cache-control", "private, no-store");
+      const current = token(request);
+      if (surface === "wallet" && !continuation && !reauthenticate && current) {
+        try {
+          await auth.authenticate(current);
+          return reply.redirect(`${config.AUTH_WALLET_ORIGIN}/account`, 303);
+        } catch (error) {
+          if (!(error instanceof IdentityError) || error.code !== "IDENTITY_UNAUTHENTICATED") {
+            throw error;
+          }
+        }
+      }
+      const result = await auth.login(surface, reauthenticate === "true", continuation);
       reply.setCookie(loginName, result.browserNonce, { ...cookieOptions, maxAge: 600 });
       return reply.redirect(result.url, 303);
     },

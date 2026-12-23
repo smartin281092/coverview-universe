@@ -403,6 +403,41 @@ describe("identity HTTP with real PostgreSQL and an explicit WorkOS double", () 
     expect((await request("/auth/login?surface=evil")).statusCode).toBe(400);
     expect((await request("/auth/login?surface=wallet&surface=admin")).statusCode).toBe(400);
   });
+  it("opens the Wallet home directly for a validated session without replacing it", async () => {
+    const owner = await login();
+    const direct = await request("/auth/login?surface=wallet", owner.cookie);
+    expect(direct.statusCode).toBe(303);
+    expect(direct.headers.location).toBe(`${origin}/account`);
+    expect(direct.headers["cache-control"]).toContain("no-store");
+    expect(direct.headers["set-cookie"]).toBeUndefined();
+    expect((await request("/identity/me", owner.cookie)).statusCode).toBe(200);
+    for (const query of [
+      "surface=wallet&reauthenticate=true",
+      "surface=wallet&continuation=profile",
+      "surface=wallet&continuation=activation",
+      "surface=admin",
+      "surface=www",
+    ]) {
+      const challenge = await request(`/auth/login?${query}`, owner.cookie);
+      expect(challenge.statusCode).toBe(303);
+      expect(challenge.headers.location).toMatch(/^https:\/\/auth\.example\.test\/authorize\?/);
+    }
+  });
+  it("starts AuthKit for a missing, invalid or revoked Wallet session, not for an outage", async () => {
+    const owner = await login();
+    const enter = (cookie?: string) => request("/auth/login?surface=wallet", cookie);
+    isUnavailable = true;
+    expect((await enter(owner.cookie)).statusCode).toBe(503);
+    isUnavailable = false;
+    remotes = [];
+    for (const cookie of [undefined, "cv_session=invalid", owner.cookie]) {
+      const challenge = await enter(cookie);
+      expect(challenge.statusCode).toBe(303);
+      expect(challenge.headers.location).toMatch(/^https:\/\/auth\.example\.test\/authorize\?/);
+      expect(challenge.headers["set-cookie"]).toContain("cv_login=");
+    }
+    expect((await request("/identity/me", owner.cookie)).statusCode).toBe(401);
+  });
   it("returns to a fixed Wallet path for a server-recorded continuation only", async () => {
     for (const [continuation, path] of [
       ["profile", "/profile?continue=1"],
@@ -525,6 +560,9 @@ describe("identity HTTP with real PostgreSQL and an explicit WorkOS double", () 
         expiresAt: new Date(Date.now() - 3600_000),
       })
       .where(eq(identitySessions.id, another.body.session.id));
+    const expired = await request("/auth/login?surface=wallet", another.cookie);
+    expect(expired.statusCode).toBe(303);
+    expect(expired.headers.location).toMatch(/^https:\/\/auth\.example\.test\/authorize\?/);
     expect((await request("/identity/me", another.cookie)).statusCode).toBe(401);
   });
   it("fails closed during provider outage without turning it into logout or a false success", async () => {

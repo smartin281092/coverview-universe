@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import type { IdentityMe } from "@coverview/api-client";
 import { type LeadDetail, leadCommandSchema } from "@coverview/contracts/partner";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Label,
@@ -18,7 +19,6 @@ import {
   LoadingState,
   EmptyState,
   ErrorState,
-  SelectField,
 } from "@coverview/ui";
 import { partnerApi } from "../../partner-api";
 const schema = z.object({
@@ -138,7 +138,7 @@ export function ContractLinkDialog({
             }}
           >
             <Label htmlFor="current-contract">{tr("choose")}</Label>
-            <SelectField
+            <WalletSelect
               id="current-contract"
               value={form.watch("documentId")}
               placeholder={tr("choose")}

@@ -14,15 +14,11 @@ import {
   Search,
   Tags,
 } from "lucide-react";
+import { WalletSelect } from "../features/nitro/WalletSelect";
 import {
   Button,
   Input,
   Label,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
   EmptyState,
   LoadingState,
   Sheet,
@@ -216,50 +212,45 @@ function Documents({ identity }: { identity: IdentityMe }) {
               <Layers3 className="size-4" strokeWidth={1.5} aria-hidden="true" />
               {t("library.group")}
             </Label>
-            <Select
+            <WalletSelect
+              id="document-group"
               value={filters.group}
               onValueChange={(value) =>
                 updateFilters({ group: value === "type" ? "type" : "date" })
               }
-            >
-              <SelectTrigger id="document-group" className="min-h-11 w-full text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent portalContainer={portalContainer}>
-                <SelectItem value="date">{t("library.byDate")}</SelectItem>
-                <SelectItem value="type">{t("library.byType")}</SelectItem>
-              </SelectContent>
-            </Select>
+              options={[
+                { value: "date", label: t("library.byDate") },
+                { value: "type", label: t("library.byType") },
+              ]}
+            />
           </div>
           <div className="min-w-0 space-y-2">
             <Label htmlFor="document-sort">
               <ArrowUpDown className="size-4" strokeWidth={1.5} aria-hidden="true" />
               {t("library.sort")}
             </Label>
-            <Select
+            <WalletSelect
+              id="document-sort"
               value={filters.sort}
               onValueChange={(value) =>
                 updateFilters({
                   sort: value === "oldest" ? "oldest" : value === "title" ? "title" : "newest",
                 })
               }
-            >
-              <SelectTrigger id="document-sort" className="min-h-11 w-full text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent portalContainer={portalContainer}>
-                <SelectItem value="newest">{t("library.newest")}</SelectItem>
-                <SelectItem value="oldest">{t("library.oldest")}</SelectItem>
-                <SelectItem value="title">{t("library.alphabetical")}</SelectItem>
-              </SelectContent>
-            </Select>
+              options={[
+                { value: "newest", label: t("library.newest") },
+                { value: "oldest", label: t("library.oldest") },
+                { value: "title", label: t("library.alphabetical") },
+              ]}
+            />
           </div>
           <div className="min-w-0 space-y-2">
             <Label htmlFor="document-classification">
               <Tags className="size-4" strokeWidth={1.5} aria-hidden="true" />
               {t("library.type")}
             </Label>
-            <Select
+            <WalletSelect
+              id="document-classification"
               value={filters.classification ?? "all"}
               onValueChange={(value) =>
                 updateFilters({
@@ -267,19 +258,14 @@ function Documents({ identity }: { identity: IdentityMe }) {
                     value === "all" ? undefined : documentClassificationSchema.parse(value),
                 })
               }
-            >
-              <SelectTrigger id="document-classification" className="min-h-11 w-full text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent portalContainer={portalContainer}>
-                <SelectItem value="all">{t("library.allTypes")}</SelectItem>
-                {documentClassificationSchema.options.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`classification.${value}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={[
+                { value: "all", label: t("library.allTypes") },
+                ...documentClassificationSchema.options.map((value) => ({
+                  value,
+                  label: t(`classification.${value}`),
+                })),
+              ]}
+            />
           </div>
           <div className="min-w-0 self-end">
             <div

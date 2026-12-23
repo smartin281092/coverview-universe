@@ -34,8 +34,8 @@ export const explorerGroups = [
     label: copy.explorer.tools,
     links: [
       { href: "/hyperion-3e-pilier", label: hyperionCopy.explorerLabel, status: copy.readable },
-      { href: "/#simuler", label: copy.savingsTool, status: copy.freeTool },
-      { href: "/#inflation", label: copy.inflationTool, status: copy.freeTool },
+      { href: "/bilan-3e-pilier#simuler", label: copy.savingsTool, status: copy.freeTool },
+      { href: "/bilan-3e-pilier#inflation", label: copy.inflationTool, status: copy.freeTool },
       {
         href: "/comparateur-assurance-maladie-2027",
         label: `${healthCopy.toolName} 2027`,

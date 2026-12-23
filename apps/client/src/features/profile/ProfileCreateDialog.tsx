@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +8,7 @@ import {
   managedProfileCreateInputSchema,
   type ManagedProfileCreateInput,
 } from "@coverview/contracts";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Dialog,
@@ -18,11 +19,6 @@ import {
   DialogTitle,
   Input,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from "@coverview/ui";
 import { api } from "../../api";
 import { DocumentFailure } from "../documents/DocumentFailure";
@@ -47,7 +43,6 @@ export function ProfileCreateDialog({
   const controller = useRef(new AbortController());
   const command = useRef<{ input: string; key: string } | null>(null);
   const busy = useRef(false);
-  const [container, setContainer] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const active = new AbortController();
     controller.current = active;
@@ -95,7 +90,6 @@ export function ProfileCreateDialog({
       }}
     >
       <DialogContent
-        ref={setContainer}
         onCloseAutoFocus={(event) => {
           if (returnFocus?.current) {
             event.preventDefault();
@@ -121,21 +115,18 @@ export function ProfileCreateDialog({
         >
           <div className="space-y-2">
             <Label htmlFor="new-profile-kind">{t("workspace.kind")}</Label>
-            <Select
+            <WalletSelect
+              id="new-profile-kind"
               value={kind}
               disabled={create.isPending}
               onValueChange={(value) => {
                 if (value === "person" || value === "legal_entity") form.setValue("kind", value);
               }}
-            >
-              <SelectTrigger id="new-profile-kind" className="min-h-11 w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent portalContainer={container}>
-                <SelectItem value="person">{t("workspace.person")}</SelectItem>
-                <SelectItem value="legal_entity">{t("workspace.entity")}</SelectItem>
-              </SelectContent>
-            </Select>
+              options={[
+                { value: "person", label: t("workspace.person") },
+                { value: "legal_entity", label: t("workspace.entity") },
+              ]}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="new-profile-name">

@@ -8,6 +8,7 @@ import { type DocumentAnalysis, type DocumentSummary } from "@coverview/contract
 import { createDatabase } from "./db/database.js";
 import { createIdentityRepository } from "../modules/identity/identity.repository.js";
 import { createDocumentRepository } from "../modules/document-intelligence/document.repository.js";
+import { createNitroRepository } from "../modules/document-intelligence/wallet-nitro.repository.js";
 import { documents } from "../modules/document-intelligence/document.schema.js";
 import {
   companyOverview,
@@ -335,12 +336,55 @@ it("projects only the current owner's undeleted documents with the same detail/l
   expect((await repository.insuranceCompany(stranger.userId, "axa")).contracts).toEqual([]);
   expect((await repository.insuranceCompany(actor.userId, "allianz")).documents).toEqual([]);
   await expect(repository.get(stranger.userId, doc.id)).rejects.toMatchObject({ statusCode: 404 });
+  const wallet = createNitroRepository(database.pool, repository);
+  const advisor = { admin: true, userId: stranger.userId };
+  const scope = { userId: actor.userId, profileId: "self" };
+  await database.db
+    .update(documents)
+    .set({
+      analysis: analysis(
+        policy("PRIVATE-1") + "\nVol : inclus\nAssistance : non incluse\nExclusion : Course",
+      ),
+    })
+    .where(eq(documents.id, doc.id));
+  expect((await wallet.analysis(actor.userId, "self")).terms).toEqual([]);
+  await database.db
+    .update(documents)
+    .set({ scanVersion: "isolated-test" })
+    .where(eq(documents.id, doc.id));
+  const [reading] = (await wallet.adminFacts(advisor, actor.userId, "self")).terms;
+  expect(reading).toMatchObject({
+    revision: 0,
+    policyId: doc.id,
+    terms: {
+      documentId: doc.id,
+      clauses: [
+        { kind: "included", risk: "Vol", page: 1 },
+        { kind: "missing", risk: "Assistance" },
+        { kind: "excluded", risk: "Course" },
+      ],
+    },
+  });
+  expect((await wallet.analysis(actor.userId, "self")).terms).toEqual([reading]);
+  expect((await wallet.analysis(stranger.userId, "self")).terms).toEqual([]);
+  const correction = { ...scope, ...reading!, terms: { ...reading!.terms, clauses: [] } };
+  await expect(
+    wallet.saveTerms({ admin: false, userId: actor.userId }, randomUUID(), correction),
+  ).rejects.toMatchObject({ statusCode: 403 });
+  await wallet.saveTerms(advisor, randomUUID(), correction);
+  await expect(wallet.saveTerms(advisor, randomUUID(), correction)).rejects.toMatchObject({
+    statusCode: 409,
+  });
+  expect((await wallet.analysis(actor.userId, "self")).terms).toMatchObject([
+    { revision: 1, terms: { clauses: [] } },
+  ]);
   await database.db
     .update(documents)
     .set({ analysis: analysis(policy("PRIVATE-1").replace("AXA", "Assureur inconnu")) })
     .where(eq(documents.id, doc.id));
   const unknownInsurer = await repository.profileContracts(actor.userId, "self");
   expect(unknownInsurer.companies).toEqual([]);
+  expect((await wallet.analysis(actor.userId, "self")).terms).toEqual([]);
   expect(unknownInsurer.unassigned.map((item) => item.id)).toEqual([doc.id]);
   await database.db
     .update(documents)

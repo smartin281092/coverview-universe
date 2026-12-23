@@ -12,6 +12,8 @@ export * from "./client-activities.js";
 import { adminProfileTransferErrorCodes } from "./admin-profile-transfer.js";
 export * from "./admin-profile-transfer.js";
 export * from "./managed-profiles.js";
+export * from "./wallet-nitro.js";
+export * from "./wallet-coverage.js";
 export * from "./profile.js";
 export * from "./profile-completion.js";
 export * from "./companies.js";
@@ -22,7 +24,9 @@ export * from "./action-center.js";
 export * from "./action-realtime.js";
 
 export const livenessSchema = z.object({ status: z.literal("alive") });
-export const readinessSchema = z.object({ status: z.enum(["ready", "not_ready"]) });
+export const readinessSchema = z.object({
+  status: z.enum(["ready", "not_ready"]),
+});
 export const platformErrorCodeSchema = z.enum([
   "PLATFORM_INVALID_REQUEST",
   "PLATFORM_NOT_FOUND",
@@ -80,7 +84,10 @@ export const identityMeSchema = z.object({
   csrfToken: z.string().min(1).max(512),
   permissions: z.array(z.string().min(1).max(200)).max(100),
 });
-export const identityWorkspaceSchema = z.object({ ownerId: identityIdSchema, email: z.email() });
+export const identityWorkspaceSchema = z.object({
+  ownerId: identityIdSchema,
+  email: z.email(),
+});
 export const identityAdminSchema = z.object({ userId: identityIdSchema });
 export const identitySessionsSchema = z.object({
   sessions: z
@@ -103,7 +110,9 @@ export const identitySuccessSchema = z.object({ success: z.literal(true) });
 export const identityLogoutSchema = identitySuccessSchema.extend({
   remoteRevocation: z.enum(["complete", "pending"]),
 });
-export const identityMfaChallengeSchema = z.object({ expiresAt: z.iso.datetime() });
+export const identityMfaChallengeSchema = z.object({
+  expiresAt: z.iso.datetime(),
+});
 // The QR is delivered once to the enrolling user; it must never enter persistent application state.
 export const identityMfaEnrollmentStartSchema = identityMfaChallengeSchema.extend({
   qrCode: z
@@ -148,3 +157,4 @@ export type PlatformErrorCode = z.infer<typeof platformErrorCodeSchema>;
 export * from "./authorizations.js";
 export * from "./admin-profile-contracts.js";
 export * from "./admin-notifications.js";
+export * from "./wallet-analysis.js";

@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Landing from '../components/landing/Landing.astro';
+import { landing as copy } from '../content/fr/landing';
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': 'https://coverview.ch/#organization', name: 'CoverView', url: Astro.site?.href },
+    { '@type': 'WebPage', name: copy.seo.title, url: new URL(Astro.url.pathname, Astro.site).href, inLanguage: 'fr-CH', description: copy.seo.description, publisher: { '@id': 'https://coverview.ch/#organization' } },
+    { '@type': 'FAQPage', mainEntity: copy.faq.items.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) },
+  ],
+};
+---
+<Layout title={copy.seo.title} description={copy.seo.description} structuredData={schema} minimal ownHeader><Landing /></Layout>

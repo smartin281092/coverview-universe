@@ -2,15 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Camera, FileText, FolderOpen, Upload, X } from "lucide-react";
 import type { DocumentSummary } from "@coverview/contracts";
-import {
-  Button,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@coverview/ui";
+import { WalletSelect } from "../nitro/WalletSelect";
+import { Button, Label } from "@coverview/ui";
 
 export type IdentityAttachmentSide = "combined" | "front" | "back";
 
@@ -24,7 +17,6 @@ export function IdentityAttachmentSource({
   disabled,
   loading,
   error,
-  portalContainer,
   onFile,
   onExisting,
   onClear,
@@ -38,7 +30,6 @@ export function IdentityAttachmentSource({
   disabled: boolean;
   loading: boolean;
   error?: string | undefined;
-  portalContainer: HTMLDivElement | null;
   onFile: (file: File) => void;
   onExisting: (document: DocumentSummary) => void;
   onClear: () => void;
@@ -152,32 +143,26 @@ export function IdentityAttachmentSource({
           <FolderOpen className="size-4" aria-hidden="true" />
           {t("identityPiece.existing")}
         </Label>
-        <Select
+        <WalletSelect
+          id={`identity-existing-${side}`}
+          placeholder={t(
+            loading ? "identityPiece.loadingExisting" : "identityPiece.chooseExisting",
+            company ? { context: "company" } : {},
+          )}
           value={document?.id ?? ""}
           disabled={disabled || loading || options.length === 0}
           onValueChange={(id) => {
             const selected = options.find((item) => item.id === id);
             if (selected) onExisting(selected);
           }}
-        >
-          <SelectTrigger id={`identity-existing-${side}`} className="min-h-11 w-full text-sm">
-            <SelectValue
-              placeholder={t(
-                loading ? "identityPiece.loadingExisting" : "identityPiece.chooseExisting",
-                company ? { context: "company" } : {},
-              )}
-            />
-          </SelectTrigger>
-          <SelectContent portalContainer={portalContainer}>
-            {options.map((item) => (
-              <SelectItem key={item.id} value={item.id} className="whitespace-normal break-words">
-                {item.title && item.title !== item.name
-                  ? t("identityPiece.existingOption", { title: item.title, name: item.name })
-                  : item.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          options={options.map((item) => ({
+            value: item.id,
+            label:
+              item.title && item.title !== item.name
+                ? t("identityPiece.existingOption", { title: item.title, name: item.name })
+                : item.name,
+          }))}
+        />
       </div>
       {error && (
         <p role="alert" className="text-sm text-red-700">

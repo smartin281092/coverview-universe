@@ -3,7 +3,7 @@ import { managedProfileIdSchema } from "./managed-profiles.js";
 import texts from "./authorization-texts.json" with { type: "json" };
 
 export const authorizationTexts = texts;
-export const authorizationKindSchema = z.enum(["procuration", "mandate"]);
+export const authorizationKindSchema = z.enum(["procuration", "mandate", "information"]);
 export const authorizationIdSchema = z.string().regex(/^sig_[0-9a-f-]{36}$/);
 export const authorizationPointSchema = z.tuple([
   z.number().min(0).max(1),
@@ -65,6 +65,12 @@ export const authorizationStatusSchema = z.object({
     signedAt: z.iso.datetime().nullable(),
     id: authorizationIdSchema.nullable(),
   }),
+  information: z
+    .object({
+      signedAt: z.iso.datetime().nullable(),
+      id: authorizationIdSchema.nullable(),
+    })
+    .optional(),
   mandate: z.object({
     signedAt: z.iso.datetime().nullable(),
     id: authorizationIdSchema.nullable(),

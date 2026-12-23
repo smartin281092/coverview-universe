@@ -3,7 +3,22 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Download, ArrowLeft, ArrowUpRight, RotateCw, ShieldCheck, Trash2 } from "lucide-react";
+import { RecordRow } from "../features/nitro/RecordRow";
+import {
+  FileText,
+  IdCard,
+  PiggyBank,
+  ReceiptText,
+  Mail,
+  FileQuestion,
+  Download,
+  ArrowLeft,
+  ArrowUpRight,
+  RotateCw,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
+import { WalletSelect } from "../features/nitro/WalletSelect";
 import {
   Button,
   Label,
@@ -13,11 +28,6 @@ import {
   SheetHeader,
   SheetTitle,
   SheetDescription,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
 } from "@coverview/ui";
 import type { IdentityMe } from "@coverview/api-client";
 import { documentCategorySchema, type DocumentRecord } from "@coverview/contracts";
@@ -139,6 +149,7 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
         }}
       />
     );
+  const nitro = import.meta.env.VITE_WALLET_NITRO !== "false";
   const item = query.data;
   const busy = mutation.isPending || reviewPending || assignmentPending;
   const assigned =
@@ -153,25 +164,57 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
   const panelTitle = field
     ? t(`field.${field.labelKey}`)
     : t(`panel.${typeof panel === "string" ? panel : "source"}`);
+  const thumbnails = (
+    <DocumentThumbnails
+      identity={identity}
+      document={item}
+      onOpen={(page) => {
+        setPreviewPage(page);
+        setPreviewOpen(true);
+      }}
+    />
+  );
+  const original = () => {
+    setPreviewPage(1);
+    setPreviewOpen(true);
+  };
   return (
-    <div className="space-y-6">
+    <div className={nitro ? "record-document" : "space-y-6"}>
       <div ref={setPortalContainer} className="contents" />
-      <Link
-        to="/documents"
-        className="wallet-back-link inline-flex min-h-11 items-center gap-2 text-sm font-medium text-indigo-600"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        {t("back")}
-      </Link>
-      <header className="space-y-1">
-        <p className="wallet-page-eyebrow cv-meta text-muted-foreground">
-          {t(`category.${item.category}`)}
-        </p>
-        <h1 className="break-words text-2xl font-medium tracking-tight sm:text-4xl">
-          {item.title ?? t(`classification.${item.classification ?? item.category}`)}
-        </h1>
-        <DocumentLabels document={item} />
-      </header>
+      {nitro ? (
+        <>
+          <div className="record-bar">
+            <Link to="/documents">
+              <ArrowLeft size={20} aria-hidden="true" />
+              {t("back")}
+            </Link>
+          </div>
+          <header className="record-title">
+            <span className="record-tag">{t(`category.${item.category}`)}</span>
+            <h1>{item.title || t(`classification.${item.classification ?? item.category}`)}</h1>
+            <DocumentLabels document={item} />
+          </header>
+        </>
+      ) : (
+        <>
+          <Link
+            to="/documents"
+            className="wallet-back-link inline-flex min-h-11 items-center gap-2 text-sm font-medium text-indigo-600"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {t("back")}
+          </Link>
+          <header className="space-y-1">
+            <p className="wallet-page-eyebrow cv-meta text-muted-foreground">
+              {t(`category.${item.category}`)}
+            </p>
+            <h1 className="break-words text-2xl font-medium tracking-tight sm:text-4xl">
+              {item.title ?? t(`classification.${item.classification ?? item.category}`)}
+            </h1>
+            <DocumentLabels document={item} />
+          </header>
+        </>
+      )}
       {item.companyId && <InsuranceCompanyLink companyId={item.companyId} />}
       {item.profileAssignment != null && (
         <DocumentProfileAssignment
@@ -181,16 +224,19 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
           onPendingChange={setAssignmentPending}
         />
       )}
-      <DocumentThumbnails
-        identity={identity}
-        document={item}
-        onOpen={(page) => {
-          setPreviewPage(page);
-          setPreviewOpen(true);
-        }}
-      />
+      {nitro ? (
+        <RecordRow
+          icon={<FileText />}
+          title={t("capture.openOriginal")}
+          sub={item.name}
+          disabled={!item.canDownload}
+          onClick={original}
+        />
+      ) : (
+        thumbnails
+      )}
       {item.analysis && (
-        <section className="space-y-4">
+        <section className={nitro ? "record-analysis" : "space-y-4"}>
           <div className="space-y-2">
             <h2 className="text-xl font-medium">{t("extractedTitle")}</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">{t("extractedHelp")}</p>
@@ -244,7 +290,11 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
         </section>
       )}
       <section
-        className="flex flex-wrap items-start justify-between gap-4 border-y border-border py-4"
+        className={
+          nitro
+            ? "record-box record-processing"
+            : "flex flex-wrap items-start justify-between gap-4 border-y border-border py-4"
+        }
         aria-label={t("processing")}
       >
         <div className="flex min-w-0 gap-3">
@@ -333,10 +383,13 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
       {download.isError && (
         <DocumentFailure error={download.error} onRetry={() => download.mutate()} />
       )}
-      <div className="flex flex-wrap gap-3">
-        <Button variant="outline" disabled={!item.canDownload} onClick={() => setPreviewOpen(true)}>
-          {t("capture.openOriginal")}
-        </Button>
+      {nitro && thumbnails}
+      <div className={nitro ? "record-actions" : "flex flex-wrap gap-3"}>
+        {!nitro && (
+          <Button variant="outline" disabled={!item.canDownload} onClick={original}>
+            {t("capture.openOriginal")}
+          </Button>
+        )}
         <Button
           variant="outline"
           disabled={!item.canDownload || download.isPending}
@@ -367,7 +420,13 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
           </Button>
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+      <div
+        className={
+          nitro
+            ? "record-files"
+            : "flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4"
+        }
+      >
         <div className="min-w-0 flex-1 space-y-2">
           <p className="break-words text-xs text-muted-foreground">
             {t("filenameMeta", {
@@ -402,8 +461,13 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
         }}
       >
         <SheetContent
+          side={nitro ? "bottom" : "right"}
           portalContainer={portalContainer}
-          className="overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[side=right]:w-full sm:max-w-lg"
+          className={
+            nitro
+              ? "record-sheet"
+              : "overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[side=right]:w-full sm:max-w-lg"
+          }
           showCloseButton
           closeLabel={t("close")}
         >
@@ -479,22 +543,17 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
               }}
             >
               <Label htmlFor="document-category">{t("categoryLabel")}</Label>
-              <Select
+              <WalletSelect
+                id="document-category"
                 value={category}
                 disabled={busy}
                 onValueChange={(value) => setCategory(documentCategorySchema.parse(value))}
-              >
-                <SelectTrigger id="document-category" className="min-h-11 w-full text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent portalContainer={portalContainer}>
-                  {documentCategorySchema.options.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {t(`category.${category}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={documentCategorySchema.options.map((value) => ({
+                  value,
+                  label: t(`category.${value}`),
+                  icon: categoryIcons[value],
+                }))}
+              />
               {item.analysis?.evidence && (
                 <blockquote className="break-words border-l-2 border-border pl-4 text-sm text-muted-foreground">
                   {item.analysis.evidence.text}
@@ -571,6 +630,15 @@ function DocumentDetails({ identity, id }: { identity: IdentityMe; id: string })
     </div>
   );
 }
+const categoryIcons = {
+  identity: <IdCard />,
+  insurance: <ShieldCheck />,
+  pension: <PiggyBank />,
+  invoice: <ReceiptText />,
+  correspondence: <Mail />,
+  unknown: <FileQuestion />,
+};
+
 export function DocumentDetailsPage() {
   const { documentId } = useParams({ from: "/documents/$documentId" });
   return (

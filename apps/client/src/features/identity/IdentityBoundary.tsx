@@ -5,6 +5,7 @@ import { AccessDeniedState, Button, LoadingState, SessionExpiredState } from "@c
 import type { IdentityMe } from "@coverview/api-client";
 import { api } from "../../api";
 import { identityOptions } from "./session-state";
+import { WalletSignIn } from "../nitro/WalletSignIn";
 import { IdentityFailure } from "./IdentityFailure";
 
 // A continuation brings the person back to a precise journey after login (activation).
@@ -61,15 +62,16 @@ export function IdentityBoundary({
     );
   }
   if (!identity.data) {
+    const href = api.loginUrl("wallet", continuation ? { continuation } : {});
+    if (import.meta.env.VITE_WALLET_NITRO !== "false")
+      return <WalletSignIn signedOut={signedOut} href={href} />;
     return (
       <SessionExpiredState
         title={signedOut?.title ?? t("identity.signedOutTitle")}
         description={signedOut?.description ?? t("identity.signedOutDescription")}
         action={
           <Button asChild>
-            <a href={api.loginUrl("wallet", continuation ? { continuation } : {})}>
-              {t("identity.login")}
-            </a>
+            <a href={href}>{t("identity.login")}</a>
           </Button>
         }
       />

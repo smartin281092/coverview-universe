@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-17",
+  "records": [
+    {
+      "file": "helvetia.svg",
+      "source": "https://www.helvetia.com/content/dam/os/ch/web/assets/graphics-and-icons/system/logo/helvetia-logo-rgb.svg",
+      "note": "En-tête suisse.",
+      "sha256": "51bda2676ff874186c2e66e2b2c3066075b9a287bcc096618ce556b203a31b9b"
+    },
+    {
+      "file": "atupri.svg",
+      "source": "https://a.storyblok.com/f/253863/98x35/f0cb32645a/logo-default.svg",
+      "note": "En-tête de https://atupri.ch/fr.",
+      "sha256": "a2fe6715f707585b8ddb790db3844719081bdc81551b04c27ebb5420a49a117f"
+    },
+    {
+      "file": "swica.svg",
+      "source": "https://www.swica.ch/swica.svg",
+      "note": "En-tête de https://www.swica.ch/fr/private.",
+      "sha256": "ae4519e82010362ec82b17ea444f2df713dc15c4f7d1c77deb7a643c4eea62ea"
+    },
+    {
+      "file": "zurich.svg",
+      "source": "https://www.zurich.ch/res/cb_4ad42a00038434/sites/zurich/main.css",
+      "note": "Logo horizontal de l’en-tête, viewBox aux dimensions du dessin.",
+      "sha256": "b6be403e85b70ae8a0e91778dc5da1f87b8c35be7b3aef35edb9447fc6561ead"
+    },
+    {
+      "file": "vaudoise.svg",
+      "source": "https://www.vaudoise.ch/ResourcePackages/Vaudoise/assets/dist/fonts/va-cms-icon-font.svg",
+      "note": "Glyphe logo E962 et vert de l’en-tête de https://www.vaudoise.ch/fr.",
+      "sha256": "802550fa86b288e56315410e1bab54d67007380cff1a98c83188f9accbd11c79"
+    },
+    {
+      "file": "mobiliere.svg",
+      "source": "https://www.mobiliere.ch/logos/mobiliar-fr.svg?v=20260129",
+      "note": "Lettrage français sur fond transparent, rouge signature de l’en-tête suisse.",
+      "sha256": "913f6d202bc6e16b4749cd94473d3efec0b789a1613cb3c9695613c53704de0b"
+    },
+    {
+      "file": "liechtenstein-life.svg",
+      "source": "https://liechtensteinlife.com/downloads/publications/de/liechtensteinlife-2026-pai.pdf#page=2",
+      "note": "Symbole et lettrage extraits par extraire-marque-ll.py. Noir et teinte berry #80044c du site https://liechtensteinlife.com/fr-CH/markets/ch.",
+      "sha256": "c844bcf2d33403f57edfe0addb3b3ff79ae5ab91dfd18303d56168c24c38ac8a"
+    }
+  ]
+}

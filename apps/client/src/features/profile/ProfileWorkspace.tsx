@@ -324,7 +324,6 @@ export function ProfileWorkspace({
                     requestedStep={requestedStep}
                     onStepChange={onStepChange}
                     onBridge={onBridge}
-                    portalContainer={portalContainer}
                     blocked={editorBlocked}
                   />
                 )}

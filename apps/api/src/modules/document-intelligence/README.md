@@ -8,6 +8,12 @@ S-042a ajoute le dépôt, la conservation et la revue des documents dans Wallet.
 
 État : **en cours**, reprise après la [livraison partielle du 9 septembre 2026](../../../../../roadmap/evidence/S-042a-ship-2026-09-09.md). La [capture et relecture du passeport](../../../../../roadmap/evidence/document-capture.md) complètent la recette ; aucune clôture globale déduite de cette extension.
 
+## Garanties du Wallet Nitro
+
+Le [plan du Wallet](../../../../../roadmap/plans/wallet-nitro.plan.md) décrit la fiche contrat. Sans fiche enregistrée, l’API lit les pages déjà disponibles de la police émise retenue pour ce contrat et ce profil. Elle ne relance aucun traitement. Les extraits explicites indiquent la page et les conditions. Les valeurs identifiables, par exemple une franchise de 0 CHF, gardent leur unité et leur période. Une prestation absente de la lecture ou avec des statuts contradictoires reste à vérifier. La liste indicative par famille ne fixe aucun statut contractuel.
+
+La révision 0 correspond à la lecture initiale. Seul l’Admin peut valider ou corriger les prestations et les valeurs via `/admin/wallet/terms`. Le registre existant conserve la révision par contrat et profil. Une liste explicitement vidée reste vide. Le relevé de prévoyance peut aussi fournir des montants de prestations quand aucune clause correspondante ne les précise. Les limites sont de 200 clauses, 12 valeurs par clause et 1 Mio pour la requête Admin. Le client peut préparer une demande d’ajout ou de modification. Elle passe dans le suivi habituel après son envoi, sans modifier le contrat.
+
 ## Parcours et frontières
 
 La [conclusion Partner](../partner-workspace/docs/conclusion.md) peut référencer une correspondance ordinaire explicitement partagée par son propriétaire Wallet. `document.correspondence.ts` borne les candidats au sujet canonique autorisé, au scan et à l’analyse disponibles ; aucune qualification de police n’est inventée. Le téléchargement partagé réévalue les droits avant/après lecture et l’original reste retenu. Partage, retrait et invalidation sont propriétaires Partner.

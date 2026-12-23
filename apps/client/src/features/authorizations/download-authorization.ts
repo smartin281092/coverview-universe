@@ -17,9 +17,9 @@ export async function downloadAuthorization(
 ) {
   // Browser font fallback preserves names and legal text beyond WinAnsi. The
   // immutable JSON remains attached because raster pages are not searchable text.
-  const family = getComputedStyle(document.documentElement)
-    .getPropertyValue("--cv-font-sans")
-    .trim();
+  const family =
+    getComputedStyle(document.documentElement).getPropertyValue("--cv-font-sans").trim() ||
+    "WalletInter, sans-serif";
   await Promise.all([400, 600].map((weight) => document.fonts.load(`${weight} 10px ${family}`)));
   await document.fonts.ready;
   const width = 595.28;

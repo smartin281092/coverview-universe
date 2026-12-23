@@ -19,17 +19,8 @@ import {
   type ProfileSectionSaveInput,
   type ProfileSectionValues,
 } from "@coverview/contracts";
-import {
-  Button,
-  Input,
-  Label,
-  LoadingState,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@coverview/ui";
+import { WalletSelect } from "../nitro/WalletSelect";
+import { Button, Input, Label, LoadingState } from "@coverview/ui";
 import { api } from "../../api";
 import { forgetIdentity } from "../identity/session-state";
 import {
@@ -108,7 +99,6 @@ export function ProfileSectionEditor({
   requestedStep,
   onStepChange,
   onBridge,
-  portalContainer,
   blocked,
 }: {
   identity: IdentityMe;
@@ -117,7 +107,6 @@ export function ProfileSectionEditor({
   requestedStep?: ProfileViewStep | undefined;
   onStepChange: (step: ProfileViewStep) => void;
   onBridge: (bridge: ProfileEditorBridge | null) => void;
-  portalContainer: HTMLElement | null;
   blocked: boolean;
 }) {
   const { t } = useTranslation("profile");
@@ -414,7 +403,9 @@ export function ProfileSectionEditor({
               >
                 <Label htmlFor={`section-${field}`}>{fieldLabel(field)}</Label>
                 {choices[field] ? (
-                  <Select
+                  <WalletSelect
+                    id={`section-${field}`}
+                    aria-invalid={Boolean(form.formState.errors[field])}
                     value={values[field] || (field === "currency" ? "CHF" : "empty")}
                     onValueChange={(value) =>
                       form.setValue(field, value === "empty" ? "" : value, {
@@ -423,25 +414,16 @@ export function ProfileSectionEditor({
                         shouldValidate: true,
                       })
                     }
-                  >
-                    <SelectTrigger
-                      id={`section-${field}`}
-                      className="min-h-11 w-full text-base"
-                      aria-invalid={Boolean(form.formState.errors[field])}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent portalContainer={portalContainer}>
-                      {field !== "currency" && (
-                        <SelectItem value="empty">{t("review.empty")}</SelectItem>
-                      )}
-                      {choices[field].map((value) => (
-                        <SelectItem value={value} key={value}>
-                          {field === "currency" ? value : t(`workspace.options.${value}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    options={[
+                      ...(field === "currency"
+                        ? []
+                        : [{ value: "empty", label: t("review.empty") }]),
+                      ...choices[field].map((value) => ({
+                        value,
+                        label: field === "currency" ? value : t(`workspace.options.${value}`),
+                      })),
+                    ]}
+                  />
                 ) : noteFields.has(field) ? (
                   <textarea
                     id={`section-${field}`}

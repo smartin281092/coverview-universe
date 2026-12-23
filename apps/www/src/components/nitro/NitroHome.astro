@@ -1,0 +1,170 @@
+---
+import { nitro as c } from '../../content/fr/nitro';
+import Action from './Action.astro';
+import Partners from './Partners.astro';
+import { mail } from './links';
+const { insurance, retirement, business, adviser, fees } = c;
+---
+<div class="n-page">
+  <section id="ouverture" class="n-section hero n-hero" data-section={c.home}>
+    <div class="n-wrap n-head-grid">
+      <div class="n-headline">
+        <p class="n-kicker">{c.kicker}</p>
+        <h1>{c.title[0]} <span data-nitro-word="assurances">{c.title[1]}</span><br />{c.title[2]} <span data-nitro-word="retraite">{c.title[3]}</span></h1>
+        <p>{c.intro}</p>
+        <nav class="n-cv-doors" aria-label={c.choose}>
+          {c.profiles.map(({ id, src, title, question, label }) => (
+            <a class="n-profile-card" href={`#${id}`}>
+              <span class="n-profile-art" aria-hidden="true">
+                <span class="n-profile-disc" data-skin={id}><canvas class="n-art"></canvas></span>
+                <img alt="" src={src} width="600" height="900" draggable="false" />
+              </span>
+              <span class="n-profile-caption">
+                <span class="n-profile-title">{title}</span>
+                <span class="n-profile-question">{question}</span>
+              </span>
+              <span class="n-profile-link">{label} <span aria-hidden="true">↓</span></span>
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div class="n-stage n-cv-mark" aria-hidden="true">
+        <div class="n-mark"></div>
+        <canvas class="n-art"></canvas>
+        <img class="n-cv-person" src={c.profiles[0].src} alt="" width="600" height="900" draggable="false" />
+      </div>
+    </div>
+  </section>
+  <Partners />
+  <section id="assurances" class="n-section" data-section={insurance.title}>
+    <div class="n-wrap">
+      <div class="n-intro" data-part={insurance.title}>
+        <div><h2>{insurance.title}</h2></div>
+        <p>{insurance.intro}</p>
+      </div>
+      <div class="n-grid">
+        <div class="n-card n-body">
+          <div class="glass-pane estimate" data-error={insurance.invalid}>
+            <div class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4.5" y="2.5" width="15" height="19" rx="3"/>
+                <path d="M8 7.5h8M8 12h.3m3.55 0h.3m3.55 0h.3M8 16.5h.3m3.55 0h.3m3.55 0h.3"/>
+              </svg>
+            </div>
+            <h3>{insurance.question[0]} <span class="premium-period">{insurance.question[1]}</span></h3>
+            <p>{insurance.help}</p>
+            {([[insurance.monthly, 'mensuel'], [insurance.annual, 'annuel']] as const).map(([label, id]) => (
+              <div class="money">
+                <label for={id}>{label}</label>
+                <input type="number" step="0.01" min="0" id={id} inputmode="decimal" placeholder="0" />
+                <span>CHF</span>
+              </div>
+            ))}
+            <div class="result"><span>{insurance.total}</span><output for="mensuel annuel" id="total">0 CHF</output></div>
+            <p>{insurance.note}</p>
+          </div>
+        </div>
+        <div class="n-card n-body n-content">
+          <p class="copy">{insurance.description}</p>
+          <div class="actions">
+            <Action label={insurance.cta} open="photos" primary />
+            <Action label={insurance.talk} open="rendez-vous" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="retraite" class="n-section" data-section={retirement.title}>
+    <div class="n-wrap">
+      <div class="n-intro" data-part={retirement.title}>
+        <div><h2>{retirement.title}</h2></div>
+        <p>{retirement.intro}</p>
+      </div>
+      <div class="n-grid">
+        <div class="n-card n-body">
+          <div class="n-bars" data-part={retirement.caption}>
+            <small>{retirement.caption}</small>
+            {retirement.periods.map((period, i) => {
+              const cost = Math.round(100 * 1.04 ** (15 * i));
+              return <div class="n-stat">
+                <span>{period}</span><span></span><strong data-count={cost}>{cost}</strong><span>CHF</span>
+              </div>;
+            })}
+          </div>
+        </div>
+        <div class="n-card n-body n-content">
+          <div class="actions">
+            <Action href={retirement.tool} label={retirement.simulate} tool="retraite" primary />
+            <Action href={retirement.comparator} label={retirement.compare} tool="comparatif" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="independants" class="n-section" data-section={business.kicker}>
+    <div class="n-wrap">
+      <div class="n-intro" data-part={business.kicker}>
+        <div>
+          <p class="n-kicker">{business.kicker}</p>
+          <h2>{business.title[0]}<br /><span>{business.title[1]}</span></h2>
+          <div class="actions">
+            <Action open="prevoyance" label={business.cta} primary />
+            <Action href={business.url} label={business.source} />
+          </div>
+        </div>
+        <p>{business.intro}</p>
+      </div>
+    </div>
+  </section>
+  <section id="conseiller" class="n-section n-interlude" data-section={adviser.name}>
+    <div class="n-wrap n-mini">
+      <div>
+        <h2>{adviser.name}</h2>
+        <p class="copy">{adviser.intro}</p>
+        <div class="actions">
+          <Action open="photos" label={adviser.send} />
+          <Action open="rendez-vous" label={c.review} primary />
+        </div>
+      </div>
+      <img class="n-avatar" src="/assets/sebastien.webp" alt={adviser.name} width="240" height="240" loading="lazy" />
+    </div>
+  </section>
+  <section id="prix" class="n-section" data-section={fees.kicker}>
+    <div class="n-wrap">
+      <div class="n-intro" data-part={fees.kicker}>
+        <div>
+          <p class="n-kicker">{fees.kicker}</p>
+          <h2>{fees.title[0]} <span>{fees.title[1]}</span></h2>
+          <div class="actions">
+            <Action href={c.notice} label={fees.disclosure} />
+            <Action href={mail('fees')} label={fees.ask} />
+          </div>
+        </div>
+        <p>{fees.intro}</p>
+      </div>
+    </div>
+  </section>
+  <section id="questions" class="n-section" data-section={c.questions}>
+    <div class="n-wrap n-grid n-faq">
+      <h2>{c.questions}</h2>
+      <div class="faq-list">
+        {c.faq.map(({ question, answer, link }, i) => (
+          <details id={i === 0 ? 'garder-assureur' : undefined}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+            {link && <Action href={link.href} label={link.label} />}
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section id="suite" class="n-section" data-section={c.book}>
+    <div class="n-wrap n-cta">
+      <h2>{c.cta}</h2>
+      <button type="button" class="n-pill black" data-open="rendez-vous">{c.book}</button>
+    </div>
+  </section>
+</div>
+<script>
+  import './home';
+</script>

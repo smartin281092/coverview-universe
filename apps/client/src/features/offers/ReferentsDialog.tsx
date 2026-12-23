@@ -12,6 +12,7 @@ import {
   type ReferentProfile,
   type ReferentUpdate,
 } from "@coverview/contracts/partner";
+import { WalletSelect } from "../nitro/WalletSelect";
 import {
   Button,
   Label,
@@ -23,7 +24,6 @@ import {
   LoadingState,
   ErrorState,
   EmptyState,
-  SelectField,
 } from "@coverview/ui";
 import { api } from "../../api";
 import { partnerApi } from "../../partner-api";
@@ -106,7 +106,7 @@ function SelectionForm({
       <fieldset disabled={pending || uncertain} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="referent-advisor">{t("referents.choose")}</Label>
-          <SelectField
+          <WalletSelect
             id="referent-advisor"
             value={form.watch("advisor")}
             placeholder={t("referents.choose")}
@@ -254,7 +254,7 @@ export function ReferentsDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="referent-profile">{t("referents.profile")}</Label>
-                <SelectField
+                <WalletSelect
                   id="referent-profile"
                   value={profileId}
                   disabled={profiles.isPending || profiles.isError}
@@ -271,7 +271,7 @@ export function ReferentsDialog({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="referent-category">{t("referents.category")}</Label>
-                <SelectField
+                <WalletSelect
                   id="referent-category"
                   value={category}
                   onValueChange={(value) => {
