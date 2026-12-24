@@ -4,12 +4,12 @@ Mise en ligne du comparateur : [deploy-comparator](../../roadmap/plans/deploy-co
 
 ## Cible
 
-- Serveur `cv-staging-01` (`179.237.74.21`), accès `ssh -i ~/.ssh/cv-workload-admin-2026-07.pem ubuntu@179.237.74.21`, commandes Docker en `sudo`.
-- Pile Compose `coverview-astra` dans `/opt/coverview-astra`.
-  - `compose.yml`, `www.Caddyfile` et `apps.Caddyfile` de ce dossier, copiés depuis la version déployée. Le Caddyfile du site est monté : retirer la redirection temporaire de `/` ne demande pas de nouvelle image.
-  - `.env` (réglages, [.env.example](.env.example)) et `api.env` (secrets de l’API, [api.env.example](api.env.example)), mode 0600 tous deux.
-- Routage par le Traefik de Coolify (`coolify-proxy`, réseau `coolify`, résolveur `letsencrypt`). Coolify ne gère pas cette pile.
-- Images `ghcr.io/smartin281092/coverview-astra-api`, `-www` et `-apps`, étiquetées par le commit (`RELEASE`), construites sur le serveur depuis `git archive` du commit.
+Depuis le 18 décembre 2026, la production tourne sur le VPS Lite Infomaniak dédié à CoverView. L’ancienne instance Horizon a été retirée. Ne plus utiliser ses adresses ni ses clés, même pour un test.
+
+- Sur le poste opérateur, consulter `G:\Sauvegardes\Horizon-20261218\RECOVERY.md` pour l’adresse, le nom de machine et les clés publiques enregistrées. Utiliser la section CoverView et la fonction `Get-VpsOptions` de `Outils/stage.ps1` avec la vérification stricte des clés SSH. Contrôler le nom d’hôte avant toute modification. Conserver le même contrôle pour les transferts.
+- Dans `/opt/coverview-astra`, vérifier `sudo docker compose ps` et `sudo docker compose config --images`. Garder ensemble `compose.yml`, **`compose.override.yml`**, les deux fichiers Caddy et les fichiers privés `.env`, `api.env` et `minio.env` en mode 0600.
+- Le fichier de surcharge fixe les images de chaque service et les volumes externes. Le proxy Traefik existant gère HTTPS séparément. Le fichier `www.Caddyfile` est monté sur le site public.
+- La [livraison Nitro](../../roadmap/evidence/nitro-2026-12-24.md) décrit les contrôles et la restauration de la version précédente.
 
 | Adresse | Service |
 |---|---|
@@ -20,14 +20,7 @@ Mise en ligne du comparateur : [deploy-comparator](../../roadmap/plans/deploy-co
 
 ## Construire une version
 
-Depuis la racine du dépôt, `<sha>` = commit court :
-
-```bash
-git archive --format=tar.gz -o release.tar.gz <sha>
-scp -i ~/.ssh/cv-workload-admin-2026-07.pem release.tar.gz ubuntu@179.237.74.21:/tmp/coverview-astra-<sha>.tar.gz
-```
-
-Sur le serveur, dans un répertoire temporaire où l’archive est décompressée :
+Produire une archive du commit de livraison avec `git archive`. Sur un moteur Linux amd64, extraire les sources dans un dossier vide et y construire les images suivantes. Remplacer `<sha>` par le commit court et renseigner les paramètres publics indiqués ci-dessous avant la construction.
 
 ```bash
 sudo docker build -f deploy/docker/api.Dockerfile -t ghcr.io/smartin281092/coverview-astra-api:<sha> .
@@ -37,21 +30,11 @@ sudo docker build -f deploy/docker/www.Dockerfile --build-arg PUBLIC_API_URL=htt
 
 Comptes ouverts, le site est construit avec les demandes et les liens de Wallet : ajouter `--build-arg PUBLIC_REQUESTS_ENABLED=true --build-arg PUBLIC_WALLET_URL=https://wallet.coverview.ch`.
 
+Exporter les images testées avec `docker image save --platform=linux/amd64`. Comparer les sommes SHA-256 avant et après le transfert SSH authentifié, puis charger les images avec `sudo docker load`. Vérifier les identifiants et les étiquettes. Conserver les images précédentes.
+
 ## Secrets
 
-Jamais affichés, jamais versionnés (G-04) ; `api.env` est lu par l’API seule.
-
-- **Session** : générée sur le serveur.
-
-```bash
-echo "AUTH_SESSION_SECRET=$(openssl rand -base64 32)" | sudo tee -a /opt/coverview-astra/api.env >/dev/null
-```
-
-- **Clés de fournisseurs** (WorkOS production, Resend) : saisies par le titulaire du compte, à l’invite masquée, une clé par commande.
-
-```bash
-ssh -t -i ~/.ssh/cv-workload-admin-2026-07.pem ubuntu@179.237.74.21 'read -rsp "Nom de la clé : " k && echo && read -rsp "Valeur : " v && echo && echo "$k=$v" | sudo tee -a /opt/coverview-astra/api.env >/dev/null && sudo chmod 600 /opt/coverview-astra/api.env && echo "enregistrée"'
-```
+La configuration de production reste sur le VPS. Le titulaire gère les secrets via une session SSH authentifiée. Ne jamais les afficher, les versionner ni les inclure dans les images. Conserver les valeurs actives lors d’une livraison. Pour une première installation, générer le secret de session sur le serveur avec 32 octets aléatoires encodés en base64.
 
 Clés attendues : `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `RESEND_API_KEY`. Une clé modifiée se remplace en éditant `api.env` ; `docker compose up -d` relance l’API avec les nouvelles valeurs.
 
@@ -67,15 +50,16 @@ pg_dump --data-only -Fc -t 'health_*' -T health_recommendation_commands -T healt
 sudo docker compose exec -T postgres pg_restore -U coverview -d coverview --data-only --disable-triggers --single-transaction < health.dump
 ```
 
-- **Sauvegarde** avant toute migration : `sudo docker compose exec -T postgres pg_dump -U coverview -d coverview -Fc > /var/backups/coverview-astra/<horodatage>.dump` (mode 0600), copie chiffrée `age` hors fournisseur.
+- **Sauvegarde avant migration.** Dans un répertoire réservé à root sous `/var/backups/coverview-astra` (0700, fichiers 0600), sauvegarder la base avec `pg_dump -Fc`, Redis, les documents, la configuration privée et les références exactes des images. Vérifier les sommes de contrôle. Tester la restauration et les migrations sur une instance PostgreSQL éphémère sans réseau. Prévoir la copie chiffrée hors fournisseur selon les autorisations d’export. Consigner séparément les copies réellement faites.
 
 ## Mettre en ligne et vérifier
 
-```bash
-cd /opt/coverview-astra && sudo docker compose up -d
-```
+1. Comparer le journal Drizzle actif avec le préfixe des migrations de la livraison, dates et empreintes comprises. Vérifier les trois étiquettes dans une copie de `compose.override.yml` et `RELEASE` dans une copie de `.env`. La valeur de `RELEASE` seule ne change pas les images fixées. Comparer la configuration effective sans afficher les secrets.
+2. Exécuter les migrations avec l’image API candidate. Vérifier le journal final et installer les deux fichiers validés. Conserver les volumes externes, les services de stockage et les réseaux.
+3. Depuis `/opt/coverview-astra`, utiliser `sudo docker compose up -d --no-build --no-deps --pull never --wait --wait-timeout 145 api`, puis la même commande pour `apps www`. Contrôler les images et l’état des sept services.
 
-- `https://coverview.ch/` répond 200 et sert l’accueil complet ; le comparateur reste accessible dans le menu.
+- `https://coverview.ch/` répond 200 et sert l’accueil complet. Le comparateur reste accessible depuis le pied de page.
+
 - `https://api.coverview.ch/health` répond `{"status":"ready"}`.
 - Pré-vol de `https://api.coverview.ch/api/public/h3/contact` depuis `https://horizon3.finance` : 204 avec cette origine.
 - Un ancien sous-domaine répond 302 vers `https://coverview.ch/`.
@@ -101,16 +85,11 @@ Depuis le 21 octobre 2026 ([plan](../../roadmap/plans/documents-production-2026-
 5. **Clé OpenAI** : saisie par le titulaire ; la lecture automatique exige le DPA d’OpenAI (LLM-06).
 6. `.env` : `DOCUMENTS_ENABLED=true`, puis `sudo docker compose up -d`. Contrôles : `GET /documents/identity-attachment` répond 401 sans session ; dépôt réel depuis Wallet.
 
-**Sauvegarde des originaux**, avec celle de la base : archive du volume (`sudo docker run --rm -v coverview-astra_minio-data:/data:ro -v /var/backups/coverview-astra:/backup alpine tar czf /backup/<horodatage>-minio.tgz -C /data .`), puis copie chiffrée `age` hors fournisseur. La clé de chiffrement n’est jamais dans cette archive.
-
-**Retour arrière** : `DOCUMENTS_ENABLED=false`, puis `sudo docker compose up -d`. Les originaux restent dans `minio-data`.
+**Sauvegarde des originaux.** Vérifier les montages réels avant toute copie. Depuis la migration du VPS, les volumes externes utilisés pour MinIO et Redis sont `coverview-astra_minio-live-01` et `coverview-astra_redis-live-01`. La clé de chiffrement doit rester séparée de l’archive des originaux.
 
 ## Retour arrière
 
-1. Surfaces : retirer `COMPOSE_PROFILES=apps` de `.env`, puis `sudo docker compose up -d` et `sudo docker compose rm -sf apps` ; les routes fermées reprennent. Comptes : `AUTH_ENABLED=false`.
-2. Version : `RELEASE=<version précédente>` dans `.env`, puis `sudo docker compose up -d`. Les migrations sont additives : la base reste lisible par la version précédente.
-3. Ancien produit : `cd /opt/coverview-astra && sudo docker compose down` (volumes conservés, pas de `-v`), puis `sudo docker start` des anciens conteneurs listés au [journal de mise en ligne](../../roadmap/plans/deploy-comparator.plan.md#journal-de-vérification). Traefik reprend leurs routes dès leur démarrage.
-4. Données : sauvegardes dans `/var/backups/coverview-astra` et chiffrées hors fournisseur ; celles de l’ancien produit dans `/var/backups/coverview-legacy`.
+Restaurer les versions précédentes de `.env` et `compose.override.yml` protégées avant la bascule. Vérifier les images effectives et relancer uniquement les services applicatifs avec `sudo docker compose up -d --no-deps --no-build --pull never --wait --wait-timeout 145 api apps www`. Refaire les contrôles publics. Conserver le schéma compatible et les données. Voir les [versions exactes de repli pour Nitro](../../roadmap/evidence/nitro-2026-12-24.md).
 
 ## Formulaires publics — 26 novembre 2026
 
