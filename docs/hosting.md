@@ -1,5 +1,9 @@
 # Hébergement CoverView
 
+## Production actuelle depuis le 18 décembre 2026
+
+CoverView est hébergé sur un VPS Lite Infomaniak dédié. Le propriétaire a confirmé la migration. L’ancienne instance Horizon et ses adresses sont retirées. Les indications historiques ci-dessous ne doivent plus servir à se connecter. Pour les clés d’hôte, les volumes, les versions Docker et le repli, suivre le [runbook du VPS](../deploy/production/README.md#cible).
+
 ## HOST-01 — Cible et périmètre protégé
 
 Décision utilisateur du 2026-09-05 : hébergement sur **Infomaniak Public Cloud**, via le projet accessible dans **Horizon**. Domaine **coverview.ch**, géré chez Infomaniak. L'utilisateur indique être connecté ; l'accès, les IDs de projet et la région n'ont pas été vérifiés pendant l'initialisation documentaire.
