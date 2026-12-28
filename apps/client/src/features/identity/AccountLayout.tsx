@@ -1,47 +1,26 @@
 import type { ReactNode } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { MonitorSmartphone, ShieldCheck, UserRound } from "lucide-react";
-import { AccountLayout as SharedAccountLayout } from "@coverview/ui";
-import { identityOptions } from "./session-state";
+import { ArrowLeft } from "lucide-react";
+import { contractsSearch } from "../nitro/routes";
+import { useWalletProfileScope } from "../profile/use-wallet-profile-scope";
+import { usePassiveIdentity } from "./session-state";
+import "../nitro/font.css";
+import "../nitro/settings.css";
 
 export function AccountLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const client = useQueryClient();
-  const identity = useQuery({ ...identityOptions(client), enabled: false });
-  if (identity.data === null && import.meta.env.VITE_WALLET_NITRO !== "false")
-    return <>{children}</>;
-  const items = [
-    { key: "account", icon: UserRound },
-    { key: "access", icon: ShieldCheck },
-    { key: "devices", icon: MonitorSmartphone },
-  ];
+  const { scope } = useWalletProfileScope();
+  const identity = usePassiveIdentity();
+  if (!identity.data) return <>{children}</>;
   return (
-    <SharedAccountLayout
-      layout="tabs"
-      title={t("identity.accountTitle")}
-      eyebrow={t("accountIntro.eyebrow")}
-      description={t("identity.accountDescription")}
-      heading={
-        <header className="space-y-3">
-          <p className="wallet-page-eyebrow cv-meta text-muted-foreground">
-            {t("accountIntro.eyebrow")}
-          </p>
-          <h1 className="cv-app-heading">{t("identity.accountTitle")}</h1>
-          <p className="max-w-2xl text-muted-foreground">{t("identity.accountDescription")}</p>
-        </header>
-      }
-      details={
-        identity.data === null
-          ? items.map(({ key, icon: Icon }) => ({
-              title: t(`accountIntro.${key}.title`),
-              description: t(`accountIntro.${key}.description`),
-              icon: <Icon />,
-            }))
-          : []
-      }
-    >
+    <div className="nitro-settings">
+      <Link to="/" search={contractsSearch(scope)}>
+        <ArrowLeft size={20} strokeWidth={1.5} aria-hidden="true" />
+        {t("accountTabs.contracts")}
+      </Link>
+      <h1>{t("accountTabs.title")}</h1>
       {children}
-    </SharedAccountLayout>
+    </div>
   );
 }

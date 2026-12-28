@@ -290,7 +290,7 @@ export default function HealthComparator({
         pathname="/comparateur-assurance-maladie-2027"
         requestsEnabled={requestsEnabled}
         loginUrl={createApiClient({ baseUrl: apiUrl }).loginUrl("wallet")}
-        accountUrl={walletUrl ? `${walletUrl}/profile` : "/account"}
+        accountUrl={walletUrl ? new URL("/?profile=self", walletUrl).href : "/account"}
         cart={{
           count: cartCount,
           onOpen: () => {

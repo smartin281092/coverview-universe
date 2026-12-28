@@ -10,6 +10,6 @@ export function siteLinks(origin: string) {
   return {
     requestsEnabled: import.meta.env.PUBLIC_REQUESTS_ENABLED !== "false",
     loginUrl: createApiClient({ baseUrl: apiUrl }).loginUrl("wallet"),
-    accountUrl: walletUrl ? `${walletUrl}/profile` : "/account",
+    accountUrl: walletUrl ? new URL("/?profile=self", walletUrl).href : "/account",
   };
 }

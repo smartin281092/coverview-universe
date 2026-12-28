@@ -8,7 +8,7 @@ Le module porte l’identité canonique CoverView et la session serveur commune 
 
 ### Entrée Mon Wallet
 
-Le menu et le pied de page Nitro utilisent `GET /auth/login?surface=wallet`. Pour une entrée simple, l’API vérifie la session locale et son état WorkOS avec `authenticate`. Une session active mène directement à `/account` sur l’origine Wallet configurée. Une session absente, expirée ou révoquée déclenche la connexion hébergée et le retour habituel vers ce même accueil. Une indisponibilité du fournisseur pendant la vérification conserve le refus temporaire. Les reprises de profil et d’activation, les demandes de réauthentification et les autres surfaces conservent leur parcours explicite. La réponse de redirection ne doit pas être mise en cache.
+Le menu et le pied de page Nitro utilisent `GET /auth/login?surface=wallet`. Pour une entrée simple, l’API vérifie la session locale et son état WorkOS avec `authenticate`. Une session active mène directement à la liste des contrats Nitro sur `/?profile=self` à l’origine Wallet configurée. Le lien historique `/account` redirige vers cette liste. Les préférences et appareils restent sous `/settings`. Une session absente, expirée ou révoquée déclenche la connexion hébergée et le retour habituel vers ce même accueil. Une indisponibilité du fournisseur pendant la vérification conserve le refus temporaire. Les reprises de profil et d’activation, les demandes de réauthentification et les autres surfaces conservent leur parcours explicite. La réponse de redirection ne doit pas être mise en cache.
 
 ### Responsabilités du module
 
@@ -52,14 +52,14 @@ Après lancement, `/health` doit répondre `200` et `/identity/config` doit reto
 | -------------------------------------- | ------------------------------------------------------------------- |
 | `AUTH_API_ORIGIN`                      | `http://127.0.0.1:4100`                                             |
 | Redirect URI à enregistrer dans WorkOS | `http://127.0.0.1:4100/auth/callback`                               |
-| `AUTH_WALLET_ORIGIN` et retour Wallet  | `http://127.0.0.1:4101` → `/account`                                |
+| `AUTH_WALLET_ORIGIN` et retour Wallet  | `http://127.0.0.1:4101` → `/?profile=self`                               |
 | `AUTH_ADMIN_ORIGIN` et retour équipe   | `http://127.0.0.1:4102` → `/account`                                |
 | `AUTH_WWW_ORIGIN` et retour www        | `http://127.0.0.1:4103` → `/account`                                |
 | `CORS_ORIGINS`                         | `http://127.0.0.1:4101,http://127.0.0.1:4102,http://127.0.0.1:4103` |
 
 Les trois destinations sont sélectionnées côté serveur ; elles ne sont pas trois callbacks WorkOS. Les éventuelles URL de build `VITE_API_URL`, `PUBLIC_API_URL`, `VITE_WEBSITE_URL` et `PUBLIC_WALLET_URL` doivent correspondre aux mêmes origines. Hors loopback local, HTTPS est exigé. Le cookie est HttpOnly, SameSite=Lax et Secure en HTTPS ; les mutations contrôlent l’origine, le CSRF et une clé d’idempotence.
 
-Ouvrir `/account` dans Wallet, se connecter par email/OTP avec une identité autorisée et vérifier la continuité avec www. Un second profil navigateur avec une autre identité doit conserver un autre ID et recevoir un refus sur l’espace du premier. Vérifier les appareils, la révocation individuelle et la déconnexion globale ; si WorkOS échoue, l’accès local est déjà retiré et l’interface conserve la révocation distante en attente. Reprendre l’opération avec la même clé d’idempotence. Consigner les résultats dans le ledger sans cookie, code OTP, token ni credential.
+Ouvrir `/?profile=self` dans Wallet, se connecter par email/OTP avec une identité autorisée et vérifier la continuité avec www. Un second profil navigateur avec une autre identité doit conserver un autre ID et recevoir un refus sur l’espace du premier. Vérifier les appareils, la révocation individuelle et la déconnexion globale ; si WorkOS échoue, l’accès local est déjà retiré et l’interface conserve la révocation distante en attente. Reprendre l’opération avec la même clé d’idempotence. Consigner les résultats dans le ledger sans cookie, code OTP, token ni credential.
 
 La session locale expire au plus tard avec la session distante, et au plus après `AUTH_SESSION_TTL_SECONDS` (huit heures par défaut). À la demande utilisateur du 11 septembre 2026, les nouvelles connexions ouvertes depuis Admin utilisent `AUTH_ADMIN_SESSION_TTL_SECONDS` (24 heures par défaut, maximum 24 heures) et la preuve MFA administrative vaut 24 heures à partir de sa vérification, sans prolongation glissante. Les sessions déjà ouvertes gardent leur expiration initiale. Le choix de la surface ne confère aucune habilitation. Aucun refresh token n’est conservé. WorkOS est interrogé à chaque authentification ; une indisponibilité ou une liste distante tronquée entraîne un refus. Le challenge MFA expire toujours au plus après cinq minutes ; un nouvel essai nécessite un nouveau challenge. Révocation, perte d’habilitation, rotation du cookie et expiration de session restent prioritaires sur cette durée.
 

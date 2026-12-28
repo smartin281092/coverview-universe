@@ -1,4 +1,14 @@
 import type { Paper } from "./Signature";
+import { parseWalletProfileScope } from "../profile/wallet-profile-scope";
+
+// Older bookmarks used an aggregate scope. The contracts screen needs a single profile.
+export function contractsSearch(profile?: unknown, authError?: unknown) {
+  const scope = parseWalletProfileScope(profile);
+  return {
+    profile: !scope || scope === "all" ? "self" : scope,
+    ...(authError === "callback" ? { authError: "callback" as const } : {}),
+  };
+}
 
 export type WalletEntry =
   | "document"

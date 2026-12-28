@@ -63,6 +63,8 @@
   },
   "brand": "CoverView",
   "accountTabs": {
+    "title": "Réglages du Wallet",
+    "contracts": "Contrats",
     "label": "Rubriques du compte",
     "preferences": "Préférences",
     "devices": "Appareils",

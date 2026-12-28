@@ -10,6 +10,7 @@ import {
   retainWalletProfileScope,
 } from "./features/profile/wallet-profile-scope";
 import { AppShell } from "./AppShell";
+import { contractsSearch } from "./features/nitro/routes";
 import { HomePage } from "./pages/HomePage";
 import { DiagnosticsPage } from "./pages/DiagnosticsPage";
 import { PreviewPage } from "./pages/PreviewPage";
@@ -162,7 +163,20 @@ const insuranceCompanyRoute = createRoute({
   }),
   component: InsuranceCompanyPage,
 });
-const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: HomePage });
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  component: HomePage,
+  validateSearch: (search: Record<string, unknown>) =>
+    search.authError === "callback" ? { authError: "callback" as const } : {},
+});
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings",
+  validateSearch: (search: Record<string, unknown>): { tab?: "devices" | "data" } =>
+    search.tab === "devices" || search.tab === "data" ? { tab: search.tab } : {},
+  component: AccountPage,
+});
 const accountRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/account",
@@ -174,16 +188,25 @@ const accountRoute = createRoute({
       : {}),
     ...(search.authError === "callback" ? { authError: "callback" as const } : {}),
   }),
-  // Authorizations moved to the profile on 8 October 2026; earlier links still arrive.
-  beforeLoad: ({ search }) =>
-    search.tab === "authorizations"
-      ? redirect({
-          to: "/profile",
-          search: { person: "self", tab: "authorizations" },
-          replace: true,
-        })
-      : undefined,
-  component: AccountPage,
+  beforeLoad: ({ search }) => {
+    if (search.tab === "authorizations")
+      return redirect({
+        to: "/profile",
+        search: { person: "self", tab: "authorizations" },
+        replace: true,
+      });
+    if (search.tab)
+      return redirect({
+        to: "/settings",
+        search: { ...contractsSearch(search.profile), tab: search.tab },
+        replace: true,
+      });
+    return redirect({
+      to: "/",
+      search: contractsSearch(search.profile, search.authError),
+      replace: true,
+    });
+  },
 });
 const workspaceRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -208,8 +231,12 @@ const authorizationRoute = createRoute({
 const devicesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/devices",
-  beforeLoad: () => {
-    return redirect({ to: "/account", search: { tab: "devices" }, replace: true });
+  beforeLoad: ({ search }) => {
+    return redirect({
+      to: "/settings",
+      search: { ...contractsSearch(search.profile), tab: "devices" },
+      replace: true,
+    });
   },
 });
 const activationRoute = createRoute({
@@ -278,6 +305,7 @@ export const router = createRouter({
     previewRoute,
     statesRoute,
     accountRoute,
+    settingsRoute,
     authorizationRoute,
     workspaceRoute,
     devicesRoute,

@@ -24,18 +24,13 @@ export function AccountPage() {
     : api.loginUrl("admin");
   return (
     <AccountLayout>
-      {params.get("authError") === "callback" && (
-        <p role="alert" className="text-destructive">
-          {t("identity.callbackError")}
-        </p>
-      )}
       <IdentityBoundary>
         {(identity) => (
           <Tabs
             value={tab}
             onValueChange={(value) => {
               void navigate({
-                to: "/account",
+                to: "/settings",
                 search: isTab(value) ? { tab: value } : {},
                 resetScroll: false,
               });

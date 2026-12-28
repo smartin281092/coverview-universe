@@ -33,7 +33,7 @@ export function AccountDevices({ identity }: { identity: IdentityMe }) {
     onSuccess: async (_result, variables) => {
       if (variables.isCurrent) {
         await forgetIdentity(client);
-        window.location.assign("/account");
+        window.location.assign("/?profile=self");
       } else {
         setNotice(true);
         await client.invalidateQueries({ queryKey });

@@ -407,7 +407,7 @@ describe("identity HTTP with real PostgreSQL and an explicit WorkOS double", () 
     const owner = await login();
     const direct = await request("/auth/login?surface=wallet", owner.cookie);
     expect(direct.statusCode).toBe(303);
-    expect(direct.headers.location).toBe(`${origin}/account`);
+    expect(direct.headers.location).toBe(`${origin}/?profile=self`);
     expect(direct.headers["cache-control"]).toContain("no-store");
     expect(direct.headers["set-cookie"]).toBeUndefined();
     expect((await request("/identity/me", owner.cookie)).statusCode).toBe(200);
@@ -477,6 +477,13 @@ describe("identity HTTP with real PostgreSQL and an explicit WorkOS double", () 
     ).toBe(400);
   });
   it("recovers provider callback errors only on the server-bound surface without a session", async () => {
+    const wallet = await startLogin("wallet");
+    const cancelled = await request(
+      `/auth/callback?error=access_denied&state=${wallet.state}`,
+      wallet.cookie,
+    );
+    expect(cancelled.headers.location).toBe(`${origin}/?profile=self&authError=callback`);
+    expect(String(cancelled.headers["set-cookie"])).not.toContain("cv_session=");
     const pending = await startLogin("admin");
     const denied = await request(`/auth/callback?error=access_denied&state=wrong`, pending.cookie);
     expect(denied.statusCode).toBe(400);
@@ -509,7 +516,7 @@ describe("identity HTTP with real PostgreSQL and an explicit WorkOS double", () 
     expect(owner.fullCookie).toContain("SameSite=Lax");
     expect(owner.fullCookie).not.toContain("Domain=");
     expect(owner.callback.headers["referrer-policy"]).toBe("no-referrer");
-    expect(owner.callback.headers.location).toBe(`${origin}/account`);
+    expect(owner.callback.headers.location).toBe(`${origin}/?profile=self`);
     expect(
       (await request(`/identity/workspace/${owner.body.user.id}`, owner.cookie)).json(),
     ).toEqual({ ownerId: owner.body.user.id, email: owner.body.user.email });

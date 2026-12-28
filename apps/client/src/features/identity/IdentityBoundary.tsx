@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { AccessDeniedState, Button, LoadingState, SessionExpiredState } from "@coverview/ui";
+import { AccessDeniedState, Button, LoadingState } from "@coverview/ui";
 import type { IdentityMe } from "@coverview/api-client";
 import { api } from "../../api";
 import { identityOptions } from "./session-state";
@@ -63,19 +63,7 @@ export function IdentityBoundary({
   }
   if (!identity.data) {
     const href = api.loginUrl("wallet", continuation ? { continuation } : {});
-    if (import.meta.env.VITE_WALLET_NITRO !== "false")
-      return <WalletSignIn signedOut={signedOut} href={href} />;
-    return (
-      <SessionExpiredState
-        title={signedOut?.title ?? t("identity.signedOutTitle")}
-        description={signedOut?.description ?? t("identity.signedOutDescription")}
-        action={
-          <Button asChild>
-            <a href={href}>{t("identity.login")}</a>
-          </Button>
-        }
-      />
-    );
+    return <WalletSignIn signedOut={signedOut} href={href} />;
   }
   return (
     <>

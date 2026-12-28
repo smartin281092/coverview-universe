@@ -129,14 +129,29 @@ test("identité désactivée : les trois surfaces reflètent la configuration AP
   await expect(page.getByRole("link", { name: "Se connecter", exact: true })).toBeHidden();
 });
 
+test("Wallet Nitro ouvre les contrats depuis les anciens favoris et garde les réglages accessibles", async ({
+  page,
+}) => {
+  await identityTransport(page);
+  for (const path of ["/account", "/account?profile=all", "/account/?profile=self"]) {
+    await page.goto("http://127.0.0.1:4101" + path);
+    await expect(page).toHaveURL("http://127.0.0.1:4101/?profile=self");
+    await expect(page.locator('[data-wallet="nitro"]')).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mon compte" })).toHaveCount(0);
+  }
+  await page.goto("http://127.0.0.1:4101/account?tab=devices");
+  await expect(page.getByRole("tab", { name: "Appareils", selected: true })).toBeVisible();
+  await page.getByRole("link", { name: "Contrats" }).click();
+  await expect(page).toHaveURL("http://127.0.0.1:4101/?profile=self");
+});
+
 test("transport simulé : compte Wallet, espace propriétaire et refus d’un autre espace", async ({
   page,
 }) => {
   await identityTransport(page);
-  await page.goto("http://127.0.0.1:4101/account");
+  await page.goto("http://127.0.0.1:4101/settings");
   await expect(page.getByText("alice@example.test", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Ouvrir mon espace privé" }).click();
-  await expect(page).toHaveURL(/\/workspace\/alice$/);
+  await page.goto("http://127.0.0.1:4101/workspace/alice");
   await expect(page.getByText("Espace de alice@example.test", { exact: true })).toBeVisible();
   await page.screenshot({
     path: "roadmap/evidence/S-000b-wallet-private-simulated.png",
@@ -152,7 +167,7 @@ test("transport simulé : changement de compte et expiration au retour de focus"
   page,
 }) => {
   const state = await identityTransport(page);
-  await page.goto("http://127.0.0.1:4101/account");
+  await page.goto("http://127.0.0.1:4101/settings");
   await expect(page.getByText("alice@example.test", { exact: true })).toBeVisible();
   state.identity = makeIdentity("bob");
   await page.evaluate(() => {
@@ -239,7 +254,9 @@ for (const port of [4101, 4102]) {
     page,
   }) => {
     const state = await identityTransport(page, { access: "allowed" });
-    await page.goto(`http://127.0.0.1:${port}/account`);
+    await page.goto(
+      `http://127.0.0.1:${port}${port === 4101 ? "/settings?tab=devices" : "/account"}`,
+    );
     await page
       .getByRole("button", { name: "Se déconnecter de tous les appareils", exact: true })
       .click();
@@ -287,7 +304,7 @@ test("transport simulé : une réponse logout perdue conserve la reprise après 
   page,
 }) => {
   const state = await identityTransport(page, { loseLogoutResponse: true });
-  await page.goto("http://127.0.0.1:4101/account");
+  await page.goto("http://127.0.0.1:4101/settings?tab=devices");
   await page.getByRole("button", { name: "Se déconnecter de tous les appareils" }).click();
   await expect(page.getByRole("status")).toContainText("n’a pas pu être confirmé");
   await expect(

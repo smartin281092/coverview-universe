@@ -46,7 +46,7 @@ function ProfileSwitcher({ identity }: { identity: IdentityMe }) {
         : pathname.startsWith("/actions/")
           ? "/actions"
           : pathname.startsWith("/authorizations/")
-            ? "/account"
+            ? "/"
             : pathname;
     void navigate({ to, search: { profile } });
   };

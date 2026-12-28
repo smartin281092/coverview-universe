@@ -26,6 +26,7 @@ import { IdentityError, matchesSecret } from "./identity.security.js";
 import {
   createIdentityService,
   requireAdministration,
+  walletHomePath,
   type IdentityService,
 } from "./identity.service.js";
 import { createWorkosProvider } from "./identity.workos.js";
@@ -136,7 +137,7 @@ export async function registerIdentity(
       if (surface === "wallet" && !continuation && !reauthenticate && current) {
         try {
           await auth.authenticate(current);
-          return reply.redirect(`${config.AUTH_WALLET_ORIGIN}/account`, 303);
+          return reply.redirect(`${config.AUTH_WALLET_ORIGIN}${walletHomePath}`, 303);
         } catch (error) {
           if (!(error instanceof IdentityError) || error.code !== "IDENTITY_UNAUTHENTICATED") {
             throw error;

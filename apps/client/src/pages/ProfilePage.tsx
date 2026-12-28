@@ -539,7 +539,7 @@ export function ProfilePage() {
         <h1 className="cv-app-heading">{t("title")}</h1>
         <p>{t("unavailable")}</p>
         <Button asChild variant="outline">
-          <Link to="/account">{t("account")}</Link>
+          <Link to="/settings">{t("account")}</Link>
         </Button>
       </div>
     );

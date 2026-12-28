@@ -3,7 +3,6 @@ import type { WalletEntry } from "../features/nitro/routes";
 import { lazy, Suspense } from "react";
 import { IdentityBoundary } from "../features/identity/IdentityBoundary";
 import { useWalletProfileScope } from "../features/profile/use-wallet-profile-scope";
-import { AccountPage } from "./AccountPage";
 
 const Nitro = lazy(() => import("../features/nitro/Wallet"));
 export function HomePage({
@@ -12,7 +11,6 @@ export function HomePage({
 }: { entry?: WalletEntry; action?: string | null } = {}) {
   const navigate = useNavigate();
   const { profileId } = useWalletProfileScope();
-  if (import.meta.env.VITE_WALLET_NITRO === "false") return <AccountPage />;
   return (
     <IdentityBoundary>
       {(identity) => (

@@ -15,6 +15,8 @@ import { createEnrollmentService } from "./identity.enrollment.js";
 
 type Repository = ReturnType<typeof createIdentityRepository>;
 type Surface = "wallet" | "admin" | "www" | "partners";
+// The same portfolio for an active session and a completed WorkOS sign-in.
+export const walletHomePath = "/?profile=self";
 export type IdentityService = ReturnType<typeof createIdentityService>;
 
 export function requireAdministration(
@@ -217,7 +219,7 @@ export function createIdentityService(
           ? `${destinations.wallet}/profile?continue=1`
           : transaction.continuation === "activation" && surface === "wallet"
             ? `${destinations.wallet}/activation`
-            : `${destinations[surface]}/account`;
+            : `${destinations[surface]}${surface === "wallet" ? walletHomePath : "/account"}`;
       let stage: IdentityDiagnostic["stage"] = "callback_code";
       try {
         if (!code)

@@ -76,7 +76,7 @@ export function AppShell() {
   // Menus only for a signed-in person; before that the shell is a plain sign-in page.
   const passive = usePassiveIdentity().data;
   const signedIn = !!passive;
-  const guest = !signedIn && import.meta.env.VITE_WALLET_NITRO !== "false";
+  const guest = !signedIn;
   const { t: tc } = useTranslation("consent");
   // PostHog after consent only (9 October 2026): the person by their opaque identifier, never more.
   useEffect(() => identifyAnalytics(passive?.user.id ?? null), [passive?.user.id]);
@@ -115,7 +115,17 @@ export function AppShell() {
   }, []);
 
   const entry = walletEntry(pathname, searchStr);
-  if (signedIn && entry && import.meta.env.VITE_WALLET_NITRO !== "false") {
+  // Keep logout feedback mounted when the session is cleared, including pending retries.
+  if (pathname === "/settings") {
+    return (
+      <main id="main" className="wallet-shell ph-no-capture" data-nitro-guest={guest || undefined}>
+        <LogoutFeedback>
+          <Outlet />
+        </LogoutFeedback>
+      </main>
+    );
+  }
+  if (signedIn && entry && (entry === "home" || import.meta.env.VITE_WALLET_NITRO !== "false")) {
     return (
       <main id="main" className="ph-no-capture">
         {entry === "home" ? (
@@ -331,7 +341,7 @@ export function AppShell() {
         config={{
           key: import.meta.env.VITE_POSTHOG_KEY,
           host: import.meta.env.VITE_POSTHOG_HOST,
-          replay: import.meta.env.VITE_WALLET_NITRO === "false",
+          replay: false,
           singlePage: true,
         }}
         texts={{

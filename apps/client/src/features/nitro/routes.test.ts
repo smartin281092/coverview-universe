@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { walletEntry } from "./routes";
+import { contractsSearch, walletEntry } from "./routes";
 
 describe("Nitro Wallet deep links", () => {
+  it("opens the personal portfolio for old account links and keeps legitimate profile scopes", () => {
+    const person = "prf_f69ec60b-7be8-41be-af44-9d2fe50dcf9e";
+    for (const scope of ["all", undefined, "", "invalid", "self"]) {
+      expect(contractsSearch(scope)).toEqual({ profile: "self" });
+    }
+    expect(contractsSearch(person)).toEqual({ profile: person });
+    expect(contractsSearch("all", "callback")).toEqual({ profile: "self", authError: "callback" });
+    expect(walletEntry("/", "?profile=self")).toBe("home");
+  });
   it("opens a document or an offer directly, including after sign in", () => {
     expect(walletEntry("/documents/doc_123", "?profile=self")).toBe("document");
     expect(walletEntry("/offers/lead_123/offer_123", "?profile=self")).toBe("proposal");

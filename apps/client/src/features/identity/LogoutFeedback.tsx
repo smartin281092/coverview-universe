@@ -90,7 +90,7 @@ export function LogoutFeedback({ children }: { children: ReactNode }) {
           disabled={retry.isPending || value.status === "requested"}
           onClick={() => {
             client.setQueryData(logoutCommandKey, null);
-            window.location.assign("/account");
+            window.location.assign("/?profile=self");
           }}
         >
           {t("identity.backAccount")}

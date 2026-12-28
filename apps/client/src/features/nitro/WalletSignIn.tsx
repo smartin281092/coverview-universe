@@ -1,4 +1,5 @@
 import { ArrowRight, LockKeyhole } from "lucide-react";
+import { useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import "./font.css";
 import "./sign-in.css";
@@ -11,6 +12,11 @@ export function WalletSignIn({
   signedOut?: { title: string; description: string } | undefined;
 }) {
   const { t } = useTranslation();
+  const callbackError = useLocation({
+    select: (location) =>
+      location.pathname === "/" &&
+      new URLSearchParams(location.searchStr).get("authError") === "callback",
+  });
   return (
     <section className="nitro-login" aria-labelledby="wallet-sign-in">
       <div className="login-stack" aria-hidden="true">
@@ -38,6 +44,7 @@ export function WalletSignIn({
         )}
       </h1>
       <p>{signedOut?.description ?? t("intro.body")}</p>
+      {callbackError && <p role="alert">{t("identity.callbackError")}</p>}
       <a href={href} className="login-cta">
         {t("identity.login")} <ArrowRight size={17} strokeWidth={1.7} aria-hidden="true" />
       </a>

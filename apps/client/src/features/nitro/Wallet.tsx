@@ -443,8 +443,8 @@ function Content({
     return (
       <div className="content">
         <h2>Profil indisponible</h2>
-        <button className="primary" onClick={() => visit("/account", "self")}>
-          Mon compte
+        <button className="primary" onClick={() => visit("/settings", "self")}>
+          {tr("accountTabs.title")}
         </button>
       </div>
     );
@@ -592,12 +592,12 @@ function Content({
         title="Profils et autorisations"
         run={() => visit("/profile?person=" + encodeURIComponent(pid) + "&tab=authorizations", pid)}
       />
-      <Row icon="bell" title="Préférences" run={() => visit("/account", pid)} />
+      <Row icon="bell" title="Préférences" run={() => visit("/settings", pid)} />
       {p.isSelf && (
         <Row
           icon="wallet"
           title="Appareils et déconnexion"
-          run={() => visit("/account?tab=devices", pid)}
+          run={() => visit("/settings?tab=devices", pid)}
         />
       )}
     </Sheet>
