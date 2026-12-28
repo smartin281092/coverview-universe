@@ -4,6 +4,8 @@ Mise en ligne du comparateur : [deploy-comparator](../../roadmap/plans/deploy-co
 
 ## Cible
 
+La [livraison Wallet du 28 décembre 2026](../../roadmap/evidence/nitro-2026-12-28.md) couvre l’entrée sur les contrats et le catalogue de garanties, avec la procédure de retour à la version précédente.
+
 Depuis le 18 décembre 2026, la production tourne sur le VPS Lite Infomaniak dédié à CoverView. L’ancienne instance Horizon a été retirée. Ne plus utiliser ses adresses ni ses clés, même pour un test.
 
 - Sur le poste opérateur, consulter `G:\Sauvegardes\Horizon-20261218\RECOVERY.md` pour l’adresse, le nom de machine et les clés publiques enregistrées. Utiliser la section CoverView et la fonction `Get-VpsOptions` de `Outils/stage.ps1` avec la vérification stricte des clés SSH. Contrôler le nom d’hôte avant toute modification. Conserver le même contrôle pour les transferts.

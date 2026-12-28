@@ -157,6 +157,8 @@ Aucune question bloquante. La demande du propriétaire complète GAR-01 à GAR-0
 
 ### ENT-01 · Entrée sur les contrats Nitro et édition locale
 
+**Livré le 28 décembre 2026.** GAR-08 et ENT-01a/b en production dans `39e63f6`. Les contrôles avec les sessions actives ont confirmé « Mes contrats » localement et en ligne. Voir [résultats et retour arrière](../evidence/nitro-2026-12-28.md). ENT-01c reste réservé au développement.
+
 - ENT-01a (AUTH-11, G-12). Une entrée Wallet simple avec session active ou après WorkOS doit mener à la liste des contrats du profil personnel. Récupérer les favoris /account et le profil global historique. Conserver les continuations spécialisées, les erreurs de connexion et les surfaces Admin, partenaires et site.
 - ENT-01b (FRONT-14). Désactiver l’ancien accueil du compte. Conserver les fonctionnalités de préférences, appareils, données et autorisations derrière des destinations explicites. Vérifier la navigation depuis Nitro.
 - ENT-01c (G-04, G-13). Charger les outils de maquette sur le site et sur le Wallet en développement local seulement. Protéger les données personnelles du Wallet et ses actions métier. Prévoir la conservation et l’export des réglages de design. Exclure les outils et brouillons des compilations de production.
