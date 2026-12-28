@@ -26,8 +26,7 @@
   background: var(--status);
   border-radius: 8px;
 }
-.guarantees section + section,
-.guarantee-checklist + section {
+.guarantees section + section {
   margin-top: 24px;
 }
 .app h4.guarantee-heading {
@@ -168,27 +167,49 @@
   padding: 7px 0 11px;
   border-bottom: 1px dashed var(--edge);
 }
-.guarantee-checklist {
-  padding: 12px 14px;
-  background: var(--cloud);
+.guarantee-options {
+  margin-top: 12px;
+}
+.app .guarantee-options h5 {
+  margin: 0;
+  font: 500 14px/1.5 var(--text);
+}
+.app .guarantee-options p {
+  margin: 3px 0 12px;
+  font: 400 13px/1.5 var(--text);
+  color: var(--gray);
+}
+.app .guarantee-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 12px;
   border-radius: 14px;
+  color: var(--gray);
+  background: var(--cloud);
 }
-.guarantee-checklist summary {
-  cursor: pointer;
+.guarantee-search:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.app .guarantee-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  scroll-margin-block: 16px 112px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  color: var(--ink);
+  background: transparent;
+  font: 400 16px/1.45 var(--text);
+}
+.guarantee-search input::placeholder {
   font-size: 14px;
-}
-.guarantee-checklist p,
-.guarantee-checklist ul {
-  margin-block: 10px;
-}
-.guarantee-checklist ul {
-  padding-left: 16px;
-  list-style: disc;
-  line-height: 1.7;
-  font-size: 13px;
-}
-.guarantee-checklist li::marker {
-  color: var(--muted);
+  color: var(--gray);
 }
 .app .sheet:has(.guarantee-detail) .bar {
   height: auto;
@@ -213,6 +234,17 @@
   white-space: pre-wrap;
   margin-block: 16px;
 }
+.guarantee-detail .guarantee-explanation {
+  margin-top: 16px;
+}
+.guarantee-explanation:has(small:first-child) {
+  border-top: 1px dashed var(--edge);
+  padding-top: 16px;
+}
+.app .guarantee-explanation p {
+  margin-top: 6px;
+}
+.guarantee-detail .primary,
 .guarantee-detail .outline {
   width: 100%;
   margin-top: 18px;

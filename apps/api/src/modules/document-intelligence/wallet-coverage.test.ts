@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { walletCoverageChecklist, walletThemes } from "@coverview/contracts";
+import { walletCoverageChecklist, walletCoverageFor, walletThemes } from "@coverview/contracts";
 import { readPolicyClauses, withCoverageValues } from "./wallet-coverage.js";
 
 function read(text: string) {
@@ -147,6 +147,22 @@ it.each(walletThemes)(
     const list = walletCoverageChecklist[theme];
     expect(list.length).toBeGreaterThan(0);
     expect(new Set(list).size).toBe(list.length);
+    const empty = walletCoverageFor(theme, []);
+    expect(empty.suggestions.map((option) => option.risk)).toEqual(list);
+    const complete = walletCoverageFor(
+      theme,
+      list.map((risk) => ({ risk })),
+    );
+    expect(complete.suggestions).toEqual([]);
+    for (const { risk, description, aliases } of empty.suggestions) {
+      expect(description.trim().length).toBeGreaterThan(30);
+      expect(complete.descriptions.get(risk)).toBe(description);
+      const synonyms = walletCoverageFor(
+        theme,
+        aliases.map((name) => ({ risk: name })),
+      );
+      for (const name of aliases) expect(synonyms.descriptions.get(name)).toBe(description);
+    }
     expect(read("Prime annuelle : CHF 400")).toHaveLength(0);
     expect(
       read([...list, "Garantie libre"].map((label) => label + " : incluse").join("\n")).map(
@@ -155,3 +171,79 @@ it.each(walletThemes)(
     ).toEqual([...list, "Garantie libre"]);
   },
 );
+
+it("completes existing car policies without re-offering a recorded risk, whatever its status", () => {
+  const clauses = [
+    { risk: "RC automobile", kind: "included" },
+    { risk: "Casco complète", kind: "conditional" },
+    { risk: "Assurance accident occupant", kind: "excluded" },
+    { risk: "Dégâts de parc", kind: "missing" },
+    { risk: "Objets emportés", kind: "excluded" },
+    { risk: "Option libre du courtier", kind: "included" },
+  ];
+  const before = structuredClone(clauses);
+  const { suggestions, descriptions } = walletCoverageFor("auto", clauses);
+  const risks = suggestions.map((item) => item.risk);
+  expect(risks).toEqual(
+    expect.arrayContaining(["Protection juridique circulation", "Assistance et dépannage"]),
+  );
+  for (const label of [
+    "Responsabilité civile",
+    "Casco partielle",
+    "Casco collision",
+    "Accidents des occupants",
+    "Dommages de parking",
+    "Effets personnels",
+  ]) {
+    expect(risks).not.toContain(label);
+  }
+  expect(descriptions.has("Option libre du courtier")).toBe(false);
+  expect(clauses).toEqual(before);
+  expect(walletCoverageFor("auto", []).suggestions).toHaveLength(
+    walletCoverageChecklist.auto.length,
+  );
+});
+
+it("distinguishes flooding, escape of water and fire, including combined labels", () => {
+  const { suggestions, descriptions } = walletCoverageFor("menage", [
+    { risk: "INCENDIE / événements naturels" },
+    { risk: "Vol simple hors du domicile" },
+  ]);
+  expect(descriptions.get("INCENDIE / événements naturels")).toContain("inondations");
+  const risks = suggestions.map((item) => item.risk);
+  expect(risks).toEqual(expect.arrayContaining(["Dégâts d’eau", "Vol", "Bris de glace"]));
+  for (const name of ["Incendie", "Éléments naturels", "Vol simple hors domicile"])
+    expect(risks).not.toContain(name);
+});
+
+it("recognises combined breakdown and legal protection without equating theft with personal effects", () => {
+  const { recorded } = walletCoverageFor("auto", [
+    { risk: "Dépannage y compris protection juridique circulation" },
+    { risk: "Vol + Assurance accidents des occupants" },
+    { risk: "Bris de glaces PLUS" },
+  ]);
+  expect(recorded).toEqual(
+    new Set([
+      "Assistance et dépannage",
+      "Protection juridique circulation",
+      "Vol",
+      "Accidents des occupants",
+      "Phares et rétroviseurs",
+    ]),
+  );
+});
+
+it("keeps the death and disability benefits distinct from accident and lump sum riders", () => {
+  const { suggestions } = walletCoverageFor("prevoyance", [
+    { risk: "Capital en cas d'invalidité" },
+    { risk: "Décès accidentel" },
+    { risk: "Exonération du paiement des primes" },
+  ]);
+  const risks = suggestions.map((item) => item.risk);
+  expect(risks).toEqual(
+    expect.arrayContaining(["Capital décès", "Rente d’invalidité", "Rente de vieillesse"]),
+  );
+  expect(risks).not.toContain("Libération des primes");
+  expect(risks).not.toContain("Décès accidentel");
+  expect(risks).not.toContain("Capital invalidité");
+});

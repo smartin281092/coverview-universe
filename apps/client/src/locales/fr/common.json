@@ -5,18 +5,23 @@
     "excluded": "Exclusions",
     "empty": {
       "included": "Aucune couverture confirmée pour le moment.",
-      "missing": "Les options disponibles restent à vérifier.",
+      "missing": "Aucune couverture signalée comme non incluse.",
       "excluded": "Aucune exclusion renseignée."
     },
     "status": {
       "included": "Incluse",
       "conditional": "Incluse sous conditions",
       "excluded": "Exclusion",
-      "missing": "Non incluse"
+      "missing": "Non incluse",
+      "unconfirmed": "À vérifier"
     },
     "details": "Détails",
-    "checklist": "Points à vérifier avec votre conseiller",
-    "unknown": "Les prestations de ce contrat restent à confirmer. Voici les points que vous pouvez vérifier avec votre conseiller.",
+    "checklist": "Options à vérifier",
+    "unknown": "Ces prestations ne figurent pas dans les données du contrat. Votre conseiller peut vérifier si elles sont déjà comprises ou si vous pouvez les ajouter.",
+    "unconfirmed": "L’étendue de cette prestation dépend de votre contrat. Votre conseiller vérifiera si elle est déjà comprise, si elle peut être ajoutée ou si elle nécessite un autre contrat.",
+    "explanation": "En quoi consiste cette garantie ?",
+    "search": "Rechercher une option",
+    "noMatch": "Aucune option trouvée pour cette recherche.",
     "verify": "Demander une vérification",
     "verifyMessage": "Pourriez-vous vérifier les garanties de ce contrat et préciser les options non incluses et les exclusions ?",
     "seeAll": "Voir toutes les garanties",
@@ -26,10 +31,11 @@
     "addLabel": "Demander l’ajout de « {{risk}} »",
     "editLabel": "Demander la modification de « {{risk}} »",
     "addMessage": "Je souhaite ajouter la couverture « {{risk}} ». Pouvez-vous me préciser les conditions et le coût avant toute modification ?",
+    "checkMessage": "La garantie « {{risk}} » est-elle déjà incluse ? Sinon, je souhaite une offre pour l’ajouter, avec le tarif et les conditions.",
     "editMessage": "Je souhaite modifier la couverture « {{risk}} ». Pouvez-vous me présenter les possibilités et leur impact sur ma prime ?",
     "document": "Consulter la police",
     "page": "Page {{number}}",
-    "graph": "Prestations renseignées · {{included}} incluses, {{missing}} non incluses et {{excluded}} exclusions.",
+    "graph": "Prestations renseignées · incluses {{included}} · non incluses {{missing}} · exclusions {{excluded}}",
     "editTitle": "Demander une modification",
     "addTitle": "Demander un ajout"
   },

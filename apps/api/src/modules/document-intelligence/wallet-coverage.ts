@@ -6,6 +6,7 @@ import type {
 } from "@coverview/contracts";
 import {
   walletClauseLimit,
+  walletCoverageFor,
   walletCoverageValue,
   walletTermRow,
   walletValueLimit,
@@ -283,6 +284,7 @@ export function withPillarBenefits(row: WalletTermRow): WalletTermRow {
   const { pillar, clauses } = row.terms;
   if (!pillar) return row;
   const merged = [...clauses];
+  const { recorded, descriptions } = walletCoverageFor("prevoyance", clauses);
   for (const [risk, amount, matches] of [
     ["Libération des primes", pillar.waiverMinor, /liberation.*primes?/u],
     ["Rente d’invalidité", pillar.disabilityMinor, /invalidite|incapacite de gain/u],
@@ -291,7 +293,12 @@ export function withPillarBenefits(row: WalletTermRow): WalletTermRow {
     if (
       !amount ||
       merged.length >= walletClauseLimit ||
-      clauses.some((clause) => matches.test(normalizeDocumentSearch(clause.risk)))
+      recorded.has(risk) ||
+      // Preserve the conservative check for free-form clauses without a catalogue match.
+      clauses.some(
+        (clause) =>
+          !descriptions.has(clause.risk) && matches.test(normalizeDocumentSearch(clause.risk)),
+      )
     )
       continue;
     const monthly = (amount / 100).toLocaleString("fr-CH", { maximumFractionDigits: 2 });

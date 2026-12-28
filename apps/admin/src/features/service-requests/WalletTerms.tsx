@@ -4,7 +4,7 @@ import type { IdentityMe } from "@coverview/api-client";
 import { useTranslation } from "react-i18next";
 import {
   walletClauseLimit,
-  walletCoverageChecklist,
+  walletCoverageFor,
   walletEditTerms,
   type WalletPolicy,
   type WalletTermRow,
@@ -122,10 +122,7 @@ function Edit({
   const [kind, setKind] = useState<string>(p?.kind ?? "");
   const { t } = useTranslation("serviceRequests", { keyPrefix: "walletCoverage" });
   const [clauses, change] = useState<Draft[]>(terms?.clauses ?? []);
-  const names = new Set(clauses.map((c) => c.risk.trim().toLocaleLowerCase("fr-CH")));
-  const suggestions = walletCoverageChecklist[policy.theme].filter(
-    (name) => !names.has(name.toLocaleLowerCase("fr-CH")),
-  );
+  const { suggestions } = walletCoverageFor(policy.theme, clauses);
   function addClause(risk = "") {
     change([...clauses, { kind: "", risk, detail: "", page: null }]);
   }
@@ -286,16 +283,17 @@ function Edit({
             <summary className="cursor-pointer">{t("checklist")}</summary>
             <p className="my-2 text-muted-foreground">{t("hint")}</p>
             <div className="flex flex-wrap gap-2">
-              {suggestions.map((name) => (
+              {suggestions.map(({ risk, description }) => (
                 <button
                   type="button"
                   className={button}
-                  key={name}
+                  key={risk}
+                  title={description}
                   disabled={clauses.length >= walletClauseLimit}
-                  onClick={() => addClause(name)}
+                  onClick={() => addClause(risk)}
                 >
                   <span aria-hidden="true">{t("plus")}</span>
-                  {name}
+                  {risk}
                 </button>
               ))}
             </div>

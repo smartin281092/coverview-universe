@@ -1,15 +1,24 @@
 import {
-  walletCoverageChecklist,
+  walletCoverageFor,
   type WalletPolicy,
   type WalletTermRow,
   type WalletTerms,
 } from "@coverview/contracts";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Ban, CircleMinus } from "lucide-react";
+import { Ban, CircleHelp, CircleMinus, Search } from "lucide-react";
 import { I, Sheet } from "./components";
 
 type Clause = WalletTerms["clauses"][number];
-export type CoverageDetail = { row: WalletTermRow; clause: Clause };
+export type CoverageDetail =
+  | { suggestion: true; risk: string; description: string; add: () => void }
+  | {
+      suggestion: false;
+      row: WalletTermRow;
+      clause: Clause;
+      description: string | undefined;
+      add: (() => void) | undefined;
+    };
 type Props = {
   theme: WalletPolicy["theme"];
   row: WalletTermRow | undefined;
@@ -35,6 +44,108 @@ function CoverageValues({ values }: Pick<Clause, "values">) {
   );
 }
 
+function InfoButton({
+  risk,
+  excluded,
+  open,
+}: {
+  risk: string;
+  excluded?: boolean;
+  open: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="guarantee-text">
+      <button
+        type="button"
+        className="guarantee-info"
+        aria-haspopup="dialog"
+        aria-label={t(excluded ? "coverage.exclusionInfo" : "coverage.info", { risk })}
+        onClick={open}
+      >
+        <span>{risk}</span>
+        <I n="info" s={17} />
+      </button>
+    </div>
+  );
+}
+
+function AddButton({ risk, add }: { risk: string; add: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="p3-ghost"
+      aria-label={t("coverage.addLabel", { risk })}
+      onClick={add}
+    >
+      <I n="plus" s={12} />
+      {t("coverage.add")}
+    </button>
+  );
+}
+
+function searchable(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’']/gu, " ");
+}
+
+function Suggestions({
+  suggestions,
+  describe,
+  request,
+}: Pick<Props, "describe" | "request"> & {
+  suggestions: ReturnType<typeof walletCoverageFor>["suggestions"];
+}) {
+  const { t } = useTranslation();
+  const [filter, setFilter] = useState("");
+  const query = searchable(filter.trim());
+  const options =
+    !query || suggestions.length <= 8
+      ? suggestions
+      : suggestions.filter(({ risk, aliases, description }) =>
+          [risk, ...aliases, description].some((name) => searchable(name).includes(query)),
+        );
+  return (
+    <div className="guarantee-options">
+      <h5>{t("coverage.checklist")}</h5>
+      <p>{t("coverage.unknown")}</p>
+      {suggestions.length > 8 && (
+        <label className="guarantee-search">
+          <Search aria-hidden="true" size={15} />
+          <input
+            type="search"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder={t("coverage.search")}
+            aria-label={t("coverage.search")}
+          />
+        </label>
+      )}
+      {options.length === 0 && <p role="status">{t("coverage.noMatch")}</p>}
+      <ul>
+        {options.map(({ risk, description }) => {
+          const add = () => request(t("coverage.checkMessage", { risk }), t("coverage.addTitle"));
+          return (
+            <li className="kv guarantee" key={risk}>
+              <CircleHelp
+                aria-hidden="true"
+                className="guarantee-symbol"
+                size={14}
+                strokeWidth={1.7}
+              />
+              <InfoButton
+                risk={risk}
+                open={() => describe({ suggestion: true, risk, description, add })}
+              />
+              <AddButton risk={risk} add={add} />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function Coverage({ theme, row, overview, showAll, describe, request }: Props) {
   const { t } = useTranslation();
   const clauses = row?.terms.clauses ?? [];
@@ -45,6 +156,7 @@ export function Coverage({ theme, row, overview, showAll, describe, request }: P
   };
   const graph = !overview && sections.filter((key) => groups[key].length).length > 1;
   if (overview && !groups.included.length) return null;
+  const { suggestions, descriptions } = walletCoverageFor(theme, clauses);
   return (
     <div className="guarantees">
       {graph && (
@@ -65,35 +177,28 @@ export function Coverage({ theme, row, overview, showAll, describe, request }: P
           )}
         </div>
       )}
-      {!overview && !clauses.length && (
-        <details className="guarantee-checklist">
-          <summary>{t("coverage.checklist")}</summary>
-          <p>{t("coverage.unknown")}</p>
-          <ul>
-            {walletCoverageChecklist[theme].map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
-          <button className="outline" onClick={() => request(t("coverage.verifyMessage"))}>
-            {t("coverage.verify")}
-          </button>
-        </details>
-      )}
       {sections.map((key) => {
         if (overview && key !== "included") return null;
         const entries = groups[key];
         const StatusIcon = key === "missing" ? CircleMinus : Ban;
+        const offerOptions = key === "missing" && suggestions.length > 0;
         return (
           <section key={key} data-status={key}>
             <h4 className="guarantee-heading">
               {t("coverage." + key)}
               {!overview && entries.length > 0 && <span aria-hidden="true">{entries.length}</span>}
             </h4>
-            {!entries.length && <p className="guarantee-empty">{t("coverage.empty." + key)}</p>}
+            {!entries.length && !offerOptions && (
+              <p className="guarantee-empty">{t("coverage.empty." + key)}</p>
+            )}
             {row && entries.length > 0 && (
               <ul>
                 {(overview ? entries.slice(0, 3) : entries).map((clause, i) => {
                   const { risk } = clause;
+                  const add =
+                    key === "missing"
+                      ? () => request(t("coverage.addMessage", { risk }), t("coverage.addTitle"))
+                      : undefined;
                   return (
                     <li className="kv guarantee" key={i}>
                       {key === "included" ? (
@@ -108,25 +213,19 @@ export function Coverage({ theme, row, overview, showAll, describe, request }: P
                           strokeWidth={1.7}
                         />
                       )}
-                      <div className="guarantee-text">
-                        {key === "missing" ? (
-                          <span>{risk}</span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="guarantee-info"
-                            aria-haspopup="dialog"
-                            aria-label={t(
-                              key === "excluded" ? "coverage.exclusionInfo" : "coverage.info",
-                              { risk },
-                            )}
-                            onClick={() => describe({ row, clause })}
-                          >
-                            <span>{risk}</span>
-                            <I n="info" s={17} />
-                          </button>
-                        )}
-                      </div>
+                      <InfoButton
+                        risk={risk}
+                        excluded={key === "excluded"}
+                        open={() =>
+                          describe({
+                            suggestion: false,
+                            row,
+                            clause,
+                            description: key === "excluded" ? undefined : descriptions.get(risk),
+                            add,
+                          })
+                        }
+                      />
                       {key === "included" && (
                         <button
                           type="button"
@@ -139,31 +238,32 @@ export function Coverage({ theme, row, overview, showAll, describe, request }: P
                           <I n="edit" s={14} />
                         </button>
                       )}
-                      {key === "missing" && (
-                        <button
-                          type="button"
-                          className="p3-ghost"
-                          aria-label={t("coverage.addLabel", { risk })}
-                          onClick={() =>
-                            request(t("coverage.addMessage", { risk }), t("coverage.addTitle"))
-                          }
-                        >
-                          <I n="plus" s={12} />
-                          {t("coverage.add")}
-                        </button>
-                      )}
+                      {add && <AddButton risk={risk} add={add} />}
                       {key !== "excluded" && <CoverageValues values={clause.values} />}
                     </li>
                   );
                 })}
               </ul>
             )}
+            {offerOptions && (
+              <Suggestions suggestions={suggestions} describe={describe} request={request} />
+            )}
           </section>
         );
       })}
-      {overview && clauses.length > Math.min(3, groups.included.length) && (
-        <button type="button" className="link" onClick={showAll}>
-          {t("coverage.seeAll")}
+      {overview &&
+        (suggestions.length > 0 || clauses.length > Math.min(3, groups.included.length)) && (
+          <button type="button" className="link" onClick={showAll}>
+            {t("coverage.seeAll")}
+          </button>
+        )}
+      {!overview && !clauses.length && (
+        <button
+          type="button"
+          className="outline"
+          onClick={() => request(t("coverage.verifyMessage"))}
+        >
+          {t("coverage.verify")}
         </button>
       )}
       {row && clauses.length > 0 && !overview && row.revision > 0 && (
@@ -183,31 +283,52 @@ export function CoverageSheet({
   openFile: (id: string) => void;
 }) {
   const { t } = useTranslation();
-  const { row, clause } = item;
-  const { source, documentId } = row.terms;
-  const excluded = clause.kind === "excluded";
+  const risk = item.suggestion ? item.risk : item.clause.risk;
+  const status = item.suggestion ? "unconfirmed" : item.clause.kind;
+  const covered = status === "included" || status === "conditional";
+  const Icon = status === "excluded" ? Ban : status === "missing" ? CircleMinus : CircleHelp;
+  const documentId = !item.suggestion && item.row.terms.documentId;
   return (
-    <Sheet title={clause.risk} close={close}>
+    <Sheet title={risk} close={close}>
       <div className="guarantee-detail">
-        <span className={excluded ? "tag" : "tag ok"}>
-          {excluded ? (
-            <Ban aria-hidden="true" size={14} strokeWidth={1.7} />
-          ) : (
+        <span className={covered ? "tag ok" : "tag"}>
+          {covered ? (
             <I n="check" s={14} />
+          ) : (
+            <Icon aria-hidden="true" size={14} strokeWidth={1.7} />
           )}
-          {t("coverage.status." + clause.kind)}
+          {t("coverage.status." + status)}
         </span>
-        <p>{clause.detail}</p>
-        <CoverageValues values={clause.values} />
-        <small>
-          {[source, clause.page && t("coverage.page", { number: clause.page })]
-            .filter(Boolean)
-            .join(" · ")}
-        </small>
+        {!item.suggestion && (
+          <>
+            <p>{item.clause.detail}</p>
+            <CoverageValues values={item.clause.values} />
+            <small>
+              {[
+                item.row.terms.source,
+                item.clause.page && t("coverage.page", { number: item.clause.page }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+          </>
+        )}
+        {item.description && (
+          <div className="guarantee-explanation">
+            {!item.suggestion && <small>{t("coverage.explanation")}</small>}
+            <p>{item.description}</p>
+            {item.suggestion && <small>{t("coverage.unconfirmed")}</small>}
+          </div>
+        )}
         {documentId && (
-          <button className="outline" onClick={() => openFile(documentId)}>
+          <button type="button" className="outline" onClick={() => openFile(documentId)}>
             <I n="file" s={16} />
             {t("coverage.document")}
+          </button>
+        )}
+        {item.add && (
+          <button type="button" className="primary" onClick={item.add}>
+            {t("coverage.addTitle")}
           </button>
         )}
       </div>

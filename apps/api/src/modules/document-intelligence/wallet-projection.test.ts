@@ -63,6 +63,24 @@ function make(index: number, kind: "3a" | "3b", bps = 100) {
   return { policy, row };
 }
 describe("Projection de prévoyance par profil", () => {
+  it.each(["3a", "3b"] as const)(
+    "respecte une exclusion renommée et distingue le décès accidentel en %s",
+    (kind) => {
+      const { row } = make(1, kind);
+      row.terms.clauses.push(
+        { kind: "excluded", risk: "Exonération du paiement des primes", detail: "Exclue", page: 2 },
+        { kind: "conditional", risk: "Décès accidentel", detail: "Voir conditions", page: 3 },
+      );
+      const projected = withPillarBenefits(row);
+      expect(projected.terms.clauses.map(({ risk }) => risk)).toEqual([
+        "Exonération du paiement des primes",
+        "Décès accidentel",
+        "Capital décès",
+      ]);
+      expect(withPillarBenefits(projected)).toEqual(projected);
+      expect(row.terms.clauses).toHaveLength(2);
+    },
+  );
   it("affiche les montants documentés du relevé et conserve les clauses corrigées", () => {
     const { row } = make(1, "3a");
     const correction = {

@@ -1,210 +1,75 @@
-import type { WalletPolicy } from "./wallet-nitro.js";
+import {
+  walletCoverageCatalogue,
+  type WalletCoverageBenefit,
+} from "./wallet-coverage-catalogue.js";
+import { walletThemes, type WalletPolicy } from "./wallet-nitro.js";
 
-// French benefit names for the policy checklist. A name alone never carries a coverage status.
-const vehicle = [
-  "Responsabilité civile",
-  "Casco partielle",
-  "Casco collision",
-  "Bris de glace",
-  "Vol",
-  "Éléments naturels",
-  "Dégâts de fouine",
-  "Dommages de parking",
-  "Assistance et dépannage",
-  "Véhicule de remplacement",
-  "Effets personnels",
-  "Accidents des occupants",
-  "Faute grave",
-  "Protection du bonus",
-  "Protection juridique circulation",
-];
-const motorbike = [...vehicle, "Équipement de protection"];
-const property = ["Incendie", "Éléments naturels", "Dégâts d’eau", "Vol", "Bris de glace"];
-const accident = [
-  "Frais de traitement",
-  "Transport et sauvetage",
-  "Indemnité journalière",
-  "Rente d’invalidité",
-  "Rentes de survivants",
-  "Atteinte à l’intégrité",
-];
-const income = [
-  "Indemnité journalière",
-  "Incapacité partielle de travail",
-  "Incapacité totale de travail",
-  "Rechute",
-];
+type Theme = WalletPolicy["theme"];
 
-export const walletCoverageChecklist: Record<WalletPolicy["theme"], readonly string[]> = {
-  auto: vehicle,
-  moto: motorbike,
-  scooter: motorbike,
-  sante: [
-    "Soins ambulatoires",
-    "Hospitalisation",
-    "Accident",
-    "Médicaments",
-    "Maternité",
-    "Prévention",
-    "Transport et sauvetage",
-    "Traitements à l’étranger",
-  ],
-  complementaire: [
-    "Hospitalisation",
-    "Soins dentaires",
-    "Lunettes et lentilles",
-    "Médecines complémentaires",
-    "Transport et sauvetage",
-    "Prévention",
-    "Traitements à l’étranger",
-    "Indemnité journalière",
-  ],
-  menage: [
-    "Mobilier de ménage",
-    ...property,
-    "Vol simple hors domicile",
-    "Dommages accidentels",
-    "Responsabilité civile privée",
-    "Faute grave",
-    "Frais de relogement",
-  ],
-  prevoyance: [
-    "Libération des primes",
-    "Rente d’invalidité",
-    "Capital décès",
-    "Capital garanti à l’échéance",
-  ],
-  voyages: [
-    "Annulation",
-    "Interruption de voyage",
-    "Assistance",
-    "Rapatriement",
-    "Frais médicaux à l’étranger",
-    "Bagages",
-    "Protection juridique voyage",
-  ],
-  juridique: [
-    "Vie privée",
-    "Circulation",
-    "Droit du travail",
-    "Logement",
-    "Litiges contractuels",
-    "Frais de procédure",
-    "Honoraires d’avocat",
-  ],
-  entreprise: [
-    "Responsabilité civile d’entreprise",
-    "Inventaire",
-    ...property,
-    "Perte d’exploitation",
-    "Risques cyber",
-    "Protection juridique",
-  ],
-  autre: [
-    "Dommages matériels",
-    "Dommages corporels",
-    "Dommages financiers",
-    "Assistance",
-    "Frais annexes",
-  ],
-  laa: [
-    "Accidents professionnels",
-    "Accidents non professionnels",
-    "Maladies professionnelles",
-    ...accident,
-  ],
-  pgm: income,
-  cyber: [
-    "Restauration des données",
-    "Assistance informatique",
-    "Cyberextorsion",
-    "Fraude en ligne",
-    "Responsabilité civile cyber",
-    "Perte d’exploitation",
-  ],
-  lpp: [
-    "Rente de vieillesse",
-    "Capital de vieillesse",
-    "Rente d’invalidité",
-    "Rente de conjoint",
-    "Rente d’orphelin",
-    "Capital décès",
-    "Libération des cotisations",
-  ],
-  laac: [
-    ...accident,
-    "Salaire excédentaire",
-    "Hospitalisation en division privée",
-    "Capital décès",
-  ],
-  batiment: [
-    ...property,
-    "Installations techniques",
-    "Responsabilité civile immeuble",
-    "Perte de loyers",
-    "Frais de déblaiement",
-  ],
-  rcprivee: [
-    "Dommages corporels",
-    "Dommages matériels",
-    "Dégâts locatifs",
-    "Conduite de véhicules de tiers",
-    "Animaux domestiques",
-    "Faute grave",
-  ],
-  rcpro: [
-    "Dommages corporels",
-    "Dommages matériels",
-    "Préjudices financiers",
-    "Erreurs professionnelles",
-    "Frais de défense",
-  ],
-  deces: ["Capital décès", "Décès accidentel", "Rente de survivants", "Libération des primes"],
-  invalidite: [
-    "Rente d’invalidité",
-    "Capital invalidité",
-    "Incapacité de gain",
-    "Libération des primes",
-  ],
-  animaux: ["Accident", "Maladie", "Chirurgie", "Hospitalisation", "Médicaments", "Prévention"],
-  velo: [
-    "Vol",
-    "Dommages accidentels",
-    "Batterie",
-    "Accessoires",
-    "Assistance et dépannage",
-    "Responsabilité civile",
-  ],
-  bateau: [
-    "Responsabilité civile",
-    "Casco",
-    "Vol",
-    "Équipement",
-    "Assistance et remorquage",
-    "Frais de sauvetage",
-  ],
-  valeurs: ["Vol", "Perte", "Détérioration", "Transport", "Couverture à l’étranger"],
-  inventaire: [
-    ...property,
-    "Marchandises",
-    "Machines",
-    "Matériel électronique",
-    "Frais de remplacement",
-  ],
-  exploitation: [
-    "Perte de chiffre d’affaires",
-    "Frais fixes",
-    "Frais supplémentaires",
-    "Carence de fournisseurs",
-    "Interruption d’activité",
-  ],
-  construction: [
-    "Responsabilité civile du maître d’ouvrage",
-    "Dommages à l’ouvrage",
-    "Bâtiments existants",
-    "Engins de chantier",
-    "Vol",
-    "Déblaiement",
-  ],
-  loyer: ["Loyers impayés", "Charges impayées", "Dégâts locatifs", "Frais de remise en état"],
-};
+// Keep the original list of labels for consumers that do not need the explanations.
+export const walletCoverageChecklist: Record<Theme, readonly string[]> = Object.fromEntries(
+  walletThemes.map((theme) => [theme, walletCoverageCatalogue[theme].map(({ risk }) => risk)]),
+) as Record<Theme, string[]>;
+
+function normalize(label: string) {
+  return label
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/\p{M}/gu, "")
+    .replace(/œ/g, "oe")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/^(?:assurance|option|garantie|couverture) /u, "")
+    .replace(/\b(?:a|au|aux|de|des|du|d|l|la|le|les|pour|en cas de)\b/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+}
+
+const fullCasco = new Set([
+  "casco complete",
+  "casco totale",
+  "casco integrale",
+  "vollkasko",
+  "casco partielle et collision",
+]);
+const splitRisks = /[+/,;&]|\b(?:et|y compris)\b/iu;
+
+// Match whole names within the actual policy family. A shared word such as
+// « décès » must not turn an accident rider into a life insurance benefit.
+function match(theme: Theme, byName: Map<string, WalletCoverageBenefit>, label: string) {
+  const key = normalize(label.trim());
+  const exact = byName.get(key);
+  if (exact) return [exact];
+  if (theme === "auto" || theme === "moto" || theme === "scooter") {
+    if (fullCasco.has(key)) {
+      return [byName.get("casco partielle"), byName.get("casco collision")];
+    }
+  }
+  return [];
+}
+
+// This is a read-only view, never a source of clauses for the policy, OCR or analysis.
+// All statuses reserve their name, including exclusions and confirmed absences.
+export function walletCoverageFor(theme: Theme, clauses: readonly { risk: string }[]) {
+  const catalogue = walletCoverageCatalogue[theme];
+  const byName = new Map<string, WalletCoverageBenefit>();
+  for (const item of catalogue) {
+    for (const name of [item.risk, ...item.aliases]) byName.set(normalize(name), item);
+  }
+  const recorded = new Set<string>();
+  const descriptions = new Map<string, string>();
+  for (const { risk } of clauses) {
+    const whole = match(theme, byName, risk);
+    const parts = whole.length
+      ? whole
+      : risk.split(splitRisks).flatMap((part) => match(theme, byName, part));
+    const matches = new Set(parts.filter((item) => item !== undefined));
+    for (const item of matches) recorded.add(item.risk);
+    if (matches.size)
+      descriptions.set(risk, [...matches].map((item) => item.description).join("\n\n"));
+  }
+  return {
+    suggestions: catalogue.filter((item) => !recorded.has(item.risk)),
+    descriptions,
+    recorded,
+  };
+}

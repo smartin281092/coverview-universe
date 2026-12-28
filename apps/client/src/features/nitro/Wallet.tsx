@@ -736,6 +736,7 @@ function Content({
     const coverage = (overview: boolean) =>
       loadTerms ?? (
         <Coverage
+          key={c.id}
           theme={c.theme}
           row={record}
           overview={overview}
