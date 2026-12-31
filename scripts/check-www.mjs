@@ -399,25 +399,74 @@ function checkScripts(html, route, files) {
   return !expected.interactiveMain;
 }
 
+const publicBuild = process.argv.includes("--public");
+const indexed = new Set();
+
 function checkIndexes(files) {
+  assert.match(files.get("/404.html").toString(), /name="robots" content="noindex,nofollow"/);
   for (const path of ["/sitemap.xml", "/feed.xml", "/llms.txt"])
     assert(files.has(path), `${path} : sortie générée absente`);
   const sitemap = files.get("/sitemap.xml").toString();
   const feed = files.get("/feed.xml").toString();
   const llms = files.get("/llms.txt").toString();
   assert.match(sitemap, /<urlset[\s>]/, "Sitemap XML incomplet");
-  assert.doesNotMatch(sitemap, /<loc[\s>]|<url[\s>]/, "Aucune page noindex dans le sitemap");
   assert.match(feed, /<(?:rss|feed)[\s>]/, "Flux XML incomplet");
   assert.doesNotMatch(feed, /<(?:item|entry)[\s>]/, "Aucun article noindex dans le flux");
+  const robots = files.get("/robots.txt")?.toString().replaceAll("\r", "") ?? "";
+  if (publicBuild) {
+    const origin = "https://coverview.ch";
+    assert.match(robots, /^User-agent: \*\nAllow: \/\n/);
+    assert.doesNotMatch(robots.split("\n\n")[0], /^Disallow: \/$/m);
+    assert(robots.includes("Sitemap: " + origin + "/sitemap.xml"));
+    assert.doesNotMatch(robots, /User-agent: (?:Googlebot|bingbot|OAI-SearchBot)\b/i);
+    assert.match(robots, /User-agent: GPTBot\n[^]*Disallow: \/$/m);
+    const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    for (const url of locations) {
+      const { pathname } = new URL(url);
+      assert.equal(url, origin + pathname, url);
+      assert(files.has((pathname === "/" ? "" : pathname) + "/index.html"), url);
+      assert(!indexed.has(pathname), url);
+      indexed.add(pathname);
+    }
+    assert.deepEqual(
+      [...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((m) => m[1]),
+      locations,
+    );
+    for (const path of [
+      "/",
+      "/contact",
+      "/services",
+      "/methode",
+      "/sebastien-martin",
+      "/bilan-3e-pilier",
+      "/audit-3e-pilier",
+      "/retrouver-lpp",
+      "/comparateur-assurance-maladie-2027",
+    ])
+      assert(indexed.has(path), "Page publique absente " + path);
+    for (const path of [
+      "/404",
+      "/account",
+      "/lsa-45",
+      "/faire-signer",
+      "/signer-document",
+      "/suivi-demande-assurance",
+      "/demonstration",
+      "/comparateur-complementaires-2027/comparaison",
+      "/etudes-de-cas/maintien",
+      "/exchange",
+    ])
+      assert(!indexed.has(path), "Indexation indésirable " + path);
+    const key = [...files.keys()].find((path) => /^\/[a-f0-9]{32}\.txt$/.test(path));
+    assert(key && files.get(key).toString().trim() === key.slice(1, -4), "Preuve IndexNow");
+    return { sitemapPages: indexed.size, feedEntries: 0, llmsLinks: locations.length };
+  }
+  assert.doesNotMatch(sitemap, /<loc[\s>]|<url[\s>]/, "Aucune page noindex dans le sitemap");
+  assert.equal(robots.trim(), "User-agent: *\nDisallow: /");
   assert.doesNotMatch(
     llms,
     /\]\(https?:\/\/|https?:\/\//,
     "Aucune URL de préversion annoncée aux LLM",
-  );
-  assert.match(
-    files.get("/robots.txt")?.toString() ?? "",
-    /User-agent:\s*\*[\s\S]*Disallow:\s*\//i,
-    "Robots de préversion refusés",
   );
   return { sitemapPages: 0, feedEntries: 0, llmsLinks: 0 };
 }
@@ -526,6 +575,10 @@ async function checkHtml(browser, files, origin) {
           description: meta('meta[name="description"]'),
           canonical: meta('link[rel="canonical"]', "href"),
           robots: meta('meta[name="robots"]'),
+          robotTags: document.querySelectorAll('meta[name="robots"]').length,
+          twitterImage: meta('meta[name="twitter:image"]'),
+          imageAlt: meta('meta[property="og:image:alt"]'),
+          twitterAlt: meta('meta[name="twitter:image:alt"]'),
           ogTitle: meta('meta[property="og:title"]'),
           ogUrl: meta('meta[property="og:url"]'),
           ogImage: meta('meta[property="og:image"]'),
@@ -585,7 +638,18 @@ async function checkHtml(browser, files, origin) {
       titles.add(html.title);
       descriptions.add(html.description);
       assert.equal(html.canonical, `https://coverview.ch${route}`, route);
-      assert.match(html.robots ?? "", /noindex/, route);
+      assert.equal(html.robotTags, 1, route);
+      assert.equal(
+        html.robots,
+        indexed.has(route) ? "index,follow,max-image-preview:large" : "noindex,nofollow",
+        route,
+      );
+      if (indexed.has(route)) {
+        assert(html.structured.length, route + " : JSON-LD manquant");
+        assert.equal(html.twitterImage, html.ogImage, route);
+        assert(html.imageAlt && html.twitterAlt === html.imageAlt, route + " : descriptif social");
+        assert(files.has(new URL(html.ogImage).pathname), route + " : image de partage absente");
+      }
       assert.equal(html.ogTitle, html.title, route);
       assert.equal(html.ogUrl, html.canonical, route);
       assert(html.ogImage && html.twitter, `${route} : partage incomplet`);

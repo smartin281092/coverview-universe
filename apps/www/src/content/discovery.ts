@@ -1,14 +1,37 @@
-import { indexableEditorials } from "./editorial";
+import { searchablePages, searchEnabled } from "./search";
 
-const escapeXml = (value: string) =>
-  value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-// Les trois formats partagent la sélection des contenus réellement indexables.
+const origin = "https://coverview.ch";
+const pages = [...searchablePages];
+const urls = pages.map(
+  ([path, { updatedAt }]) =>
+    `<url><loc>${origin}${path}</loc>${updatedAt ? `<lastmod>${updatedAt}</lastmod>` : ""}</url>`,
+);
+const links = pages.map(
+  ([path, { title, description }]) => `- [${title}](${origin}${path}) — ${description}`,
+);
+const robots = [
+  "User-agent: *",
+  "Allow: /",
+  "Disallow: /_preview/",
+  "Disallow: /__editor/",
+  "",
+  "User-agent: GPTBot",
+  "User-agent: Google-Extended",
+  "User-agent: Applebot-Extended",
+  "User-agent: CCBot",
+  "User-agent: ClaudeBot",
+  "Disallow: /",
+  "",
+  `Sitemap: ${origin}/sitemap.xml`,
+  "",
+];
+
 export const discovery = {
-  sitemap: `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${indexableEditorials.map(({ data }) => `<url><loc>https://coverview.ch/${data.slug}</loc><lastmod>${data.updatedAt}</lastmod></url>`).join("")}</urlset>`,
-  feed: `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>CoverView — préversion éditoriale</title><link>https://coverview.ch</link><description>Aucun contenu indexable dans cette préversion locale.</description>${indexableEditorials.map(({ data }) => `<item><title>${escapeXml(data.title)}</title><link>https://coverview.ch/${data.slug}</link><description>${escapeXml(data.description)}</description><guid>https://coverview.ch/${data.slug}</guid></item>`).join("")}</channel></rss>`,
-  llms: `# CoverView\n\nPréversion locale non indexable. Aucun contenu ouvert aux moteurs.\n${indexableEditorials.map(({ data }) => `- [${data.title}](https://coverview.ch/${data.slug}) : ${data.description}`).join("\n")}\n`,
+  robots: searchEnabled ? robots.join("\n") : "User-agent: *\nDisallow: /\n",
+  sitemap: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
+  // Les pages de service ne sont pas des publications datées.
+  feed: `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>CoverView</title><link>${origin}/</link><description>Articles de CoverView sur les assurances et la prévoyance en Suisse.</description></channel></rss>`,
+  llms: searchEnabled
+    ? `# CoverView\n\n> Courtier en assurances et prévoyance à Genève, Suisse.\n\n## Services et ressources\n\n${links.join("\n")}\n`
+    : "# CoverView\n\nPréversion locale non indexable.\n",
 };

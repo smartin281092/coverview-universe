@@ -12,6 +12,9 @@
 	# Le site complet est ouvert : la racine sert désormais la page d’accueil.
 
 	root * /srv
+	# Astro produit des fichiers statiques. Les en-têtes des routes ne survivent pas au build.
+	@mirrors path *.md /feed.xml /llms.txt
+	header @mirrors X-Robots-Tag "noindex"
 	encode zstd gzip
 	header {
 		X-Content-Type-Options nosniff

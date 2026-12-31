@@ -55,8 +55,6 @@ export const readableEditorialPaths = new Set([
   ...editorialIndexes.map((index) => index.slug),
 ]);
 export const editorialAnchor = (slug: string) => `article-${slug.replaceAll("/", "-")}`;
-// Préversion uniquement. L'ouverture aux moteurs relève d'une décision et revue ultérieures.
-export const indexableEditorials: Editorial[] = [];
 
 export function structuredEditorial(entry: Editorial, canonical: string) {
   const data = entry.data;

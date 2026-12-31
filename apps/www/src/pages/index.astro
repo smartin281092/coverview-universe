@@ -11,9 +11,17 @@ const { loginUrl } = siteLinks(Astro.site?.origin ?? Astro.url.origin);
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': 'https://coverview.ch/#organization', name: 'CoverView', url: Astro.site?.href },
-    { '@type': 'WebSite', name: 'CoverView', url: Astro.site?.href, inLanguage: 'fr-CH', description: copy.seo.description, publisher: { '@id': 'https://coverview.ch/#organization' } },
-    { '@type': 'FAQPage', mainEntity: copy.faq.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) },
+    {
+      '@type': 'Organization', '@id': 'https://coverview.ch/#organization',
+      name: 'CoverView', legalName: copy.footer.company, url: Astro.site?.href,
+      email: copy.email, telephone: copy.phone,
+      address: {
+        '@type': 'PostalAddress', streetAddress: copy.footer.street,
+        postalCode: '1216', addressLocality: 'Cointrin', addressRegion: 'Genève', addressCountry: 'CH',
+      },
+    },
+    { '@type': 'WebSite', '@id': 'https://coverview.ch/#website', name: 'CoverView', url: Astro.site?.href, inLanguage: 'fr-CH', description: copy.seo.description, publisher: { '@id': 'https://coverview.ch/#organization' } },
+    { '@type': 'FAQPage', '@id': 'https://coverview.ch/#faq', isPartOf: { '@id': 'https://coverview.ch/#website' }, mainEntity: copy.faq.map(item => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) },
   ],
 };
 ---

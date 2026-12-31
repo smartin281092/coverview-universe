@@ -22,6 +22,8 @@ Depuis le 18 décembre 2026, la production tourne sur le VPS Lite Infomaniak dé
 
 ## Construire une version
 
+Pour le site public de production uniquement, ajouter `--build-arg PUBLIC_SEARCH_INDEXING=true` à chaque reconstruction de www. Le build par défaut est fermé. Publier aussi la version correspondante du fichier `www.Caddyfile` monté par Compose. Vérifier [les contrôles SEO](../../apps/www/README.md#indexation-et-bots) avant et après la bascule.
+
 Produire une archive du commit de livraison avec `git archive`. Sur un moteur Linux amd64, extraire les sources dans un dossier vide et y construire les images suivantes. Remplacer `<sha>` par le commit court et renseigner les paramètres publics indiqués ci-dessous avant la construction.
 
 ```bash

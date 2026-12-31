@@ -11,6 +11,10 @@ RUN pnpm install --frozen-lockfile --ignore-scripts --filter "www..."
 # Valeurs publiques intégrées au build ; aucune n'est un secret.
 ARG PUBLIC_API_URL
 ARG PUBLIC_REQUESTS_ENABLED=false
+ARG PUBLIC_SEARCH_INDEXING=false
+ARG PUBLIC_GOOGLE_SITE_VERIFICATION
+ARG PUBLIC_BING_SITE_VERIFICATION
+ENV PUBLIC_SEARCH_INDEXING=${PUBLIC_SEARCH_INDEXING}
 # Adresse de Wallet pour les liens de compte, à fournir quand les comptes sont ouverts.
 ARG PUBLIC_WALLET_URL
 ENV PUBLIC_API_URL=${PUBLIC_API_URL} PUBLIC_REQUESTS_ENABLED=${PUBLIC_REQUESTS_ENABLED}

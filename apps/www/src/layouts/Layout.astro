@@ -8,12 +8,20 @@ import { marketing as copy } from '../content/fr/marketing';
 import { ConsentBanner } from '@coverview/ui/consent';
 import { SiteHeader } from '../components/site/SiteHeader';
 import { siteLinks } from '../components/site/site-links';
+import { canIndex, searchEnabled } from '../content/search';
 import DevEditor from '../components/site/DevEditor.astro';
 // ownHeader: the page shows the site header itself (home page, comparator).
 interface Props { title: string; description: string; markdown?: string; structuredData?: Record<string, unknown>; privatePage?: boolean; minimal?: boolean; ownHeader?: boolean; nitro?: boolean; ogImage?: string; ogType?: 'website' | 'article'; }
 const socialImage = '/og/coverview-social-nebula-2026-12-03.jpg';
 const { title, description, markdown, structuredData, privatePage = false, minimal = false, ownHeader = false, nitro = false, ogImage = socialImage, ogType = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const indexable = !privatePage && canIndex(canonical.pathname);
+const webPage = structuredData ?? (indexable && {
+  '@context': 'https://schema.org',
+  '@type': canonical.pathname === '/contact' ? 'ContactPage' : 'WebPage',
+  name: title, description, url: canonical.href, inLanguage: 'fr-CH',
+  isPartOf: { '@id': 'https://coverview.ch/#website' },
+});
 const image = new URL(ogImage, Astro.site);
 const imageType = ogImage.endsWith('.png') ? 'image/png' : ogImage.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg';
 const imageAlt = ogImage === socialImage ? content.socialImageAlt : title;
@@ -25,12 +33,14 @@ const links = siteLinks(Astro.site?.origin ?? Astro.url.origin);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     {privatePage && <meta name="referrer" content="no-referrer" />}
-    <meta name="robots" content="noindex,nofollow" />
+    <meta name="robots" content={indexable ? 'index,follow,max-image-preview:large' : 'noindex,nofollow'} />
+    {searchEnabled && canonical.pathname === '/' && import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION} />}
+    {searchEnabled && canonical.pathname === '/' && import.meta.env.PUBLIC_BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={import.meta.env.PUBLIC_BING_SITE_VERIFICATION} />}
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
-    {structuredData && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />}
+    {webPage && <script type="application/ld+json" is:inline set:html={JSON.stringify(webPage).replaceAll('<', '\\u003c')} />}
     <link rel="icon" type="image/svg+xml" href={icon} />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="CoverView" />
