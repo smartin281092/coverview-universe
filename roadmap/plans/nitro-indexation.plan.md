@@ -13,13 +13,15 @@ Demande explicite du propriétaire. Session Codex GPT-6, effort non communiqué.
 
 ## Vérifications et risques
 
-- [ ] V0–V2 · Contrôler le build fermé puis le build public, les directives, les liens entrants, les canoniques, la cohérence JSON-LD, les images de partage et le sitemap.
-- [ ] V3 · Vérifier le conteneur, les URL publiques et refusées sur HTTPS, les sept services et la possibilité de repli. Relever séparément les soumissions aux moteurs.
-- [ ] Conserver les critères SEO et GEO à la finalisation des textes, illustrations et avis. Aucun changement du contenu visible dans cette livraison.
+- [x] V0–V2 · Contrôler le build fermé puis le build public, les directives, les liens entrants, les canoniques, la cohérence JSON-LD, les images de partage et le sitemap.
+- [x] V3 · Vérifier le conteneur, les URL publiques et refusées sur HTTPS, les sept services et la possibilité de repli. Relever séparément les soumissions aux moteurs.
+- [x] Conserver les critères SEO et GEO à la finalisation des textes, illustrations et avis. Aucun changement du contenu visible dans cette livraison.
 
 Périmètre www, CI et exploitation du seul service statique, sans nouveau droit applicatif, donnée privée, migration, événement, salle ou job. Références G-04/13/17/18, MKT-01/03, SEO-01–09, GEO-01–06, TEST-07, DEL-07, HOST-03, ENV-05. Aucune reprise des serveurs retirés. Sauvegarder la configuration effective et conserver l’image précédente. Si la version du serveur a évolué, comparer avant d’intervenir.
 
 ## Journal
+
+- [Livraison vérifiée et suivi des moteurs](../evidence/nitro-indexation.md). Avant le prochain déploiement, conserver les deux routes du comparateur complémentaire et de la lettre de résiliation présentes en production et absentes de la branche de conception.
 
 - Le routage actif, les images et la santé des sept services ont été vérifiés par le chemin opérateur du runbook. L’accès sans privilège au répertoire protégé a été refusé comme prévu.
 
